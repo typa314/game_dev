@@ -1,0 +1,31 @@
+[node Start]
+command bg scene_lobby_default
+command bgm bgm/story_calm
+command show char06_seraphina
+command expr char06_seraphina smile
+command voice char06_seraphina/greeting
+line enc_char06_l01 Seraphina story.enc_char06.01
+jump EncChoice_char06
+
+[node EncChoice_char06]
+command expr char06_seraphina neutral
+line enc_char06_l02 Seraphina story.enc_char06.02
+option story.enc_char06.opt_a -> EncOptA_char06
+option story.enc_char06.opt_b -> EncOptB_char06
+
+[node EncOptA_char06]
+command expr char06_seraphina shy
+command se se/ui_confirm
+command voice char06_seraphina/tap_1
+command cg cg_char06_seraphina_ssr
+line enc_char06_a1 Seraphina story.enc_char06.a1
+command affection char06_seraphina 35
+end
+
+[node EncOptB_char06]
+command expr char06_seraphina smile
+command se se/ui_confirm
+command voice char06_seraphina/tap_2
+line enc_char06_b1 Seraphina story.enc_char06.b1
+command give exp_m 2
+end

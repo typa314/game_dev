@@ -80,6 +80,19 @@ namespace Game.Tests
             };
         }
 
+        [TestCase(-1)]
+        [TestCase(2)]
+        [TestCase(9)]
+        public void ShortTeam_CooldownForEmptySlot_IsZero(int slot)
+        {
+            var master = LoadCleanMaster();
+            var setup = CreateCore(master).PrepareBattle("st_1_01", 7).Value;
+            Assert.AreEqual(2, setup.Team.Count, "Positive control: use the real starter team.");
+            var sim = new BattleSimulator(setup);
+            Assert.AreEqual(setup.Team[0].CooldownTicks, sim.CooldownOf(0));
+            Assert.AreEqual(0, sim.CooldownOf(slot));
+        }
+
         // =============================================================
         // A7-1 & A7-2：即時模擬與回放完全一致，且 SubmitBattle 重新模擬勝負一致
         // =============================================================
@@ -171,6 +184,90 @@ namespace Game.Tests
             Assert.IsTrue(sim.EnergyMilli < 300 * 1000, "出兵後能量應扣除 Cost (300)");
             Assert.AreEqual(89, sim.CooldownOf(0), "出兵後冷卻應設為 90 並在該 tick 推進扣 1 變 89");
             Assert.IsFalse(sim.CanDeploy(0), "冷卻中不可重複出兵");
+        }
+
+        [Test]
+        public void StarterTeam_IsOnFieldBeforeAnyInput_WithoutSpendingEnergy()
+        {
+            var core = CreateCore(LoadCleanMaster());
+            BattleSetup setup = core.PrepareBattle("st_1_01", 7).Value;
+            var sim = new BattleSimulator(setup);
+
+            Assert.AreEqual(0, sim.Tick);
+            CollectionAssert.AreEqual(setup.Team.Where(t => t != null).Select(t => t.Id),
+                sim.Units.Where(u => u.Alive && u.Side == Side.Ally).Select(u => u.T.Id));
+            Assert.AreEqual((long)setup.Rules.StartEnergy * 1000, sim.EnergyMilli);
+            Assert.IsEmpty(sim.Recorded, "The opening formation is part of the battle setup.");
+            Assert.Greater(sim.CooldownOf(0), 0);
+        }
+
+        [Test]
+        public void Deployment_CannotDuplicateLivingCharacter_EvenFromAnotherSlot()
+        {
+            BattleSetup setup = CreateSimpleSetup();
+            setup.Team.Add(new UnitTemplate { Id = "first", Cost = 20, Hp = 100 });
+            setup.Team.Add(new UnitTemplate { Id = "first", Cost = 20, Hp = 100 });
+            setup.Team.Add(new UnitTemplate { Id = "second", Cost = 20, Hp = 100 });
+            var sim = new BattleSimulator(setup);
+            sim.Enqueue(CommandType.Deploy, 0);
+            sim.Enqueue(CommandType.Deploy, 1);
+            sim.Enqueue(CommandType.Deploy, 2);
+            sim.Step();
+
+            CollectionAssert.AreEqual(new[] { "first", "second" }, sim.Units.Select(u => u.T.Id));
+            Assert.IsFalse(sim.CanDeploy(0));
+            Assert.IsFalse(sim.CanDeploy(1));
+            Assert.AreEqual(2, sim.Deploys);
+            int recorded = sim.Recorded.Count;
+            long energy = sim.EnergyMilli;
+
+            sim.Enqueue(CommandType.Deploy, 0);
+            sim.Step();
+
+            Assert.AreEqual(recorded, sim.Recorded.Count);
+            Assert.AreEqual(2, sim.Deploys);
+            Assert.GreaterOrEqual(sim.EnergyMilli, energy);
+
+            sim.Units.Single(u => u.Slot == 0).Alive = false;
+            sim.Step();
+            Assert.IsTrue(sim.CanDeploy(0));
+            Assert.IsFalse(sim.CanDeploy(1), "A duplicate slot must never supply a second cooldown.");
+        }
+
+        [Test]
+        public void FallenStarter_CanReturnOnlyAfterCooldownAndEnergyRecover()
+        {
+            BattleSetup setup = CreateSimpleSetup();
+            setup.Rules.StartEnergy = 0;
+            setup.DeployTeamAtStart = true;
+            setup.Rules.EnergyRegenPerSecByLevel[0] = 60;
+            setup.Team.Add(new UnitTemplate { Id = "starter", Cost = 10, CooldownTicks = 3, Hp = 100 });
+            var sim = new BattleSimulator(setup);
+            BattleUnit starter = sim.Units.Single();
+            starter.Alive = false; // Isolate deployment from enemy attack timing.
+
+            sim.Enqueue(CommandType.Deploy, 0);
+            sim.Step();
+            Assert.IsEmpty(sim.Units);
+            Assert.AreEqual(2, sim.CooldownOf(0));
+            Assert.IsFalse(sim.CanDeploy(0));
+
+            sim.Step();
+            sim.Step();
+            Assert.AreEqual(0, sim.CooldownOf(0));
+            Assert.AreEqual(6000, sim.EnergyMilli);
+            Assert.IsFalse(sim.CanDeploy(0));
+
+            sim.Step();
+            sim.Step();
+            Assert.IsTrue(sim.CanDeploy(0));
+            sim.TapSlot(0);
+            sim.Step();
+
+            Assert.AreNotEqual(starter.Uid, sim.Units.Single().Uid);
+            Assert.AreEqual(2000, sim.EnergyMilli);
+            Assert.AreEqual(2, sim.CooldownOf(0));
+            Assert.AreEqual(CommandType.Deploy, sim.Recorded.Single().Type);
         }
 
         // =============================================================
@@ -506,33 +603,8 @@ namespace Game.Tests
             string goldenDir = TestPaths.GoldenDir();
             string goldenPath = Path.Combine(goldenDir, "battle_st_1_01_seed7.json");
 
-            BattleReport report;
-            if (!File.Exists(goldenPath))
-            {
-                // 若黃金檔不存在，自動執行一次決定性模擬並持久化生成
-                BattleSetup setup = core.PrepareBattle("st_1_01", 7).Value;
-                var sim = new BattleSimulator(setup);
-                while (sim.Outcome == BattleOutcome.Ongoing)
-                {
-                    for (int slot = 0; slot < setup.Team.Count; slot++)
-                        if (sim.CanDeploy(slot)) sim.Enqueue(CommandType.Deploy, slot);
-                    sim.Step();
-                }
-
-                report = new BattleReport
-                {
-                    StageId = "st_1_01",
-                    Seed = 7,
-                    Team = new List<string>(core.Player.Team),
-                    Commands = sim.Recorded,
-                    MasterDataVersion = m.Config.MasterDataVersion
-                };
-                File.WriteAllText(goldenPath, JsonConvert.SerializeObject(report, Formatting.Indented));
-            }
-            else
-            {
-                report = JsonConvert.DeserializeObject<BattleReport>(File.ReadAllText(goldenPath));
-            }
+            Assert.IsTrue(File.Exists(goldenPath), "The recorded first battle is a checked-in fixture.");
+            BattleReport report = JsonConvert.DeserializeObject<BattleReport>(File.ReadAllText(goldenPath));
 
             Assert.IsNotNull(report);
             Assert.AreEqual("st_1_01", report.StageId);
@@ -543,10 +615,10 @@ namespace Game.Tests
             BattleResult result = BattleSimulator.Run(replaySetup, report.Commands);
 
             Assert.AreEqual(BattleOutcome.Win, result.Outcome, "黃金回放結果應為 Win");
-            Assert.AreEqual(6751, result.Ticks, "黃金回放步數應為 6751 ticks (225.03s)");
+            Assert.AreEqual(7331, result.Ticks, "黃金回放步數應為 7331 ticks");
             Assert.AreEqual(20000, result.AllyBaseHp, "我方據點應毫髮無損 (20000 HP)");
-            Assert.AreEqual(27, result.EnemiesDefeated, "擊殺敵兵數應為 27");
-            Assert.AreEqual(50, result.Deploys, "出兵總次數應為 50");
+            Assert.AreEqual(30, result.EnemiesDefeated, "擊殺敵兵數應為 30");
+            Assert.AreEqual(2, result.Deploys, "出兵紀錄包含兩名首發角色");
         }
 // =============================================================
         // A7-15 ～ A7-20：角色特殊技能與主堡控場/傷害免疫 (M1 新戰鬥機制)
@@ -584,16 +656,26 @@ namespace Game.Tests
 
             var sim = new BattleSimulator(setup);
 
-            // 推進 30 ticks 使技能條充滿
+            // 未召喚前，推進 30 ticks 也不應充能或允許放招
             for (int i = 0; i < 30; i++) sim.Step();
+            Assert.AreEqual(0, sim.SkillChargeOf(0), "未召喚角色上陣前技能不應充能");
+            Assert.IsFalse(sim.IsSkillReady(0), "未召喚角色上陣前不可發動技能");
 
-            Assert.IsTrue(sim.IsSkillReady(0), "技能條充能滿 30 ticks 後應就緒");
+            // 先出兵上陣
+            sim.TapSlot(0);
+            sim.Step();
+            Assert.AreEqual(1, sim.Units.Count(u => u.Side == Side.Ally), "首次點擊應召喚我方單位上陣");
+
+            // 場上有存活單位後推進 29 ticks 使技能條充滿（召喚當 tick 已充能 1 tick）
+            for (int i = 0; i < 29; i++) sim.Step();
+
+            Assert.IsTrue(sim.IsSkillReady(0), "角色在場上充能滿 30 ticks 後應就緒");
 
             // 點擊已就緒的 Slot
             sim.TapSlot(0);
             sim.Step();
 
-            Assert.AreEqual(0, sim.Units.Count(u => u.Side == Side.Ally), "釋放技能不應額外出兵");
+            Assert.AreEqual(1, sim.Units.Count(u => u.Side == Side.Ally), "釋放技能不應額外出兵");
             Assert.AreEqual(1, sim.Recorded.Count(c => c.Type == CommandType.CastSkill), "指令記錄應為 CastSkill");
             Assert.IsTrue(sim.TickEvents.Any(e => e.Type == BattleEventType.SkillCast), "應發出 SkillCast 戰鬥事件");
             Assert.AreEqual(1, sim.SkillChargeOf(0), "施放技能後充能歸零，該 tick 結尾累加 1 tick");
@@ -613,7 +695,8 @@ namespace Game.Tests
             setup.EnemyTemplates["en_target"] = enemyT;
 
             var sim = new BattleSimulator(setup);
-            // 生成敵人於 X=1500
+            // 先召喚 Scarlet 上陣，再累積 10 ticks 技能充能
+            sim.Enqueue(CommandType.Deploy, 0);
             for (int i = 0; i < 10; i++) sim.Step();
 
             // 手動施放大招
@@ -651,11 +734,12 @@ namespace Game.Tests
             var sim = new BattleSimulator(setup);
             sim.Step();
 
-            // 部署受傷友軍 (先出兵再手動扣血測試治癒)
+            // 部署受傷友軍與 Luna 上陣
             sim.Enqueue(CommandType.Deploy, 0);
+            sim.Enqueue(CommandType.Deploy, 1);
             sim.Step();
 
-            BattleUnit ally = sim.Units.First(u => u.Side == Side.Ally);
+            BattleUnit ally = sim.Units.First(u => u.Side == Side.Ally && u.Slot == 0);
             ally.Hp = 500; // 受損 500 HP
 
             // 蓄力完成釋放治癒
@@ -666,11 +750,89 @@ namespace Game.Tests
             Assert.AreEqual(800, ally.Hp, "治癒應回復 300 HP (500 + 300 = 800)");
             Assert.IsTrue(sim.TickEvents.Any(e => e.Type == BattleEventType.Heal), "應發出 Heal 戰鬥事件");
 
-            // 施放緩速與中毒
+            // 施放緩速
             while (!sim.IsSkillReady(1)) sim.Step();
             sim.Enqueue(CommandType.CastSkill, 1);
             sim.Step();
             Assert.IsTrue(sim.TickEvents.Any(e => e.Type == BattleEventType.StatusApply), "應發出 StatusApply 事件");
+        }
+
+        [Test]
+        public void A7_21_Skill_RequiresAliveUnitInSlot_AndResetsWhenAllUnitsDie()
+        {
+            BattleSetup setup = CreateSimpleSetup(length: 1000);
+            var sk = new CharacterSkillDef { Id = "sk_burst", Name = "爆發", ChargeSec = 0.5, EffectType = "damage", Value = 100 };
+            setup.Team.Add(new UnitTemplate { Id = "u1", Cost = 100, CooldownTicks = 10, Hp = 500, Atk = 50, Skill = sk, SkillChargeTicks = 5 });
+
+            var sim = new BattleSimulator(setup);
+            for (int i = 0; i < 10; i++) sim.Step();
+            Assert.AreEqual(0, sim.SkillChargeOf(0), "未出兵前充能必須維持 0");
+            Assert.IsFalse(sim.IsSkillReady(0), "未出兵前技能不可就緒");
+            sim.Enqueue(CommandType.CastSkill, 0);
+            sim.Step();
+            Assert.AreEqual(0, sim.Recorded.Count(c => c.Type == CommandType.CastSkill), "未出兵前直接送出 CastSkill 指令必須被拒絕");
+
+            // 出兵後開始充能並達 100%
+            sim.Enqueue(CommandType.Deploy, 0);
+            for (int i = 0; i < 6; i++) sim.Step();
+            Assert.IsTrue(sim.IsSkillReady(0), "角色存活在場上應充能至就緒");
+
+            // 場上所有該格位角色陣亡後，充能應於陣亡當 tick 立即歸零，且下一 tick 同刻重新出兵+放招亦不可繼承舊充能
+            foreach (var u in sim.Units.Where(x => x.Side == Side.Ally && x.Slot == 0))
+            {
+                u.Hp = 0;
+                u.Alive = false;
+            }
+            sim.Step();
+            Assert.AreEqual(0, sim.SkillChargeOf(0), "場上該格位角色全滅後充能應立即歸零");
+            Assert.IsFalse(sim.IsSkillReady(0), "場上無存活單位時不可發動技能");
+            sim.Enqueue(CommandType.Deploy, 0);
+            sim.Enqueue(CommandType.CastSkill, 0);
+            sim.Step();
+            Assert.AreEqual(0, sim.Recorded.Count(c => c.Type == CommandType.CastSkill), "陣亡後下一 tick 同刻重召不得繼承殘餘充能立即施放技能");
+        }
+
+        [Test]
+        public void A7_22_DotKilledUnit_CannotGhostAttack_And_AtkBuffAppliesToBaseHit()
+        {
+            BattleSetup setup = CreateSimpleSetup(length: 500);
+            setup.Stage.EnemyBaseHp = 5000;
+            setup.Team.Add(new UnitTemplate { Id = "u_buff", Cost = 50, Hp = 2000, Atk = 100, RangeMilli = 120 * 1000, AttackIntervalTicks = 10 });
+            setup.Stage.Waves.Add(new WaveDef { Enemy = "en_dot", Count = 1, AtSec = 0 });
+            setup.EnemyTemplates["en_dot"] = new UnitTemplate { Id = "en_dot", Hp = 10, Atk = 500, RangeMilli = 1000 * 1000, AttackIntervalTicks = 1 };
+
+            var sim = new BattleSimulator(setup);
+            sim.Enqueue(CommandType.Deploy, 0);
+            sim.Step();
+
+            // 驗證強化攻擊力對主堡生效
+            BattleUnit ally = sim.Units.First(u => u.Side == Side.Ally);
+            BattleUnit enemy = sim.Units.First(u => u.Side == Side.Enemy);
+            enemy.Alive = false; // 暫時移走敵人只測打主堡
+            ally.X = 450 * 1000;
+            ally.AtkBuffTicks = 60;
+            ally.AtkBuffPct = 50;
+            ally.AttackTimer = 0;
+            sim.Step();
+            Assert.AreEqual(4850, sim.EnemyBaseHp, "ATK +50% Buff 應使 100 攻對主堡造成 150 傷害");
+
+            // 驗證被持續傷害擊殺的單位不會在陣亡當 tick 繼續攻擊主堡
+            BattleSetup setup2 = CreateSimpleSetup(length: 500);
+            setup2.Stage.AllyBaseHp = 5000;
+            setup2.Stage.Waves.Add(new WaveDef { Enemy = "en_dot", Count = 1, AtSec = 0 });
+            setup2.EnemyTemplates["en_dot"] = new UnitTemplate { Id = "en_dot", Hp = 10, Atk = 500, RangeMilli = 1000 * 1000, AttackIntervalTicks = 1 };
+            var sim2 = new BattleSimulator(setup2);
+            sim2.Step(); // Tick 0 -> spawns enemy, Tick becomes 1
+            BattleUnit en = sim2.Units.First(u => u.Side == Side.Enemy);
+            en.Hp = 10;
+            en.PoisonTicks = 30;
+            en.PoisonDmgPerSec = 40; // 20 dmg on Tick % 15 == 0 -> lethal
+            en.AttackTimer = 99;
+            while (sim2.Tick < 15) sim2.Step();
+            int baseHpBeforeTick15 = sim2.AllyBaseHp;
+            en.AttackTimer = 0; // 若陣亡後沒 continue，將在 Tick 15 揮出幽靈攻擊 500 傷
+            sim2.Step(); // Tick 15: DoT kills enemy
+            Assert.AreEqual(baseHpBeforeTick15, sim2.AllyBaseHp, "被毒傷擊殺的單位不得在死亡當 tick 繼續攻擊主堡");
         }
 
         [Test]
@@ -748,19 +910,17 @@ namespace Game.Tests
             var healSkill = new CharacterSkillDef { Id = "sk_heal", EffectType = "heal", Value = 450, ChargeSec = 14.0 };
             UnitTemplate healer = new UnitTemplate { Id = "char04_elysia", Cost = 100, Hp = 600, Atk = 60, RangeMilli = 150 * 1000, AttackIntervalTicks = 10, SpeedMilliPerTick = 0, Skill = healSkill, SkillChargeTicks = 420 };
             setup.Team.Add(tank);
+            setup.Team.Add(new UnitTemplate { Id = "far_tank", Cost = 50, Hp = 1000, Atk = 10, RangeMilli = 50 * 1000, AttackIntervalTicks = 30 });
             setup.Team.Add(healer);
 
             var sim = new BattleSimulator(setup);
-            sim.Enqueue(CommandType.Deploy, 0); // Deploy Tank 1 (near)
-            sim.Step();
-            sim.Enqueue(CommandType.Deploy, 0); // Deploy Tank 2 (far)
-            sim.Step();
-            sim.Enqueue(CommandType.Deploy, 1); // Deploy Healer
-            sim.Step(); // On this step, Healer spawns with HealTimer = 10 -> decrements to 9
+            sim.Enqueue(CommandType.Deploy, 0);
+            sim.Enqueue(CommandType.Deploy, 1);
+            sim.Enqueue(CommandType.Deploy, 2);
+            sim.Step(); // Healer's initial HealTimer decrements from 10 to 9.
 
-            var tanks = sim.Units.Where(u => u.T.Id == "tank_unit").ToList();
-            BattleUnit nearTank = tanks[0];
-            BattleUnit farTank = tanks[1];
+            BattleUnit nearTank = sim.Units.Single(u => u.Slot == 0);
+            BattleUnit farTank = sim.Units.Single(u => u.Slot == 1);
             BattleUnit healerUnit = sim.Units.First(u => u.T.Id == "char04_elysia");
 
             healerUnit.X = 200 * 1000;
@@ -788,6 +948,27 @@ namespace Game.Tests
             nearTank.Hp = 970;
             for (int i = 0; i < 10; i++) sim.Step();
             Assert.AreEqual(1000, nearTank.Hp, "治癒後 HP 不可超過最大生命值 1000");
+        }
+
+        [Test]
+        public void HealingSkill_ReportsActualHealingAtMaxHpAndCleanses()
+        {
+            var setup = CreateSimpleSetup();
+            setup.DeployTeamAtStart = true;
+            var heal = new CharacterSkillDef { Id = "heal", EffectType = "heal", Value = 450 };
+            setup.Team.Add(new UnitTemplate { Id = "healer", Hp = 500, Skill = heal, SkillChargeTicks = 1 });
+            setup.Team.Add(new UnitTemplate { Id = "ally", Hp = 500 });
+            var sim = new BattleSimulator(setup);
+            sim.Step();
+            sim.Units[0].PoisonTicks = 8;
+            sim.Units[1].Hp = 460;
+            sim.TapSlot(0);
+            sim.Step();
+
+            Assert.AreEqual(500, sim.Units[1].Hp);
+            Assert.AreEqual(0, sim.Units[0].PoisonTicks);
+            CollectionAssert.AreEqual(new[] { 0, 40 },
+                sim.TickEvents.Where(evt => evt.Type == BattleEventType.Heal).Select(evt => evt.Value));
         }
 
         [Test]

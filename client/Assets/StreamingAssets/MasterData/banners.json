@@ -166,5 +166,184 @@
     "periodStartUtc": null,
     "periodEndUtc": null,
     "allowCrossRarity": false
+  },
+  {
+    "id": "banner_vanguard_up",
+    "type": "pickup",
+    "name": "loc:gacha/banner_vanguard_up.name",
+    "cost": {
+      "single": [
+        {
+          "item": "gem",
+          "n": 150
+        }
+      ],
+      "ten": [
+        {
+          "item": "gem",
+          "n": 1500
+        }
+      ]
+    },
+    "rates": {
+      "SSR": 0.03,
+      "SR": 0.12,
+      "R": 0.85
+    },
+    "pool": {
+      "SSR": [
+        "char11_freya",
+        "char14_vesper"
+      ],
+      "SR": [
+        "char12_noel",
+        "char15_hina",
+        "char17_shiori",
+        "char20_karin_tsundere_drill",
+        "char21_shizuka_yamato",
+        "char22_elena_nun"
+      ],
+      "R": [
+        "char13_anya",
+        "char16_nanami",
+        "char19_reiko_gyaru",
+        "char23_maya_dancer"
+      ]
+    },
+    "pickup": {
+      "chars": [
+        "char11_freya",
+        "char14_vesper"
+      ],
+      "shareOfRarity": 0.7
+    },
+    "pity": {
+      "hardAt": 100,
+      "rarity": "SSR"
+    },
+    "tenPullGuarantee": "SR",
+    "periodStartUtc": null,
+    "periodEndUtc": null,
+    "allowCrossRarity": false
+  },
+  {
+    "id": "banner_mystic_up",
+    "type": "pickup",
+    "name": "loc:gacha/banner_mystic_up.name",
+    "cost": {
+      "single": [
+        {
+          "item": "gem",
+          "n": 150
+        }
+      ],
+      "ten": [
+        {
+          "item": "gem",
+          "n": 1500
+        }
+      ]
+    },
+    "rates": {
+      "SSR": 0.03,
+      "SR": 0.12,
+      "R": 0.85
+    },
+    "pool": {
+      "SSR": [
+        "char28_beatrice_queen",
+        "char30_valeria_valkyrie",
+        "char32_tamamo_fox"
+      ],
+      "SR": [
+        "char24_selena_assassin",
+        "char27_iris_alchemist",
+        "char31_miyu_idol",
+        "char33_lapis_dragon",
+        "char36_clara_healer"
+      ],
+      "R": [
+        "char25_chiyo_maid",
+        "char29_koharu_otaku",
+        "char34_shion_teacher",
+        "char35_nana_gal_gamer",
+        "char37_tomo_tomboy"
+      ]
+    },
+    "pickup": {
+      "chars": [
+        "char28_beatrice_queen",
+        "char32_tamamo_fox"
+      ],
+      "shareOfRarity": 0.7
+    },
+    "pity": {
+      "hardAt": 100,
+      "rarity": "SSR"
+    },
+    "tenPullGuarantee": "SR",
+    "periodStartUtc": null,
+    "periodEndUtc": null,
+    "allowCrossRarity": false
+  },
+  {
+    "id": "banner_celestial_up",
+    "type": "pickup",
+    "name": "loc:gacha/banner_celestial_up.name",
+    "cost": {
+      "single": [
+        {
+          "item": "gem",
+          "n": 150
+        }
+      ],
+      "ten": [
+        {
+          "item": "gem",
+          "n": 1500
+        }
+      ]
+    },
+    "rates": {
+      "SSR": 0.03,
+      "SR": 0.12,
+      "R": 0.85
+    },
+    "pool": {
+      "SSR": [
+        "char38_kaguya_princess",
+        "char50_aurora_goddess"
+      ],
+      "SR": [
+        "char39_mercy_doctor",
+        "char40_sylvia_sniper",
+        "char42_roxanne_pirate",
+        "char43_tsubaki_geisha",
+        "char45_lumi_snow",
+        "char47_penelope_puppeteer",
+        "char48_rinne_reaper",
+        "char49_cynthia_astrologer"
+      ],
+      "R": [
+        "char41_minami_lifeguard",
+        "char44_fiona_blacksmith",
+        "char46_amber_adventurer"
+      ]
+    },
+    "pickup": {
+      "chars": [
+        "char38_kaguya_princess",
+        "char50_aurora_goddess"
+      ],
+      "shareOfRarity": 0.7
+    },
+    "pity": {
+      "hardAt": 100,
+      "rarity": "SSR"
+    },
+    "tenPullGuarantee": "SR",
+    "periodStartUtc": null,
+    "periodEndUtc": null,
+    "allowCrossRarity": false
   }
 ]

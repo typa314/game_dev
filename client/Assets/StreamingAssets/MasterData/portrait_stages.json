@@ -849,5 +849,2741 @@
       "bust": "char/char26_ayame_ninja/portrait/ps_char26_s3/bust",
       "live2d": null
     }
+  },
+  {
+    "id": "ps_char11_s1",
+    "character": "char11_freya",
+    "order": 1,
+    "unlock": null,
+    "rating": "G",
+    "art": {
+      "stand": "char/char11_freya/portrait/ps_char11_s1/stand",
+      "bust": "char/char11_freya/portrait/ps_char11_s1/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char11_s2",
+    "character": "char11_freya",
+    "order": 2,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 5,
+      "hpPct": 5
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "30"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "2"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char11_freya/portrait/ps_char11_s2/stand",
+      "bust": "char/char11_freya/portrait/ps_char11_s2/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char11_s3",
+    "character": "char11_freya",
+    "order": 3,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 10,
+      "hpPct": 10
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "50"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "4"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char11_freya/portrait/ps_char11_s3/stand",
+      "bust": "char/char11_freya/portrait/ps_char11_s3/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char12_s1",
+    "character": "char12_noel",
+    "order": 1,
+    "unlock": null,
+    "rating": "G",
+    "art": {
+      "stand": "char/char12_noel/portrait/ps_char12_s1/stand",
+      "bust": "char/char12_noel/portrait/ps_char12_s1/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char12_s2",
+    "character": "char12_noel",
+    "order": 2,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 5,
+      "hpPct": 5
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "30"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "2"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char12_noel/portrait/ps_char12_s2/stand",
+      "bust": "char/char12_noel/portrait/ps_char12_s2/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char12_s3",
+    "character": "char12_noel",
+    "order": 3,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 10,
+      "hpPct": 10
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "50"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "4"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char12_noel/portrait/ps_char12_s3/stand",
+      "bust": "char/char12_noel/portrait/ps_char12_s3/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char13_s1",
+    "character": "char13_anya",
+    "order": 1,
+    "unlock": null,
+    "rating": "G",
+    "art": {
+      "stand": "char/char13_anya/portrait/ps_char13_s1/stand",
+      "bust": "char/char13_anya/portrait/ps_char13_s1/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char13_s2",
+    "character": "char13_anya",
+    "order": 2,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 5,
+      "hpPct": 5
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "30"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "2"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char13_anya/portrait/ps_char13_s2/stand",
+      "bust": "char/char13_anya/portrait/ps_char13_s2/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char13_s3",
+    "character": "char13_anya",
+    "order": 3,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 10,
+      "hpPct": 10
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "50"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "4"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char13_anya/portrait/ps_char13_s3/stand",
+      "bust": "char/char13_anya/portrait/ps_char13_s3/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char14_s1",
+    "character": "char14_vesper",
+    "order": 1,
+    "unlock": null,
+    "rating": "G",
+    "art": {
+      "stand": "char/char14_vesper/portrait/ps_char14_s1/stand",
+      "bust": "char/char14_vesper/portrait/ps_char14_s1/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char14_s2",
+    "character": "char14_vesper",
+    "order": 2,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 5,
+      "hpPct": 5
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "30"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "2"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char14_vesper/portrait/ps_char14_s2/stand",
+      "bust": "char/char14_vesper/portrait/ps_char14_s2/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char14_s3",
+    "character": "char14_vesper",
+    "order": 3,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 10,
+      "hpPct": 10
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "50"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "4"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char14_vesper/portrait/ps_char14_s3/stand",
+      "bust": "char/char14_vesper/portrait/ps_char14_s3/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char15_s1",
+    "character": "char15_hina",
+    "order": 1,
+    "unlock": null,
+    "rating": "G",
+    "art": {
+      "stand": "char/char15_hina/portrait/ps_char15_s1/stand",
+      "bust": "char/char15_hina/portrait/ps_char15_s1/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char15_s2",
+    "character": "char15_hina",
+    "order": 2,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 5,
+      "hpPct": 5
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "30"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "2"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char15_hina/portrait/ps_char15_s2/stand",
+      "bust": "char/char15_hina/portrait/ps_char15_s2/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char15_s3",
+    "character": "char15_hina",
+    "order": 3,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 10,
+      "hpPct": 10
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "50"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "4"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char15_hina/portrait/ps_char15_s3/stand",
+      "bust": "char/char15_hina/portrait/ps_char15_s3/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char16_s1",
+    "character": "char16_nanami",
+    "order": 1,
+    "unlock": null,
+    "rating": "G",
+    "art": {
+      "stand": "char/char16_nanami/portrait/ps_char16_s1/stand",
+      "bust": "char/char16_nanami/portrait/ps_char16_s1/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char16_s2",
+    "character": "char16_nanami",
+    "order": 2,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 5,
+      "hpPct": 5
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "30"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "2"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char16_nanami/portrait/ps_char16_s2/stand",
+      "bust": "char/char16_nanami/portrait/ps_char16_s2/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char16_s3",
+    "character": "char16_nanami",
+    "order": 3,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 10,
+      "hpPct": 10
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "50"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "4"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char16_nanami/portrait/ps_char16_s3/stand",
+      "bust": "char/char16_nanami/portrait/ps_char16_s3/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char17_s1",
+    "character": "char17_shiori",
+    "order": 1,
+    "unlock": null,
+    "rating": "G",
+    "art": {
+      "stand": "char/char17_shiori/portrait/ps_char17_s1/stand",
+      "bust": "char/char17_shiori/portrait/ps_char17_s1/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char17_s2",
+    "character": "char17_shiori",
+    "order": 2,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 5,
+      "hpPct": 5
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "30"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "2"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char17_shiori/portrait/ps_char17_s2/stand",
+      "bust": "char/char17_shiori/portrait/ps_char17_s2/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char17_s3",
+    "character": "char17_shiori",
+    "order": 3,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 10,
+      "hpPct": 10
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "50"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "4"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char17_shiori/portrait/ps_char17_s3/stand",
+      "bust": "char/char17_shiori/portrait/ps_char17_s3/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char19_s1",
+    "character": "char19_reiko_gyaru",
+    "order": 1,
+    "unlock": null,
+    "rating": "G",
+    "art": {
+      "stand": "char/char19_reiko_gyaru/portrait/ps_char19_s1/stand",
+      "bust": "char/char19_reiko_gyaru/portrait/ps_char19_s1/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char19_s2",
+    "character": "char19_reiko_gyaru",
+    "order": 2,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 5,
+      "hpPct": 5
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "30"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "2"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char19_reiko_gyaru/portrait/ps_char19_s2/stand",
+      "bust": "char/char19_reiko_gyaru/portrait/ps_char19_s2/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char19_s3",
+    "character": "char19_reiko_gyaru",
+    "order": 3,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 10,
+      "hpPct": 10
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "50"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "4"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char19_reiko_gyaru/portrait/ps_char19_s3/stand",
+      "bust": "char/char19_reiko_gyaru/portrait/ps_char19_s3/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char20_s1",
+    "character": "char20_karin_tsundere_drill",
+    "order": 1,
+    "unlock": null,
+    "rating": "G",
+    "art": {
+      "stand": "char/char20_karin_tsundere_drill/portrait/ps_char20_s1/stand",
+      "bust": "char/char20_karin_tsundere_drill/portrait/ps_char20_s1/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char20_s2",
+    "character": "char20_karin_tsundere_drill",
+    "order": 2,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 5,
+      "hpPct": 5
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "30"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "2"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char20_karin_tsundere_drill/portrait/ps_char20_s2/stand",
+      "bust": "char/char20_karin_tsundere_drill/portrait/ps_char20_s2/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char20_s3",
+    "character": "char20_karin_tsundere_drill",
+    "order": 3,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 10,
+      "hpPct": 10
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "50"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "4"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char20_karin_tsundere_drill/portrait/ps_char20_s3/stand",
+      "bust": "char/char20_karin_tsundere_drill/portrait/ps_char20_s3/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char21_s1",
+    "character": "char21_shizuka_yamato",
+    "order": 1,
+    "unlock": null,
+    "rating": "G",
+    "art": {
+      "stand": "char/char21_shizuka_yamato/portrait/ps_char21_s1/stand",
+      "bust": "char/char21_shizuka_yamato/portrait/ps_char21_s1/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char21_s2",
+    "character": "char21_shizuka_yamato",
+    "order": 2,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 5,
+      "hpPct": 5
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "30"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "2"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char21_shizuka_yamato/portrait/ps_char21_s2/stand",
+      "bust": "char/char21_shizuka_yamato/portrait/ps_char21_s2/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char21_s3",
+    "character": "char21_shizuka_yamato",
+    "order": 3,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 10,
+      "hpPct": 10
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "50"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "4"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char21_shizuka_yamato/portrait/ps_char21_s3/stand",
+      "bust": "char/char21_shizuka_yamato/portrait/ps_char21_s3/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char22_s1",
+    "character": "char22_elena_nun",
+    "order": 1,
+    "unlock": null,
+    "rating": "G",
+    "art": {
+      "stand": "char/char22_elena_nun/portrait/ps_char22_s1/stand",
+      "bust": "char/char22_elena_nun/portrait/ps_char22_s1/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char22_s2",
+    "character": "char22_elena_nun",
+    "order": 2,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 5,
+      "hpPct": 5
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "30"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "2"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char22_elena_nun/portrait/ps_char22_s2/stand",
+      "bust": "char/char22_elena_nun/portrait/ps_char22_s2/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char22_s3",
+    "character": "char22_elena_nun",
+    "order": 3,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 10,
+      "hpPct": 10
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "50"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "4"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char22_elena_nun/portrait/ps_char22_s3/stand",
+      "bust": "char/char22_elena_nun/portrait/ps_char22_s3/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char23_s1",
+    "character": "char23_maya_dancer",
+    "order": 1,
+    "unlock": null,
+    "rating": "G",
+    "art": {
+      "stand": "char/char23_maya_dancer/portrait/ps_char23_s1/stand",
+      "bust": "char/char23_maya_dancer/portrait/ps_char23_s1/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char23_s2",
+    "character": "char23_maya_dancer",
+    "order": 2,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 5,
+      "hpPct": 5
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "30"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "2"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char23_maya_dancer/portrait/ps_char23_s2/stand",
+      "bust": "char/char23_maya_dancer/portrait/ps_char23_s2/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char23_s3",
+    "character": "char23_maya_dancer",
+    "order": 3,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 10,
+      "hpPct": 10
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "50"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "4"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char23_maya_dancer/portrait/ps_char23_s3/stand",
+      "bust": "char/char23_maya_dancer/portrait/ps_char23_s3/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char24_s1",
+    "character": "char24_selena_assassin",
+    "order": 1,
+    "unlock": null,
+    "rating": "G",
+    "art": {
+      "stand": "char/char24_selena_assassin/portrait/ps_char24_s1/stand",
+      "bust": "char/char24_selena_assassin/portrait/ps_char24_s1/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char24_s2",
+    "character": "char24_selena_assassin",
+    "order": 2,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 5,
+      "hpPct": 5
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "30"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "2"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char24_selena_assassin/portrait/ps_char24_s2/stand",
+      "bust": "char/char24_selena_assassin/portrait/ps_char24_s2/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char24_s3",
+    "character": "char24_selena_assassin",
+    "order": 3,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 10,
+      "hpPct": 10
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "50"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "4"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char24_selena_assassin/portrait/ps_char24_s3/stand",
+      "bust": "char/char24_selena_assassin/portrait/ps_char24_s3/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char25_s1",
+    "character": "char25_chiyo_maid",
+    "order": 1,
+    "unlock": null,
+    "rating": "G",
+    "art": {
+      "stand": "char/char25_chiyo_maid/portrait/ps_char25_s1/stand",
+      "bust": "char/char25_chiyo_maid/portrait/ps_char25_s1/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char25_s2",
+    "character": "char25_chiyo_maid",
+    "order": 2,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 5,
+      "hpPct": 5
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "30"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "2"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char25_chiyo_maid/portrait/ps_char25_s2/stand",
+      "bust": "char/char25_chiyo_maid/portrait/ps_char25_s2/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char25_s3",
+    "character": "char25_chiyo_maid",
+    "order": 3,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 10,
+      "hpPct": 10
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "50"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "4"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char25_chiyo_maid/portrait/ps_char25_s3/stand",
+      "bust": "char/char25_chiyo_maid/portrait/ps_char25_s3/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char27_s1",
+    "character": "char27_iris_alchemist",
+    "order": 1,
+    "unlock": null,
+    "rating": "G",
+    "art": {
+      "stand": "char/char27_iris_alchemist/portrait/ps_char27_s1/stand",
+      "bust": "char/char27_iris_alchemist/portrait/ps_char27_s1/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char27_s2",
+    "character": "char27_iris_alchemist",
+    "order": 2,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 5,
+      "hpPct": 5
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "30"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "2"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char27_iris_alchemist/portrait/ps_char27_s2/stand",
+      "bust": "char/char27_iris_alchemist/portrait/ps_char27_s2/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char27_s3",
+    "character": "char27_iris_alchemist",
+    "order": 3,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 10,
+      "hpPct": 10
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "50"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "4"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char27_iris_alchemist/portrait/ps_char27_s3/stand",
+      "bust": "char/char27_iris_alchemist/portrait/ps_char27_s3/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char28_s1",
+    "character": "char28_beatrice_queen",
+    "order": 1,
+    "unlock": null,
+    "rating": "G",
+    "art": {
+      "stand": "char/char28_beatrice_queen/portrait/ps_char28_s1/stand",
+      "bust": "char/char28_beatrice_queen/portrait/ps_char28_s1/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char28_s2",
+    "character": "char28_beatrice_queen",
+    "order": 2,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 5,
+      "hpPct": 5
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "30"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "2"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char28_beatrice_queen/portrait/ps_char28_s2/stand",
+      "bust": "char/char28_beatrice_queen/portrait/ps_char28_s2/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char28_s3",
+    "character": "char28_beatrice_queen",
+    "order": 3,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 10,
+      "hpPct": 10
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "50"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "4"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char28_beatrice_queen/portrait/ps_char28_s3/stand",
+      "bust": "char/char28_beatrice_queen/portrait/ps_char28_s3/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char29_s1",
+    "character": "char29_koharu_otaku",
+    "order": 1,
+    "unlock": null,
+    "rating": "G",
+    "art": {
+      "stand": "char/char29_koharu_otaku/portrait/ps_char29_s1/stand",
+      "bust": "char/char29_koharu_otaku/portrait/ps_char29_s1/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char29_s2",
+    "character": "char29_koharu_otaku",
+    "order": 2,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 5,
+      "hpPct": 5
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "30"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "2"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char29_koharu_otaku/portrait/ps_char29_s2/stand",
+      "bust": "char/char29_koharu_otaku/portrait/ps_char29_s2/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char29_s3",
+    "character": "char29_koharu_otaku",
+    "order": 3,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 10,
+      "hpPct": 10
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "50"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "4"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char29_koharu_otaku/portrait/ps_char29_s3/stand",
+      "bust": "char/char29_koharu_otaku/portrait/ps_char29_s3/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char30_s1",
+    "character": "char30_valeria_valkyrie",
+    "order": 1,
+    "unlock": null,
+    "rating": "G",
+    "art": {
+      "stand": "char/char30_valeria_valkyrie/portrait/ps_char30_s1/stand",
+      "bust": "char/char30_valeria_valkyrie/portrait/ps_char30_s1/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char30_s2",
+    "character": "char30_valeria_valkyrie",
+    "order": 2,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 5,
+      "hpPct": 5
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "30"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "2"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char30_valeria_valkyrie/portrait/ps_char30_s2/stand",
+      "bust": "char/char30_valeria_valkyrie/portrait/ps_char30_s2/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char30_s3",
+    "character": "char30_valeria_valkyrie",
+    "order": 3,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 10,
+      "hpPct": 10
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "50"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "4"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char30_valeria_valkyrie/portrait/ps_char30_s3/stand",
+      "bust": "char/char30_valeria_valkyrie/portrait/ps_char30_s3/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char31_s1",
+    "character": "char31_miyu_idol",
+    "order": 1,
+    "unlock": null,
+    "rating": "G",
+    "art": {
+      "stand": "char/char31_miyu_idol/portrait/ps_char31_s1/stand",
+      "bust": "char/char31_miyu_idol/portrait/ps_char31_s1/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char31_s2",
+    "character": "char31_miyu_idol",
+    "order": 2,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 5,
+      "hpPct": 5
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "30"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "2"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char31_miyu_idol/portrait/ps_char31_s2/stand",
+      "bust": "char/char31_miyu_idol/portrait/ps_char31_s2/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char31_s3",
+    "character": "char31_miyu_idol",
+    "order": 3,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 10,
+      "hpPct": 10
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "50"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "4"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char31_miyu_idol/portrait/ps_char31_s3/stand",
+      "bust": "char/char31_miyu_idol/portrait/ps_char31_s3/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char32_s1",
+    "character": "char32_tamamo_fox",
+    "order": 1,
+    "unlock": null,
+    "rating": "G",
+    "art": {
+      "stand": "char/char32_tamamo_fox/portrait/ps_char32_s1/stand",
+      "bust": "char/char32_tamamo_fox/portrait/ps_char32_s1/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char32_s2",
+    "character": "char32_tamamo_fox",
+    "order": 2,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 5,
+      "hpPct": 5
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "30"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "2"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char32_tamamo_fox/portrait/ps_char32_s2/stand",
+      "bust": "char/char32_tamamo_fox/portrait/ps_char32_s2/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char32_s3",
+    "character": "char32_tamamo_fox",
+    "order": 3,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 10,
+      "hpPct": 10
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "50"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "4"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char32_tamamo_fox/portrait/ps_char32_s3/stand",
+      "bust": "char/char32_tamamo_fox/portrait/ps_char32_s3/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char33_s1",
+    "character": "char33_lapis_dragon",
+    "order": 1,
+    "unlock": null,
+    "rating": "G",
+    "art": {
+      "stand": "char/char33_lapis_dragon/portrait/ps_char33_s1/stand",
+      "bust": "char/char33_lapis_dragon/portrait/ps_char33_s1/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char33_s2",
+    "character": "char33_lapis_dragon",
+    "order": 2,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 5,
+      "hpPct": 5
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "30"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "2"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char33_lapis_dragon/portrait/ps_char33_s2/stand",
+      "bust": "char/char33_lapis_dragon/portrait/ps_char33_s2/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char33_s3",
+    "character": "char33_lapis_dragon",
+    "order": 3,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 10,
+      "hpPct": 10
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "50"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "4"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char33_lapis_dragon/portrait/ps_char33_s3/stand",
+      "bust": "char/char33_lapis_dragon/portrait/ps_char33_s3/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char34_s1",
+    "character": "char34_shion_teacher",
+    "order": 1,
+    "unlock": null,
+    "rating": "G",
+    "art": {
+      "stand": "char/char34_shion_teacher/portrait/ps_char34_s1/stand",
+      "bust": "char/char34_shion_teacher/portrait/ps_char34_s1/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char34_s2",
+    "character": "char34_shion_teacher",
+    "order": 2,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 5,
+      "hpPct": 5
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "30"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "2"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char34_shion_teacher/portrait/ps_char34_s2/stand",
+      "bust": "char/char34_shion_teacher/portrait/ps_char34_s2/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char34_s3",
+    "character": "char34_shion_teacher",
+    "order": 3,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 10,
+      "hpPct": 10
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "50"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "4"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char34_shion_teacher/portrait/ps_char34_s3/stand",
+      "bust": "char/char34_shion_teacher/portrait/ps_char34_s3/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char35_s1",
+    "character": "char35_nana_gal_gamer",
+    "order": 1,
+    "unlock": null,
+    "rating": "G",
+    "art": {
+      "stand": "char/char35_nana_gal_gamer/portrait/ps_char35_s1/stand",
+      "bust": "char/char35_nana_gal_gamer/portrait/ps_char35_s1/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char35_s2",
+    "character": "char35_nana_gal_gamer",
+    "order": 2,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 5,
+      "hpPct": 5
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "30"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "2"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char35_nana_gal_gamer/portrait/ps_char35_s2/stand",
+      "bust": "char/char35_nana_gal_gamer/portrait/ps_char35_s2/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char35_s3",
+    "character": "char35_nana_gal_gamer",
+    "order": 3,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 10,
+      "hpPct": 10
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "50"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "4"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char35_nana_gal_gamer/portrait/ps_char35_s3/stand",
+      "bust": "char/char35_nana_gal_gamer/portrait/ps_char35_s3/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char36_s1",
+    "character": "char36_clara_healer",
+    "order": 1,
+    "unlock": null,
+    "rating": "G",
+    "art": {
+      "stand": "char/char36_clara_healer/portrait/ps_char36_s1/stand",
+      "bust": "char/char36_clara_healer/portrait/ps_char36_s1/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char36_s2",
+    "character": "char36_clara_healer",
+    "order": 2,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 5,
+      "hpPct": 5
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "30"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "2"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char36_clara_healer/portrait/ps_char36_s2/stand",
+      "bust": "char/char36_clara_healer/portrait/ps_char36_s2/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char36_s3",
+    "character": "char36_clara_healer",
+    "order": 3,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 10,
+      "hpPct": 10
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "50"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "4"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char36_clara_healer/portrait/ps_char36_s3/stand",
+      "bust": "char/char36_clara_healer/portrait/ps_char36_s3/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char37_s1",
+    "character": "char37_tomo_tomboy",
+    "order": 1,
+    "unlock": null,
+    "rating": "G",
+    "art": {
+      "stand": "char/char37_tomo_tomboy/portrait/ps_char37_s1/stand",
+      "bust": "char/char37_tomo_tomboy/portrait/ps_char37_s1/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char37_s2",
+    "character": "char37_tomo_tomboy",
+    "order": 2,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 5,
+      "hpPct": 5
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "30"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "2"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char37_tomo_tomboy/portrait/ps_char37_s2/stand",
+      "bust": "char/char37_tomo_tomboy/portrait/ps_char37_s2/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char37_s3",
+    "character": "char37_tomo_tomboy",
+    "order": 3,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 10,
+      "hpPct": 10
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "50"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "4"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char37_tomo_tomboy/portrait/ps_char37_s3/stand",
+      "bust": "char/char37_tomo_tomboy/portrait/ps_char37_s3/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char38_s1",
+    "character": "char38_kaguya_princess",
+    "order": 1,
+    "unlock": null,
+    "rating": "G",
+    "art": {
+      "stand": "char/char38_kaguya_princess/portrait/ps_char38_s1/stand",
+      "bust": "char/char38_kaguya_princess/portrait/ps_char38_s1/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char38_s2",
+    "character": "char38_kaguya_princess",
+    "order": 2,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 5,
+      "hpPct": 5
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "30"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "2"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char38_kaguya_princess/portrait/ps_char38_s2/stand",
+      "bust": "char/char38_kaguya_princess/portrait/ps_char38_s2/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char38_s3",
+    "character": "char38_kaguya_princess",
+    "order": 3,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 10,
+      "hpPct": 10
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "50"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "4"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char38_kaguya_princess/portrait/ps_char38_s3/stand",
+      "bust": "char/char38_kaguya_princess/portrait/ps_char38_s3/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char39_s1",
+    "character": "char39_mercy_doctor",
+    "order": 1,
+    "unlock": null,
+    "rating": "G",
+    "art": {
+      "stand": "char/char39_mercy_doctor/portrait/ps_char39_s1/stand",
+      "bust": "char/char39_mercy_doctor/portrait/ps_char39_s1/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char39_s2",
+    "character": "char39_mercy_doctor",
+    "order": 2,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 5,
+      "hpPct": 5
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "30"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "2"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char39_mercy_doctor/portrait/ps_char39_s2/stand",
+      "bust": "char/char39_mercy_doctor/portrait/ps_char39_s2/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char39_s3",
+    "character": "char39_mercy_doctor",
+    "order": 3,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 10,
+      "hpPct": 10
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "50"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "4"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char39_mercy_doctor/portrait/ps_char39_s3/stand",
+      "bust": "char/char39_mercy_doctor/portrait/ps_char39_s3/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char40_s1",
+    "character": "char40_sylvia_sniper",
+    "order": 1,
+    "unlock": null,
+    "rating": "G",
+    "art": {
+      "stand": "char/char40_sylvia_sniper/portrait/ps_char40_s1/stand",
+      "bust": "char/char40_sylvia_sniper/portrait/ps_char40_s1/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char40_s2",
+    "character": "char40_sylvia_sniper",
+    "order": 2,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 5,
+      "hpPct": 5
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "30"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "2"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char40_sylvia_sniper/portrait/ps_char40_s2/stand",
+      "bust": "char/char40_sylvia_sniper/portrait/ps_char40_s2/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char40_s3",
+    "character": "char40_sylvia_sniper",
+    "order": 3,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 10,
+      "hpPct": 10
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "50"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "4"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char40_sylvia_sniper/portrait/ps_char40_s3/stand",
+      "bust": "char/char40_sylvia_sniper/portrait/ps_char40_s3/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char41_s1",
+    "character": "char41_minami_lifeguard",
+    "order": 1,
+    "unlock": null,
+    "rating": "G",
+    "art": {
+      "stand": "char/char41_minami_lifeguard/portrait/ps_char41_s1/stand",
+      "bust": "char/char41_minami_lifeguard/portrait/ps_char41_s1/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char41_s2",
+    "character": "char41_minami_lifeguard",
+    "order": 2,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 5,
+      "hpPct": 5
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "30"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "2"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char41_minami_lifeguard/portrait/ps_char41_s2/stand",
+      "bust": "char/char41_minami_lifeguard/portrait/ps_char41_s2/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char41_s3",
+    "character": "char41_minami_lifeguard",
+    "order": 3,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 10,
+      "hpPct": 10
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "50"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "4"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char41_minami_lifeguard/portrait/ps_char41_s3/stand",
+      "bust": "char/char41_minami_lifeguard/portrait/ps_char41_s3/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char42_s1",
+    "character": "char42_roxanne_pirate",
+    "order": 1,
+    "unlock": null,
+    "rating": "G",
+    "art": {
+      "stand": "char/char42_roxanne_pirate/portrait/ps_char42_s1/stand",
+      "bust": "char/char42_roxanne_pirate/portrait/ps_char42_s1/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char42_s2",
+    "character": "char42_roxanne_pirate",
+    "order": 2,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 5,
+      "hpPct": 5
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "30"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "2"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char42_roxanne_pirate/portrait/ps_char42_s2/stand",
+      "bust": "char/char42_roxanne_pirate/portrait/ps_char42_s2/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char42_s3",
+    "character": "char42_roxanne_pirate",
+    "order": 3,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 10,
+      "hpPct": 10
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "50"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "4"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char42_roxanne_pirate/portrait/ps_char42_s3/stand",
+      "bust": "char/char42_roxanne_pirate/portrait/ps_char42_s3/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char43_s1",
+    "character": "char43_tsubaki_geisha",
+    "order": 1,
+    "unlock": null,
+    "rating": "G",
+    "art": {
+      "stand": "char/char43_tsubaki_geisha/portrait/ps_char43_s1/stand",
+      "bust": "char/char43_tsubaki_geisha/portrait/ps_char43_s1/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char43_s2",
+    "character": "char43_tsubaki_geisha",
+    "order": 2,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 5,
+      "hpPct": 5
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "30"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "2"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char43_tsubaki_geisha/portrait/ps_char43_s2/stand",
+      "bust": "char/char43_tsubaki_geisha/portrait/ps_char43_s2/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char43_s3",
+    "character": "char43_tsubaki_geisha",
+    "order": 3,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 10,
+      "hpPct": 10
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "50"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "4"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char43_tsubaki_geisha/portrait/ps_char43_s3/stand",
+      "bust": "char/char43_tsubaki_geisha/portrait/ps_char43_s3/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char44_s1",
+    "character": "char44_fiona_blacksmith",
+    "order": 1,
+    "unlock": null,
+    "rating": "G",
+    "art": {
+      "stand": "char/char44_fiona_blacksmith/portrait/ps_char44_s1/stand",
+      "bust": "char/char44_fiona_blacksmith/portrait/ps_char44_s1/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char44_s2",
+    "character": "char44_fiona_blacksmith",
+    "order": 2,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 5,
+      "hpPct": 5
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "30"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "2"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char44_fiona_blacksmith/portrait/ps_char44_s2/stand",
+      "bust": "char/char44_fiona_blacksmith/portrait/ps_char44_s2/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char44_s3",
+    "character": "char44_fiona_blacksmith",
+    "order": 3,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 10,
+      "hpPct": 10
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "50"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "4"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char44_fiona_blacksmith/portrait/ps_char44_s3/stand",
+      "bust": "char/char44_fiona_blacksmith/portrait/ps_char44_s3/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char45_s1",
+    "character": "char45_lumi_snow",
+    "order": 1,
+    "unlock": null,
+    "rating": "G",
+    "art": {
+      "stand": "char/char45_lumi_snow/portrait/ps_char45_s1/stand",
+      "bust": "char/char45_lumi_snow/portrait/ps_char45_s1/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char45_s2",
+    "character": "char45_lumi_snow",
+    "order": 2,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 5,
+      "hpPct": 5
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "30"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "2"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char45_lumi_snow/portrait/ps_char45_s2/stand",
+      "bust": "char/char45_lumi_snow/portrait/ps_char45_s2/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char45_s3",
+    "character": "char45_lumi_snow",
+    "order": 3,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 10,
+      "hpPct": 10
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "50"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "4"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char45_lumi_snow/portrait/ps_char45_s3/stand",
+      "bust": "char/char45_lumi_snow/portrait/ps_char45_s3/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char46_s1",
+    "character": "char46_amber_adventurer",
+    "order": 1,
+    "unlock": null,
+    "rating": "G",
+    "art": {
+      "stand": "char/char46_amber_adventurer/portrait/ps_char46_s1/stand",
+      "bust": "char/char46_amber_adventurer/portrait/ps_char46_s1/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char46_s2",
+    "character": "char46_amber_adventurer",
+    "order": 2,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 5,
+      "hpPct": 5
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "30"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "2"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char46_amber_adventurer/portrait/ps_char46_s2/stand",
+      "bust": "char/char46_amber_adventurer/portrait/ps_char46_s2/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char46_s3",
+    "character": "char46_amber_adventurer",
+    "order": 3,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 10,
+      "hpPct": 10
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "50"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "4"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char46_amber_adventurer/portrait/ps_char46_s3/stand",
+      "bust": "char/char46_amber_adventurer/portrait/ps_char46_s3/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char47_s1",
+    "character": "char47_penelope_puppeteer",
+    "order": 1,
+    "unlock": null,
+    "rating": "G",
+    "art": {
+      "stand": "char/char47_penelope_puppeteer/portrait/ps_char47_s1/stand",
+      "bust": "char/char47_penelope_puppeteer/portrait/ps_char47_s1/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char47_s2",
+    "character": "char47_penelope_puppeteer",
+    "order": 2,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 5,
+      "hpPct": 5
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "30"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "2"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char47_penelope_puppeteer/portrait/ps_char47_s2/stand",
+      "bust": "char/char47_penelope_puppeteer/portrait/ps_char47_s2/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char47_s3",
+    "character": "char47_penelope_puppeteer",
+    "order": 3,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 10,
+      "hpPct": 10
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "50"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "4"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char47_penelope_puppeteer/portrait/ps_char47_s3/stand",
+      "bust": "char/char47_penelope_puppeteer/portrait/ps_char47_s3/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char48_s1",
+    "character": "char48_rinne_reaper",
+    "order": 1,
+    "unlock": null,
+    "rating": "G",
+    "art": {
+      "stand": "char/char48_rinne_reaper/portrait/ps_char48_s1/stand",
+      "bust": "char/char48_rinne_reaper/portrait/ps_char48_s1/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char48_s2",
+    "character": "char48_rinne_reaper",
+    "order": 2,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 5,
+      "hpPct": 5
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "30"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "2"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char48_rinne_reaper/portrait/ps_char48_s2/stand",
+      "bust": "char/char48_rinne_reaper/portrait/ps_char48_s2/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char48_s3",
+    "character": "char48_rinne_reaper",
+    "order": 3,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 10,
+      "hpPct": 10
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "50"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "4"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char48_rinne_reaper/portrait/ps_char48_s3/stand",
+      "bust": "char/char48_rinne_reaper/portrait/ps_char48_s3/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char49_s1",
+    "character": "char49_cynthia_astrologer",
+    "order": 1,
+    "unlock": null,
+    "rating": "G",
+    "art": {
+      "stand": "char/char49_cynthia_astrologer/portrait/ps_char49_s1/stand",
+      "bust": "char/char49_cynthia_astrologer/portrait/ps_char49_s1/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char49_s2",
+    "character": "char49_cynthia_astrologer",
+    "order": 2,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 5,
+      "hpPct": 5
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "30"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "2"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char49_cynthia_astrologer/portrait/ps_char49_s2/stand",
+      "bust": "char/char49_cynthia_astrologer/portrait/ps_char49_s2/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char49_s3",
+    "character": "char49_cynthia_astrologer",
+    "order": 3,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 10,
+      "hpPct": 10
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "50"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "4"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char49_cynthia_astrologer/portrait/ps_char49_s3/stand",
+      "bust": "char/char49_cynthia_astrologer/portrait/ps_char49_s3/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char50_s1",
+    "character": "char50_aurora_goddess",
+    "order": 1,
+    "unlock": null,
+    "rating": "G",
+    "art": {
+      "stand": "char/char50_aurora_goddess/portrait/ps_char50_s1/stand",
+      "bust": "char/char50_aurora_goddess/portrait/ps_char50_s1/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char50_s2",
+    "character": "char50_aurora_goddess",
+    "order": 2,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 5,
+      "hpPct": 5
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "30"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "2"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char50_aurora_goddess/portrait/ps_char50_s2/stand",
+      "bust": "char/char50_aurora_goddess/portrait/ps_char50_s2/bust",
+      "live2d": null
+    }
+  },
+  {
+    "id": "ps_char50_s3",
+    "character": "char50_aurora_goddess",
+    "order": 3,
+    "rating": "G",
+    "statBonus": {
+      "atkPct": 10,
+      "hpPct": 10
+    },
+    "unlock": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_level_gte",
+          "char": "self",
+          "value": "50"
+        },
+        {
+          "type": "char_awaken_gte",
+          "char": "self",
+          "value": "4"
+        }
+      ]
+    },
+    "art": {
+      "stand": "char/char50_aurora_goddess/portrait/ps_char50_s3/stand",
+      "bust": "char/char50_aurora_goddess/portrait/ps_char50_s3/bust",
+      "live2d": null
+    }
   }
 ]

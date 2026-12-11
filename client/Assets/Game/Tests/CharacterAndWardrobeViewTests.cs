@@ -80,6 +80,47 @@ namespace Game.Tests
             return go;
         }
 
+        [TestCase("char01_claire", "cos_char01_silk_robe", 400, 28, 12, 20, true)]
+        [TestCase("char02_luna", "cos_char02_leather_combat", 450, 18, 30, 18, true)]
+        [TestCase("char06_seraphina", "cos_char06_white_gold_ceremony", 500, 16, 20, 30, false)]
+        [TestCase("char18_sakura_miko", "cos_char18_shrine_ceremony", 550, 24, 14, 28, false)]
+        [TestCase("char26_ayame_ninja", "cos_char26_plum_shinobi", 650, 22, 28, 16, true)]
+        public void Tier2Wardrobe_DistinctOutfitUnlocksAndGrantsPersistentBonus(
+            string charId, string id, int affection, int hpPct, int atkPct, int skillPct, bool collectionOnly)
+        {
+            Assert.That(_master.Costumes.ContainsKey(id), "The authored outfit must exist.");
+            var character = _core.Player.Char(charId) ?? new CharacterState { Level = 1, CurrentRarity = _master.Characters[charId].Rarity };
+            _core.Player.Characters[charId] = character;
+            character.Affection = affection - 1;
+            _core.RefreshUnlocks();
+            Assert.IsFalse(_core.Player.Costumes.Contains(id));
+            var before = _core.GetCharacterCombatStats(charId);
+
+            var go = Track(new GameObject("Tier2Wardrobe"));
+            var view = go.AddComponent<WardrobeView>();
+            view.InitializeForTesting(_core);
+            view.SelectCharacter(charId);
+            Assert.IsFalse(view.CostumeButtons[id].interactable);
+            var stats = view.CostumeButtons[id].transform.Find("PermanentBonus");
+            Assert.IsNotNull(stats);
+
+            character.Affection = affection;
+            _core.OnLoaded();
+            view.SelectCharacter(charId);
+            Assert.IsTrue(_core.Player.Costumes.Contains(id));
+            Assert.AreEqual(!collectionOnly, view.CostumeButtons[id].interactable);
+            var bonus = _master.Costumes[id].PermanentBonus;
+            Assert.AreEqual((hpPct, atkPct, skillPct), (bonus.HpPct, bonus.AtkPct, bonus.SkillPct));
+            var after = _core.GetCharacterCombatStats(charId);
+            Assert.Greater(after.Hp, before.Hp);
+            Assert.Greater(after.Atk, before.Atk);
+            Assert.Greater(after.Skill.Value, before.Skill.Value);
+            Assert.AreEqual(!collectionOnly, _core.EquipCostume(charId, id).Ok);
+            Assert.IsTrue(_core.EquipCostume(charId, null).Ok);
+            _core.OnLoaded();
+            Assert.AreEqual(after.Hp, _core.GetCharacterCombatStats(charId).Hp);
+        }
+
         [Test]
         public void OPT5_1_CharacterRoster_LevelUp_Awaken_And_Advance_UpdatesUiAndState()
         {
@@ -286,6 +327,82 @@ namespace Game.Tests
             Text wardrobeTitle = wardrobeGo.transform.Find("WardrobeCanvas/CenterPanel/CharTitle").GetComponent<Text>();
             Assert.AreEqual("克萊兒", rosterTitle.text, "角色名稱應解析為中文譯名而非 LOC:/... 原文");
             Assert.AreEqual("克萊兒", wardrobeTitle.text, "更衣室角色名稱應解析為中文譯名");
+        }
+
+        [Test]
+        public void CharacterRoster_UI11_SearchFiltersAndSortPreserveSelectionAndScroll()
+        {
+            GameObject go = Track(new GameObject("TestCharacterRosterUi11"));
+            CharacterRosterView view = go.AddComponent<CharacterRosterView>();
+            view.InitializeForTesting(_core);
+
+            Transform panel = go.transform.Find("CharacterRosterCanvas/RosterPanel");
+            InputField search = panel != null ? panel.Find("SearchInput")?.GetComponent<InputField>() : null;
+            Assert.IsNotNull(search, "名冊應有可鍵盤輸入的名稱／ID 搜尋欄");
+
+            Transform content = panel.Find("Scroll/Content");
+            Assert.IsNotNull(content);
+            Func<List<string>> visibleIds = () => Enumerable.Range(0, content.childCount)
+                .Select(i => content.GetChild(i))
+                .Where(child => child.gameObject.activeSelf)
+                .Select(child => child.name.Substring("Card_".Length))
+                .ToList();
+
+            var expectedOwned = new HashSet<string>(_core.Player.Characters.Keys);
+            CollectionAssert.AreEquivalent(expectedOwned, visibleIds(), "預設名冊只顯示已持有角色");
+
+            view.SelectCharacter("char01_claire");
+            Button ownership = panel.Find("OwnershipFilterButton").GetComponent<Button>();
+            ownership.onClick.Invoke();
+            Assert.AreEqual(_master.Characters.Count, visibleIds().Count, "切換全角色後應顯示 50 張角色卡");
+            Assert.AreEqual("char01_claire", view.SelectedCharId, "切換名冊範圍不得改變選中角色");
+
+            ScrollRect scroll = panel.Find("Scroll").GetComponent<ScrollRect>();
+            Canvas.ForceUpdateCanvases();
+            scroll.verticalNormalizedPosition = 0.37f;
+            Button sort = panel.Find("SortFilterButton").GetComponent<Button>();
+            sort.onClick.Invoke();
+            Assert.AreEqual(0.37f, scroll.verticalNormalizedPosition, 0.03f, "排序應保留名冊卷軸位置");
+            List<string> raritySorted = visibleIds();
+            Func<string, int> rarityRank = id => _master.Characters[id].Rarity == "SSR" ? 3 : _master.Characters[id].Rarity == "SR" ? 2 : 1;
+            for (int i = 1; i < raritySorted.Count; i++)
+                Assert.GreaterOrEqual(rarityRank(raritySorted[i - 1]), rarityRank(raritySorted[i]), "稀有度排序應由高至低");
+
+            sort.onClick.Invoke();
+            List<string> roleSorted = visibleIds();
+            Func<string, string> roleLabel = id => ProceduralUiKit.ResolveDisplayText("loc:ui.role." + _master.Characters[id].Role, _master.Characters[id].Role);
+            for (int i = 1; i < roleSorted.Count; i++)
+                Assert.LessOrEqual(StringComparer.CurrentCultureIgnoreCase.Compare(roleLabel(roleSorted[i - 1]), roleLabel(roleSorted[i])), 0, "定位排序應依目前語系排列");
+
+            search.text = "char02_luna";
+            CollectionAssert.AreEqual(new[] { "char02_luna" }, visibleIds(), "搜尋應支援角色 ID");
+            Assert.AreEqual("char01_claire", view.SelectedCharId, "搜尋不得清除角色詳情選擇");
+
+            search.text = ProceduralUiKit.ResolveCharacterName("char01_claire", _master.Characters["char01_claire"]);
+            CollectionAssert.AreEqual(new[] { "char01_claire" }, visibleIds(), "搜尋應支援目前語系的角色名稱");
+            search.text = string.Empty;
+
+            Button rarity = panel.Find("RarityFilterButton").GetComponent<Button>();
+            rarity.onClick.Invoke();
+            List<string> rarityFiltered = visibleIds();
+            Assert.Greater(rarityFiltered.Count, 0);
+            Assert.IsTrue(rarityFiltered.All(id => _master.Characters[id].Rarity == "R"), "稀有度篩選應只保留所選級別");
+            rarity.onClick.Invoke();
+            rarity.onClick.Invoke();
+            rarity.onClick.Invoke();
+
+            Button role = panel.Find("RoleFilterButton").GetComponent<Button>();
+            role.onClick.Invoke();
+            List<string> roleFiltered = visibleIds();
+            Assert.Greater(roleFiltered.Count, 0);
+            Assert.IsTrue(roleFiltered.All(id => _master.Characters[id].Role == "area"), "定位篩選應只保留所選職能");
+            rarity.onClick.Invoke();
+            string[] expectedIntersection = _master.Characters.Values
+                .Where(def => def.Rarity == "R" && def.Role == "area")
+                .Select(def => def.Id)
+                .ToArray();
+            Assert.Greater(expectedIntersection.Length, 0, "測試資料應有同時符合稀有度與定位的角色");
+            CollectionAssert.AreEquivalent(expectedIntersection, visibleIds(), "稀有度與定位篩選應交集顯示完整結果");
         }
     }
 }

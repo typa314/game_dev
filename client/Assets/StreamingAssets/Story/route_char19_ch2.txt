@@ -1,0 +1,32 @@
+[node Start]
+command bg scene_cafe
+command show char19_reiko_gyaru
+command bgm bgm/cafe
+command expr char19_reiko_gyaru smile
+line route_char19_ch2_l01 Reiko story.route_char19_ch2.01
+line route_char19_ch2_l02 Reiko story.route_char19_ch2.02
+line route_char19_ch2_l03 Reiko story.route_char19_ch2.03
+command expr char19_reiko_gyaru shy
+line route_char19_ch2_l04 Reiko story.route_char19_ch2.04
+line route_char19_ch2_l05 Reiko story.route_char19_ch2.05
+line route_char19_ch2_l06 Reiko story.route_char19_ch2.06
+option story.route_char19_ch2.opt_a -> route_char19_ch2_A
+option story.route_char19_ch2.opt_b -> route_char19_ch2_B
+
+[node route_char19_ch2_A]
+set route_char19_ch2_choice = 1
+command expr char19_reiko_gyaru smile
+command se se/ui_confirm
+line route_char19_ch2_a1 Reiko story.route_char19_ch2.a1
+line route_char19_ch2_a2 Reiko story.route_char19_ch2.a2
+command affection char19_reiko_gyaru 25
+end
+
+[node route_char19_ch2_B]
+set route_char19_ch2_choice = 2
+command expr char19_reiko_gyaru smile
+command se se/ui_click
+line route_char19_ch2_b1 Reiko story.route_char19_ch2.b1
+line route_char19_ch2_b2 Reiko story.route_char19_ch2.b2
+command affection char19_reiko_gyaru 15
+end

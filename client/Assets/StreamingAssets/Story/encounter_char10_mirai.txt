@@ -1,0 +1,31 @@
+[node Start]
+command bg scene_lobby_default
+command bgm bgm/lobby_01
+command show char10_mirai
+command expr char10_mirai shy
+command voice char10_mirai/greeting
+line enc_char10_l01 Mirai story.enc_char10.01
+jump EncChoice_char10
+
+[node EncChoice_char10]
+command expr char10_mirai smile
+line enc_char10_l02 Mirai story.enc_char10.02
+option story.enc_char10.opt_a -> EncOptA_char10
+option story.enc_char10.opt_b -> EncOptB_char10
+
+[node EncOptA_char10]
+command expr char10_mirai surprised
+command se se/ui_confirm
+command voice char10_mirai/tap_1
+command cg cg_char10_mirai_r
+line enc_char10_a1 Mirai story.enc_char10.a1
+command affection char10_mirai 35
+end
+
+[node EncOptB_char10]
+command expr char10_mirai smile
+command se se/ui_confirm
+command voice char10_mirai/tap_2
+line enc_char10_b1 Mirai story.enc_char10.b1
+command give exp_m 2
+end

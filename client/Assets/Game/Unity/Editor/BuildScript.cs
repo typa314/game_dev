@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using Game.Core.Assets;
+using Game.Core.Gallery;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -40,12 +42,13 @@ namespace Game.Unity.EditorTools
             appGo.AddComponent<GameBootstrap>();
             var runner = appGo.AddComponent<BattleRunner>();
             appGo.AddComponent<BattlePageView>();
-            appGo.AddComponent<DebugMenu>();
-            appGo.AddComponent<BattleDebugView>();
+            appGo.AddComponent<DebugMenu>().enabled = false;
+            appGo.AddComponent<BattleDebugView>().enabled = false;
 
             // 3. 正式 UGUI 大廳首頁 (design/14 §2)
             var lobbyGo = new GameObject("LobbyUI");
             lobbyGo.AddComponent<Game.Unity.UI.LobbyView>();
+            lobbyGo.SetActive(false);
 
             // 4. 正式 UGUI 抽卡契約招募介面 (design/07)
             var gachaGo = new GameObject("GachaUI");
@@ -103,6 +106,7 @@ namespace Game.Unity.EditorTools
             saveLoadGo.SetActive(false);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
             AssetDatabase.Refresh();
             Debug.Log("[BuildScript] Boot 場景建立完成：" + ScenePath);
         }
@@ -167,19 +171,26 @@ namespace Game.Unity.EditorTools
         }
 
         [MenuItem("Game/Build Windows Standalone")]
-        public static void BuildWindows()
+        public static void BuildWindows() => BuildWindowsPlayer(development: false);
+
+        [MenuItem("Game/Build Windows Development")]
+        public static void BuildWindowsDevelopment() => BuildWindowsPlayer(development: true);
+
+        private static void BuildWindowsPlayer(bool development)
         {
             // 確保主資料已同步
             MasterDataSync.Sync();
 
             // 確保本體與成人 DLC 審計 100% 通過
-            ExportDlcPackageManifest();
-
-            // 每次建置重新產生最新完整的 Boot 場景（確保所有 UI 畫面節點與 EventSystem 100% 掛載）
-            CreateBootScene();
+            var splitManifests = ExportDlcPackageManifest();
 
             string projectRoot = Path.GetDirectoryName(Application.dataPath);
-            string buildDir = Path.GetFullPath(Path.Combine(projectRoot, "..", "build", "Windows"));
+            if (!File.Exists(Path.Combine(projectRoot, ScenePath))) CreateBootScene();
+
+            string output = Environment.GetEnvironmentVariable("GAME_DEV_BUILD_DIRECTORY");
+            string buildDir = Path.GetFullPath(string.IsNullOrWhiteSpace(output)
+                ? Path.Combine(projectRoot, "..", "build", development ? "WindowsDevelopment" : "Windows")
+                : output);
             string exePath = Path.Combine(buildDir, "GameClient.exe");
 
             if (!Directory.Exists(buildDir))
@@ -192,14 +203,15 @@ namespace Game.Unity.EditorTools
                 scenes = new[] { ScenePath },
                 locationPathName = exePath,
                 target = BuildTarget.StandaloneWindows64,
-                options = BuildOptions.Development
+                options = development ? BuildOptions.Development : BuildOptions.None
             };
 
-            Debug.Log("[BuildScript] 開始建置 Windows Standalone：" + exePath);
+            Debug.Log($"[BuildScript] Windows Standalone development={development} path={exePath}");
             var report = BuildPipeline.BuildPlayer(buildPlayerOptions);
 
             if (report.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded)
             {
+                ExcludeDlcArtworkFromPlayer(buildDir, projectRoot, splitManifests.AdultDlcCatalog);
                 Debug.Log($"[BuildScript] 建置成功！大小：{report.summary.totalSize} bytes，耗時：{report.summary.totalTime.TotalSeconds:F2} 秒");
             }
             else
@@ -207,6 +219,37 @@ namespace Game.Unity.EditorTools
                 Debug.LogError($"[BuildScript] 建置失敗！結果：{report.summary.result}，錯誤數：{report.summary.totalErrors}");
                 throw new Exception($"Build failed with result: {report.summary.result}");
             }
+        }
+
+        private static void ExcludeDlcArtworkFromPlayer(string buildDir, string projectRoot, AddressablesCatalog dlc)
+        {
+            // Unity copies raw StreamingAssets even when the base catalog excludes their entries.
+            string streaming = Path.Combine(buildDir, "GameClient_Data", "StreamingAssets");
+            var dlcKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var entry in dlc.Entries)
+            {
+                dlcKeys.Add(entry.AddressKey.Replace('\\', '/').TrimStart('/'));
+            }
+
+            string excluded = Path.Combine(projectRoot, "Library", "ExcludedFromBasePlayer", Guid.NewGuid().ToString("N"));
+            int moved = 0;
+            foreach (string file in Directory.GetFiles(streaming, "*", SearchOption.AllDirectories))
+            {
+                string relative = file.Substring(streaming.Length + 1).Replace('\\', '/');
+                string path = "/" + relative;
+                bool isAdultDirectory = path.IndexOf("/cg_r18/", StringComparison.OrdinalIgnoreCase) >= 0
+                    || path.IndexOf("/r18/", StringComparison.OrdinalIgnoreCase) >= 0
+                    || path.IndexOf("/content_r18/", StringComparison.OrdinalIgnoreCase) >= 0
+                    || path.IndexOf("/dlc_r18/", StringComparison.OrdinalIgnoreCase) >= 0;
+                if (!isAdultDirectory && !GalleryService.IsPurchaseOnly(relative)
+                    && !dlcKeys.Contains(relative) && !dlcKeys.Contains(Path.ChangeExtension(relative, null))) continue;
+
+                string destination = Path.Combine(excluded, relative);
+                Directory.CreateDirectory(Path.GetDirectoryName(destination));
+                File.Move(file, destination);
+                moved++;
+            }
+            Debug.Log($"[BuildScript] Excluded {moved} DLC files from the base player.");
         }
     }
 }

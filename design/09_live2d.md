@@ -9,7 +9,7 @@
 
 | 等級 | 對象 | 呈現方式 |
 |---|---|---|
-| L0 | 所有角色的所有造型（預設） | 靜態立繪＋**程式動態效果**：呼吸縮放、輕微擺動、眨眼差分圖（如果有的話） |
+| L0 | 所有角色的所有造型（預設） | 靜態 PNG，保持整張尺寸、位置與旋轉；大廳點擊提供台詞／語音回饋，局部表情與動作須有差分或模型資產 |
 | L1 | 主要角色（例如第一梯隊 char01–10）的目前立繪階段 | 完整 Live2D：待機、表情、觸碰反應、口型 |
 | L2 | 人氣角色的最終立繪階段、限定服裝 | Live2D 加上專屬動作和背景互動 |
 
@@ -25,7 +25,7 @@ public interface IPortraitView {
     void LookAt(Vector2 screenPos);          // 視線跟隨滑鼠
     void OnTouched(TouchArea area);          // head / body / hand ...
 }
-// 實作：Live2DPortraitView（Cubism SDK）、StaticPortraitView（PNG＋程式動態效果）
+// 實作：Live2DPortraitView（Cubism SDK）、StaticPortraitView（靜態 PNG）
 ```
 - `PortraitFactory` 依資料決定實作：`art.live2d` 有值、資產存在，而且「設定 → 畫質」允許時，用 Live2D；否則用靜態立繪。
 - 表情和動作名稱是**統一的語意詞彙**（見下表）。每個 Live2D 模型用一份對照表，把語意詞對應到自己的 `.exp3.json` 和 `.motion3.json`；靜態立繪則對應到差分 PNG。劇情腳本只寫語意詞，不需要知道底下是哪一種實作。

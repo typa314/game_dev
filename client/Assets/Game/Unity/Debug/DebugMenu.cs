@@ -35,6 +35,7 @@ namespace Game.Unity
 
         private void OnGUI()
         {
+            if (!BuildProfile.DeveloperToolsEnabled) return;
             if (GUI.Button(new Rect(10, 10, 110, 24), visible ? "隱藏除錯面板" : "除錯面板")) visible = !visible;
             if (!visible) return;
 

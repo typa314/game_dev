@@ -1,0 +1,32 @@
+[node Start]
+command bg scene_lobby_default
+command show char20_karin_tsundere_drill
+command bgm bgm/lobby_01
+command expr char20_karin_tsundere_drill neutral
+line route_char20_ch1_l01 Karin story.route_char20_ch1.01
+line route_char20_ch1_l02 Karin story.route_char20_ch1.02
+line route_char20_ch1_l03 Karin story.route_char20_ch1.03
+command expr char20_karin_tsundere_drill smile
+line route_char20_ch1_l04 Karin story.route_char20_ch1.04
+line route_char20_ch1_l05 Karin story.route_char20_ch1.05
+line route_char20_ch1_l06 Karin story.route_char20_ch1.06
+option story.route_char20_ch1.opt_a -> route_char20_ch1_A
+option story.route_char20_ch1.opt_b -> route_char20_ch1_B
+
+[node route_char20_ch1_A]
+set route_char20_ch1_choice = 1
+command expr char20_karin_tsundere_drill shy
+command se se/ui_confirm
+line route_char20_ch1_a1 Karin story.route_char20_ch1.a1
+line route_char20_ch1_a2 Karin story.route_char20_ch1.a2
+command affection char20_karin_tsundere_drill 25
+end
+
+[node route_char20_ch1_B]
+set route_char20_ch1_choice = 2
+command expr char20_karin_tsundere_drill smile
+command se se/ui_click
+line route_char20_ch1_b1 Karin story.route_char20_ch1.b1
+line route_char20_ch1_b2 Karin story.route_char20_ch1.b2
+command affection char20_karin_tsundere_drill 15
+end

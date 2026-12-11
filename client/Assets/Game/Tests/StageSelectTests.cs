@@ -436,13 +436,13 @@ namespace Game.Tests
                 Assert.IsNotNull(stageView.UpgradeBaseButton, "應建立強化主堡按鈕");
                 Assert.IsNotNull(stageView.BaseLevelText, "應建立主堡等級標籤");
                 Assert.IsNotNull(stageView.BaseHpText, "應建立主堡血量標籤");
-                StringAssert.Contains("LV.1", stageView.BaseLevelText.text);
+                StringAssert.Contains("Lv.1", stageView.BaseLevelText.text);
                 StringAssert.Contains("20,000", stageView.BaseHpText.text);
 
                 stageView.OnClickUpgradeBase();
 
                 Assert.AreEqual(2, _core.GetAllyBaseLevel());
-                StringAssert.Contains("LV.2", stageView.BaseLevelText.text);
+                StringAssert.Contains("Lv.2", stageView.BaseLevelText.text);
                 StringAssert.Contains("22,500", stageView.BaseHpText.text);
             }
             finally

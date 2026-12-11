@@ -1,0 +1,33 @@
+[node Start]
+command bg scene_lobby_default
+command show char04_elysia
+command bgm bgm/cafe
+command expr char04_elysia smile
+command voice char04_elysia/idle
+line route_char04_ch2_l01 Elysia story.route_char04_ch2.01
+line route_char04_ch2_l02 Elysia story.route_char04_ch2.02
+line route_char04_ch2_l03 Elysia story.route_char04_ch2.03
+line route_char04_ch2_l04 Elysia story.route_char04_ch2.04
+line route_char04_ch2_l05 Elysia story.route_char04_ch2.05
+line route_char04_ch2_l06 Elysia story.route_char04_ch2.06
+command expr char04_elysia neutral
+option story.route_char04_ch2.opt_a -> route_char04_ch2_A
+option story.route_char04_ch2.opt_b -> route_char04_ch2_B
+
+[node route_char04_ch2_A]
+set route_char04_ch2_choice = 1
+command expr char04_elysia shy
+command se se/ui_click
+line route_char04_ch2_a1 Elysia story.route_char04_ch2.a1
+line route_char04_ch2_a2 Elysia story.route_char04_ch2.a2
+command affection char04_elysia 25
+end
+
+[node route_char04_ch2_B]
+set route_char04_ch2_choice = 2
+command expr char04_elysia smile
+command se se/ui_click
+line route_char04_ch2_b1 Elysia story.route_char04_ch2.b1
+line route_char04_ch2_b2 Elysia story.route_char04_ch2.b2
+command affection char04_elysia 15
+end

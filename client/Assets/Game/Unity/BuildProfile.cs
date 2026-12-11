@@ -11,6 +11,8 @@ namespace Game.Unity
     [CreateAssetMenu(fileName = "BuildProfile", menuName = "Game/Build Profile")]
     public sealed class BuildProfile : ScriptableObject
     {
+        public static bool DeveloperToolsEnabled => Application.isEditor || Debug.isDebugBuild;
+
         public Rating MaxRating = Rating.G;
         public string GameVersion = "0.1.0-dev";
     }

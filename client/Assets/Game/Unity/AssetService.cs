@@ -45,8 +45,15 @@ namespace Game.Unity
                 return Placeholder;
             }
 
-            Sprite s;
-            if (_cache.TryGetValue(key, out s)) return s;
+            if (Game.Core.Gallery.GalleryService.IsPurchaseOnly(key)) return Placeholder;
+            string logicalKey = key.Trim().Replace('\\', '/').TrimStart('/');
+            while (logicalKey.StartsWith("./", StringComparison.Ordinal)) logicalKey = logicalKey.Substring(2);
+            if (logicalKey.StartsWith("cg/", StringComparison.OrdinalIgnoreCase))
+            {
+                if (_catalog == null || !_catalog.TryGet(key, out var entry)
+                    || Game.Core.Gallery.GalleryService.IsPurchaseOnly(entry?.Source))
+                    return Placeholder;
+            }
 
             // 第二層執行期分級防線：若 Catalog 存在且分級不允許，立即退回 Placeholder
             if (_catalog != null)
@@ -55,12 +62,18 @@ namespace Game.Unity
                 if (!resolve.Allowed)
                 {
                     WarnOnce(key, $"[Asset] 資產分級不允許：{key}（政策：{_rating.Effective}，原因：{resolve.Reason}），使用 placeholder");
-                    _cache[key] = Placeholder;
                     return Placeholder;
                 }
+                if (resolve.IsPlaceholder) return Placeholder;
             }
 
+            Sprite s;
+            if (_cache.TryGetValue(key, out s)) return s;
             s = Resources.Load<Sprite>(ResourcesRoot + key);
+            if (s == null)
+            {
+                s = TryLoadStreamingSpriteForKey(key);
+            }
             if (s == null)
             {
                 WarnOnce(key, "[Asset] 找不到資產 key：" + key + "，使用 placeholder");
@@ -68,6 +81,167 @@ namespace Game.Unity
             }
             _cache[key] = s;
             return s;
+        }
+
+        private Sprite TryLoadStreamingSpriteForKey(string key)
+        {
+            IReadOnlyList<string> candidates = MapKeyToStreamingCandidates(key, out Vector2 pivot);
+            if (candidates == null || candidates.Count == 0) return null;
+            return LoadStreamingSpriteFromPaths("key:" + key, candidates, pivot, "[Asset]");
+        }
+
+        /// <summary>
+        /// DEV-13 (implemented_unverified): 將邏輯資產 key（design/15 §1）映射為 StreamingAssets 候選路徑。
+        /// </summary>
+        public static IReadOnlyList<string> MapKeyToStreamingCandidates(string key, out Vector2 pivot)
+        {
+            pivot = new Vector2(0.5f, 0.5f);
+            if (string.IsNullOrEmpty(key)) return Array.Empty<string>();
+
+            string norm = key.Replace('\\', '/').TrimStart('/');
+            var list = new List<string>(6);
+
+            if (norm.StartsWith("char/", StringComparison.Ordinal))
+            {
+                string[] parts = norm.Split('/');
+                if (parts.Length >= 5 && string.Equals(parts[2], "portrait", StringComparison.Ordinal))
+                {
+                    string charId = parts[1];
+                    string stageOrCos = parts[3];
+                    string part = parts[4];
+                    bool isCustomCostume = stageOrCos.StartsWith("cos_", StringComparison.Ordinal)
+                        && !stageOrCos.EndsWith("_default", StringComparison.Ordinal)
+                        && !string.Equals(stageOrCos, "cos_char10_beret_dress", StringComparison.Ordinal);
+
+                    if (string.Equals(part, "bust", StringComparison.Ordinal))
+                    {
+                        if (isCustomCostume)
+                        {
+                            list.Add($"Portraits/{charId}_{stageOrCos}_bust.png");
+                            list.Add($"Portraits/{charId}_outfit2.png");
+                        }
+                        list.Add($"Portraits/{charId}_bust.png");
+                        list.Add($"Portraits/{charId}.png");
+                        if (string.Equals(charId, "char18_sakura_miko", StringComparison.Ordinal))
+                        {
+                            list.Add("Portraits/char18_sakura_bust.png");
+                            list.Add("Portraits/char18_sakura.png");
+                        }
+                    }
+                    else if (string.Equals(part, "stand", StringComparison.Ordinal))
+                    {
+                        pivot = new Vector2(0.5f, 0f);
+                        if (stageOrCos.EndsWith("_s2", StringComparison.Ordinal))
+                        {
+                            list.Add($"Portraits/{charId}_s2.png");
+                            list.Add($"Portraits/{charId}.png");
+                        }
+                        else if (stageOrCos.EndsWith("_s3", StringComparison.Ordinal))
+                        {
+                            list.Add($"Portraits/{charId}_s3.png");
+                            list.Add($"Portraits/{charId}.png");
+                        }
+                        else if (stageOrCos.EndsWith("_s1", StringComparison.Ordinal))
+                        {
+                            list.Add($"Portraits/{charId}_s1.png");
+                            list.Add($"Portraits/{charId}.png");
+                        }
+                        else if (isCustomCostume)
+                        {
+                            list.Add($"Portraits/{charId}_{stageOrCos}.png");
+                            list.Add($"Portraits/{charId}_outfit2.png");
+                            list.Add($"Portraits/{charId}.png");
+                        }
+                        else
+                        {
+                            list.Add($"Portraits/{charId}_s1.png");
+                            list.Add($"Portraits/{charId}.png");
+                        }
+                        if (string.Equals(charId, "char18_sakura_miko", StringComparison.Ordinal))
+                        {
+                            list.Add("Portraits/char18_sakura.png");
+                        }
+                    }
+                    else if (part.StartsWith("face_", StringComparison.Ordinal))
+                    {
+                        pivot = new Vector2(0.5f, 0f);
+                        list.Add($"Portraits/{charId}_{stageOrCos}_{part}.png");
+                        list.Add($"Portraits/{charId}_{part}.png");
+                    }
+                }
+            }
+            else if (norm.StartsWith("scene/", StringComparison.Ordinal))
+            {
+                string[] parts = norm.Split('/');
+                string sceneName = parts.Length > 1 ? parts[1] : string.Empty;
+                string variant = parts.Length > 2 ? parts[2] : "day";
+                string shortName = sceneName.StartsWith("scene_", StringComparison.Ordinal) ? sceneName.Substring("scene_".Length) : sceneName;
+                bool isNight = string.Equals(variant, "night", StringComparison.OrdinalIgnoreCase);
+
+                if (string.Equals(shortName, "lobby_default", StringComparison.Ordinal))
+                {
+                    if (isNight) list.Add("Backgrounds/lobby_night.png");
+                    list.Add("Backgrounds/lobby_default.png");
+                }
+                else if (string.Equals(shortName, "cafe", StringComparison.Ordinal))
+                {
+                    if (isNight) list.Add("Backgrounds/scene_cafe_night.png");
+                    list.Add("Backgrounds/scene_cafe.png");
+                }
+                else if (!string.IsNullOrEmpty(shortName))
+                {
+                    list.Add($"Backgrounds/{shortName}_{variant}.png");
+                    list.Add($"Backgrounds/scene_{shortName}_{variant}.png");
+                    list.Add($"Backgrounds/{shortName}.png");
+                    list.Add($"Backgrounds/scene_{shortName}.png");
+                }
+            }
+            else if (norm.StartsWith("cg/", StringComparison.Ordinal))
+            {
+                string cgId = norm.Substring("cg/".Length);
+                if (!string.IsNullOrEmpty(cgId)) list.Add($"CG/{cgId}.png");
+            }
+            else if (norm.StartsWith("battle/bg/", StringComparison.Ordinal))
+            {
+                string bgId = norm.Substring("battle/bg/".Length);
+                if (!string.IsNullOrEmpty(bgId)) list.Add($"Battle/Backgrounds/{bgId}.png");
+            }
+            else if (norm.StartsWith("spot/", StringComparison.Ordinal))
+            {
+                string spotId = norm.Substring("spot/".Length);
+                if (!string.IsNullOrEmpty(spotId)) list.Add($"Backgrounds/{spotId}.png");
+            }
+            else if (norm.StartsWith("banner/", StringComparison.Ordinal))
+            {
+                string bannerId = norm.Substring("banner/".Length);
+                if (!string.IsNullOrEmpty(bannerId)) list.Add($"Banners/{bannerId}.png");
+            }
+            else if (norm.StartsWith("enemy/", StringComparison.Ordinal))
+            {
+                string rest = norm.Substring("enemy/".Length);
+                string enemyId = rest.Split('/')[0];
+                if (!string.IsNullOrEmpty(enemyId)) list.Add($"Battle/Units/{enemyId}.png");
+            }
+            else if (norm.StartsWith("ui/icon/", StringComparison.Ordinal))
+            {
+                string iconId = norm.Substring("ui/icon/".Length);
+                if (!string.IsNullOrEmpty(iconId)) list.Add($"UI/Icons/{iconId}.png");
+            }
+            else if (norm.StartsWith("ui/bg/", StringComparison.Ordinal))
+            {
+                string bgId = norm.Substring("ui/bg/".Length);
+                if (!string.IsNullOrEmpty(bgId))
+                {
+                    list.Add($"Backgrounds/{bgId}_bg.png");
+                    list.Add($"Backgrounds/{bgId}.png");
+                }
+            }
+
+            if (!norm.Contains("\0") && !norm.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
+            {
+                list.Add(norm + ".png");
+            }
+            return list;
         }
 
         /// <summary>

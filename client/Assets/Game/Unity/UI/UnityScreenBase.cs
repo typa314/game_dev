@@ -1,6 +1,7 @@
 using System;
 using Game.Core.UI;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Game.Unity.UI
 {
@@ -16,6 +17,8 @@ namespace Game.Unity.UI
 
         /// <summary>畫面唯一識別碼（由各畫面子類別實作）。</summary>
         public abstract string ScreenId { get; }
+        public virtual Transform FocusScope => transform;
+        public virtual Selectable DefaultFocus => null;
 
         /// <summary>
         /// 畫面顯示/隱藏狀態屬性（相容既有 UGUI 畫面存取邏輯）。
@@ -47,6 +50,7 @@ namespace Game.Unity.UI
             {
                 _canvas.enabled = true;
             }
+            RefreshLocalizedLabels();
         }
 
         /// <summary>
@@ -78,6 +82,12 @@ namespace Game.Unity.UI
             {
                 _canvas.enabled = true;
             }
+            RefreshLocalizedLabels();
+        }
+
+        private void RefreshLocalizedLabels()
+        {
+            foreach (var label in GetComponentsInChildren<LocalizedUiLabel>(true)) label.RefreshService();
         }
 
         /// <summary>

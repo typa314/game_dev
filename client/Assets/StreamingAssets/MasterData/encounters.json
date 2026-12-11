@@ -1,26 +1,2419 @@
 [
-  { "id": "enc_char04_elysia_01", "spot": "spot_park", "character": "char04_elysia", "series": "encs_char04", "order": 1, "weight": 10,
-    "conditions": null, "story": "Encounter_Elysia_01", "rating": "G", "repeatable": false,
-    "outcomes": { "choice0": [ { "affectionChar": "char04_elysia", "n": 30 } ], "choice1": [ { "item": "awaken_shard_char04_elysia", "n": 2 } ] } },
-  { "id": "enc_char04_elysia_02", "spot": "spot_park", "character": "char04_elysia", "series": "encs_char04", "order": 2, "weight": 10,
-    "conditions": { "type": "affection_gte", "char": "self", "value": 30 }, "story": "Encounter_Elysia_02", "rating": "G", "repeatable": false,
-    "outcomes": { "choice0": [ { "affectionChar": "char04_elysia", "n": 50 }, { "item": "awaken_shard_char04_elysia", "n": 5 } ] } },
-  { "id": "enc_char04_elysia_03", "spot": "spot_cafe", "character": "char04_elysia", "series": "encs_char04", "order": 3, "weight": 10,
-    "conditions": { "type": "affection_gte", "char": "self", "value": 60 }, "story": "Encounter_Elysia_03", "rating": "G", "repeatable": false,
-    "outcomes": { "choice0": [ { "affectionChar": "char04_elysia", "n": 80 }, { "item": "awaken_shard_char04_elysia", "n": 8 } ] } },
-  { "id": "enc_park_generic", "spot": "spot_park", "character": null, "series": null, "order": 0, "weight": 20,
-    "conditions": null, "story": "Encounter_Park_Generic", "rating": "G", "repeatable": true,
-    "outcomes": { "choice0": [ { "item": "exp_s", "n": 2 } ] } },
-  { "id": "enc_char01_claire_cafe", "spot": "spot_cafe", "character": "char01_claire", "series": null, "order": 0, "weight": 10,
-    "conditions": { "type": "char_owned", "char": "char01_claire" }, "story": "Encounter_Claire_Cafe", "rating": "G", "repeatable": true,
-    "outcomes": { "choice0": [ { "affectionChar": "char01_claire", "n": 30 } ], "choice1": [ { "item": "awaken_shard_char01_claire", "n": 1 } ] } },
-  { "id": "enc_char18_sakura_01", "spot": "spot_shrine", "character": "char18_sakura_miko", "series": "encs_char18", "order": 1, "weight": 15,
-    "conditions": { "type": "char_owned", "char": "char18_sakura_miko" }, "story": "Encounter_Sakura_01", "rating": "G", "repeatable": false,
-    "outcomes": { "choice0": [ { "affectionChar": "char18_sakura_miko", "n": 40 } ], "choice1": [ { "item": "exp_m", "n": 2 } ] } },
-  { "id": "enc_char18_sakura_02", "spot": "spot_shrine", "character": "char18_sakura_miko", "series": "encs_char18", "order": 2, "weight": 15,
-    "conditions": { "type": "affection_gte", "char": "self", "value": 40 }, "story": "Encounter_Sakura_02", "rating": "G", "repeatable": false,
-    "outcomes": { "choice0": [ { "affectionChar": "char18_sakura_miko", "n": 60 }, { "item": "gem", "n": 50 } ] } },
-  { "id": "enc_shrine_generic", "spot": "spot_shrine", "character": null, "series": null, "order": 0, "weight": 10,
-    "conditions": null, "story": "Encounter_Shrine_Generic", "rating": "G", "repeatable": true,
-    "outcomes": { "choice0": [ { "item": "exp_s", "n": 3 } ] } }
+  {
+    "id": "enc_char04_elysia_01",
+    "spot": "spot_park",
+    "character": "char04_elysia",
+    "series": "encs_char04",
+    "order": 1,
+    "weight": 10,
+    "conditions": null,
+    "story": "Encounter_Elysia_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char04_elysia",
+          "n": 30
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char04_elysia",
+          "n": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char04_elysia_02",
+    "spot": "spot_park",
+    "character": "char04_elysia",
+    "series": "encs_char04",
+    "order": 2,
+    "weight": 10,
+    "conditions": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 30
+    },
+    "story": "Encounter_Elysia_02",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char04_elysia",
+          "n": 50
+        },
+        {
+          "item": "awaken_shard_char04_elysia",
+          "n": 5
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char04_elysia_03",
+    "spot": "spot_cafe",
+    "character": "char04_elysia",
+    "series": "encs_char04",
+    "order": 3,
+    "weight": 10,
+    "conditions": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 60
+    },
+    "story": "Encounter_Elysia_03",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char04_elysia",
+          "n": 80
+        },
+        {
+          "item": "awaken_shard_char04_elysia",
+          "n": 8
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_park_generic",
+    "spot": "spot_park",
+    "character": null,
+    "series": null,
+    "order": 0,
+    "weight": 20,
+    "conditions": null,
+    "story": "Encounter_Park_Generic",
+    "rating": "G",
+    "repeatable": true,
+    "outcomes": {
+      "choice0": [
+        {
+          "item": "exp_s",
+          "n": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char01_claire_cafe",
+    "spot": "spot_cafe",
+    "character": "char01_claire",
+    "series": null,
+    "order": 0,
+    "weight": 10,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char01_claire"
+    },
+    "story": "Encounter_Claire_Cafe",
+    "rating": "G",
+    "repeatable": true,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char01_claire",
+          "n": 30
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char01_claire",
+          "n": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char18_sakura_01",
+    "spot": "spot_shrine",
+    "character": "char18_sakura_miko",
+    "series": "encs_char18",
+    "order": 1,
+    "weight": 15,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char18_sakura_miko"
+    },
+    "story": "Encounter_Sakura_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char18_sakura_miko",
+          "n": 40
+        }
+      ],
+      "choice1": [
+        {
+          "item": "exp_m",
+          "n": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char18_sakura_02",
+    "spot": "spot_shrine",
+    "character": "char18_sakura_miko",
+    "series": "encs_char18",
+    "order": 2,
+    "weight": 15,
+    "conditions": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 40
+    },
+    "story": "Encounter_Sakura_02",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char18_sakura_miko",
+          "n": 60
+        },
+        {
+          "item": "gem",
+          "n": 50
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_shrine_generic",
+    "spot": "spot_shrine",
+    "character": null,
+    "series": null,
+    "order": 0,
+    "weight": 10,
+    "conditions": null,
+    "story": "Encounter_Shrine_Generic",
+    "rating": "G",
+    "repeatable": true,
+    "outcomes": {
+      "choice0": [
+        {
+          "item": "exp_s",
+          "n": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char02_luna_01",
+    "spot": "spot_cafe",
+    "character": "char02_luna",
+    "series": "encs_char02",
+    "order": 1,
+    "weight": 12,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char02_luna"
+    },
+    "story": "Encounter_Luna_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char02_luna",
+          "n": 35
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char02_luna",
+          "n": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char02_luna_02",
+    "spot": "spot_cafe",
+    "character": "char02_luna",
+    "series": "encs_char02",
+    "order": 2,
+    "weight": 12,
+    "conditions": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_owned",
+          "char": "char02_luna"
+        },
+        {
+          "type": "affection_gte",
+          "char": "self",
+          "value": 30
+        }
+      ]
+    },
+    "story": "Encounter_Luna_02",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char02_luna",
+          "n": 55
+        },
+        {
+          "item": "awaken_shard_char02_luna",
+          "n": 5
+        }
+      ],
+      "choice1": [
+        {
+          "item": "gem",
+          "n": 50
+        },
+        {
+          "item": "exp_m",
+          "n": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char02_luna_r18",
+    "spot": "spot_cafe",
+    "character": "char02_luna",
+    "series": null,
+    "order": 0,
+    "weight": 8,
+    "conditions": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_owned",
+          "char": "char02_luna"
+        },
+        {
+          "type": "affection_gte",
+          "char": "self",
+          "value": 60
+        }
+      ]
+    },
+    "story": "Encounter_Luna_R18",
+    "rating": "R18",
+    "repeatable": true,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char02_luna",
+          "n": 70
+        },
+        {
+          "item": "awaken_shard_char02_luna",
+          "n": 3
+        }
+      ],
+      "choice1": [
+        {
+          "affectionChar": "char02_luna",
+          "n": 40
+        },
+        {
+          "item": "exp_l",
+          "n": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char03_scarlet_01",
+    "spot": "spot_cafe",
+    "character": "char03_scarlet",
+    "series": "encs_char03",
+    "order": 1,
+    "weight": 12,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char03_scarlet"
+    },
+    "story": "Encounter_Scarlet_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char03_scarlet",
+          "n": 35
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char03_scarlet",
+          "n": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char03_scarlet_02",
+    "spot": "spot_cafe",
+    "character": "char03_scarlet",
+    "series": "encs_char03",
+    "order": 2,
+    "weight": 12,
+    "conditions": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_owned",
+          "char": "char03_scarlet"
+        },
+        {
+          "type": "affection_gte",
+          "char": "self",
+          "value": 30
+        }
+      ]
+    },
+    "story": "Encounter_Scarlet_02",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char03_scarlet",
+          "n": 55
+        },
+        {
+          "item": "awaken_shard_char03_scarlet",
+          "n": 5
+        }
+      ],
+      "choice1": [
+        {
+          "item": "gem",
+          "n": 50
+        },
+        {
+          "item": "exp_m",
+          "n": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char03_scarlet_r18",
+    "spot": "spot_cafe",
+    "character": "char03_scarlet",
+    "series": null,
+    "order": 0,
+    "weight": 8,
+    "conditions": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_owned",
+          "char": "char03_scarlet"
+        },
+        {
+          "type": "affection_gte",
+          "char": "self",
+          "value": 60
+        }
+      ]
+    },
+    "story": "Encounter_Scarlet_R18",
+    "rating": "R18",
+    "repeatable": true,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char03_scarlet",
+          "n": 70
+        },
+        {
+          "item": "awaken_shard_char03_scarlet",
+          "n": 3
+        }
+      ],
+      "choice1": [
+        {
+          "affectionChar": "char03_scarlet",
+          "n": 40
+        },
+        {
+          "item": "exp_l",
+          "n": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char05_rin_01",
+    "spot": "spot_cafe",
+    "character": "char05_rin",
+    "series": "encs_char05",
+    "order": 1,
+    "weight": 12,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char05_rin"
+    },
+    "story": "Encounter_Rin_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char05_rin",
+          "n": 35
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char05_rin",
+          "n": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char05_rin_02",
+    "spot": "spot_park",
+    "character": "char05_rin",
+    "series": "encs_char05",
+    "order": 2,
+    "weight": 12,
+    "conditions": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_owned",
+          "char": "char05_rin"
+        },
+        {
+          "type": "affection_gte",
+          "char": "self",
+          "value": 30
+        }
+      ]
+    },
+    "story": "Encounter_Rin_02",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char05_rin",
+          "n": 55
+        },
+        {
+          "item": "awaken_shard_char05_rin",
+          "n": 5
+        }
+      ],
+      "choice1": [
+        {
+          "item": "gem",
+          "n": 50
+        },
+        {
+          "item": "exp_m",
+          "n": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char05_rin_r15",
+    "spot": "spot_park",
+    "character": "char05_rin",
+    "series": null,
+    "order": 0,
+    "weight": 8,
+    "conditions": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_owned",
+          "char": "char05_rin"
+        },
+        {
+          "type": "affection_gte",
+          "char": "self",
+          "value": 60
+        }
+      ]
+    },
+    "story": "Encounter_Rin_R15",
+    "rating": "R15",
+    "repeatable": true,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char05_rin",
+          "n": 70
+        },
+        {
+          "item": "awaken_shard_char05_rin",
+          "n": 3
+        }
+      ],
+      "choice1": [
+        {
+          "affectionChar": "char05_rin",
+          "n": 40
+        },
+        {
+          "item": "exp_l",
+          "n": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char06_seraphina_01",
+    "spot": "spot_shrine",
+    "character": "char06_seraphina",
+    "series": "encs_char06",
+    "order": 1,
+    "weight": 12,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char06_seraphina"
+    },
+    "story": "Encounter_Seraphina_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char06_seraphina",
+          "n": 35
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char06_seraphina",
+          "n": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char06_seraphina_02",
+    "spot": "spot_park",
+    "character": "char06_seraphina",
+    "series": "encs_char06",
+    "order": 2,
+    "weight": 12,
+    "conditions": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_owned",
+          "char": "char06_seraphina"
+        },
+        {
+          "type": "affection_gte",
+          "char": "self",
+          "value": 30
+        }
+      ]
+    },
+    "story": "Encounter_Seraphina_02",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char06_seraphina",
+          "n": 55
+        },
+        {
+          "item": "awaken_shard_char06_seraphina",
+          "n": 5
+        }
+      ],
+      "choice1": [
+        {
+          "item": "gem",
+          "n": 50
+        },
+        {
+          "item": "exp_m",
+          "n": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char06_seraphina_r15",
+    "spot": "spot_shrine",
+    "character": "char06_seraphina",
+    "series": null,
+    "order": 0,
+    "weight": 8,
+    "conditions": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_owned",
+          "char": "char06_seraphina"
+        },
+        {
+          "type": "affection_gte",
+          "char": "self",
+          "value": 60
+        }
+      ]
+    },
+    "story": "Encounter_Seraphina_R15",
+    "rating": "R15",
+    "repeatable": true,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char06_seraphina",
+          "n": 70
+        },
+        {
+          "item": "awaken_shard_char06_seraphina",
+          "n": 3
+        }
+      ],
+      "choice1": [
+        {
+          "affectionChar": "char06_seraphina",
+          "n": 40
+        },
+        {
+          "item": "exp_l",
+          "n": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char07_kagura_01",
+    "spot": "spot_shrine",
+    "character": "char07_kagura",
+    "series": "encs_char07",
+    "order": 1,
+    "weight": 12,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char07_kagura"
+    },
+    "story": "Encounter_Kagura_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char07_kagura",
+          "n": 35
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char07_kagura",
+          "n": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char07_kagura_02",
+    "spot": "spot_shrine",
+    "character": "char07_kagura",
+    "series": "encs_char07",
+    "order": 2,
+    "weight": 12,
+    "conditions": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_owned",
+          "char": "char07_kagura"
+        },
+        {
+          "type": "affection_gte",
+          "char": "self",
+          "value": 30
+        }
+      ]
+    },
+    "story": "Encounter_Kagura_02",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char07_kagura",
+          "n": 55
+        },
+        {
+          "item": "awaken_shard_char07_kagura",
+          "n": 5
+        }
+      ],
+      "choice1": [
+        {
+          "item": "gem",
+          "n": 50
+        },
+        {
+          "item": "exp_m",
+          "n": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char07_kagura_r18",
+    "spot": "spot_shrine",
+    "character": "char07_kagura",
+    "series": null,
+    "order": 0,
+    "weight": 8,
+    "conditions": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_owned",
+          "char": "char07_kagura"
+        },
+        {
+          "type": "affection_gte",
+          "char": "self",
+          "value": 60
+        }
+      ]
+    },
+    "story": "Encounter_Kagura_R18",
+    "rating": "R18",
+    "repeatable": true,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char07_kagura",
+          "n": 70
+        },
+        {
+          "item": "awaken_shard_char07_kagura",
+          "n": 3
+        }
+      ],
+      "choice1": [
+        {
+          "affectionChar": "char07_kagura",
+          "n": 40
+        },
+        {
+          "item": "exp_l",
+          "n": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char08_yuki_01",
+    "spot": "spot_cafe",
+    "character": "char08_yuki",
+    "series": "encs_char08",
+    "order": 1,
+    "weight": 12,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char08_yuki"
+    },
+    "story": "Encounter_Yuki_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char08_yuki",
+          "n": 35
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char08_yuki",
+          "n": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char08_yuki_02",
+    "spot": "spot_park",
+    "character": "char08_yuki",
+    "series": "encs_char08",
+    "order": 2,
+    "weight": 12,
+    "conditions": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_owned",
+          "char": "char08_yuki"
+        },
+        {
+          "type": "affection_gte",
+          "char": "self",
+          "value": 30
+        }
+      ]
+    },
+    "story": "Encounter_Yuki_02",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char08_yuki",
+          "n": 55
+        },
+        {
+          "item": "awaken_shard_char08_yuki",
+          "n": 5
+        }
+      ],
+      "choice1": [
+        {
+          "item": "gem",
+          "n": 50
+        },
+        {
+          "item": "exp_m",
+          "n": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char08_yuki_r15",
+    "spot": "spot_cafe",
+    "character": "char08_yuki",
+    "series": null,
+    "order": 0,
+    "weight": 8,
+    "conditions": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_owned",
+          "char": "char08_yuki"
+        },
+        {
+          "type": "affection_gte",
+          "char": "self",
+          "value": 60
+        }
+      ]
+    },
+    "story": "Encounter_Yuki_R15",
+    "rating": "R15",
+    "repeatable": true,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char08_yuki",
+          "n": 70
+        },
+        {
+          "item": "awaken_shard_char08_yuki",
+          "n": 3
+        }
+      ],
+      "choice1": [
+        {
+          "affectionChar": "char08_yuki",
+          "n": 40
+        },
+        {
+          "item": "exp_l",
+          "n": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char09_chloe_01",
+    "spot": "spot_cafe",
+    "character": "char09_chloe",
+    "series": "encs_char09",
+    "order": 1,
+    "weight": 12,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char09_chloe"
+    },
+    "story": "Encounter_Chloe_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char09_chloe",
+          "n": 35
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char09_chloe",
+          "n": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char09_chloe_02",
+    "spot": "spot_park",
+    "character": "char09_chloe",
+    "series": "encs_char09",
+    "order": 2,
+    "weight": 12,
+    "conditions": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_owned",
+          "char": "char09_chloe"
+        },
+        {
+          "type": "affection_gte",
+          "char": "self",
+          "value": 30
+        }
+      ]
+    },
+    "story": "Encounter_Chloe_02",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char09_chloe",
+          "n": 55
+        },
+        {
+          "item": "awaken_shard_char09_chloe",
+          "n": 5
+        }
+      ],
+      "choice1": [
+        {
+          "item": "gem",
+          "n": 50
+        },
+        {
+          "item": "exp_m",
+          "n": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char09_chloe_r18",
+    "spot": "spot_cafe",
+    "character": "char09_chloe",
+    "series": null,
+    "order": 0,
+    "weight": 8,
+    "conditions": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_owned",
+          "char": "char09_chloe"
+        },
+        {
+          "type": "affection_gte",
+          "char": "self",
+          "value": 60
+        }
+      ]
+    },
+    "story": "Encounter_Chloe_R18",
+    "rating": "R18",
+    "repeatable": true,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char09_chloe",
+          "n": 70
+        },
+        {
+          "item": "awaken_shard_char09_chloe",
+          "n": 3
+        }
+      ],
+      "choice1": [
+        {
+          "affectionChar": "char09_chloe",
+          "n": 40
+        },
+        {
+          "item": "exp_l",
+          "n": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char10_mirai_01",
+    "spot": "spot_cafe",
+    "character": "char10_mirai",
+    "series": "encs_char10",
+    "order": 1,
+    "weight": 12,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char10_mirai"
+    },
+    "story": "Encounter_Mirai_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char10_mirai",
+          "n": 35
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char10_mirai",
+          "n": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char10_mirai_02",
+    "spot": "spot_cafe",
+    "character": "char10_mirai",
+    "series": "encs_char10",
+    "order": 2,
+    "weight": 12,
+    "conditions": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_owned",
+          "char": "char10_mirai"
+        },
+        {
+          "type": "affection_gte",
+          "char": "self",
+          "value": 30
+        }
+      ]
+    },
+    "story": "Encounter_Mirai_02",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char10_mirai",
+          "n": 55
+        },
+        {
+          "item": "awaken_shard_char10_mirai",
+          "n": 5
+        }
+      ],
+      "choice1": [
+        {
+          "item": "gem",
+          "n": 50
+        },
+        {
+          "item": "exp_m",
+          "n": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char10_mirai_r15",
+    "spot": "spot_cafe",
+    "character": "char10_mirai",
+    "series": null,
+    "order": 0,
+    "weight": 8,
+    "conditions": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_owned",
+          "char": "char10_mirai"
+        },
+        {
+          "type": "affection_gte",
+          "char": "self",
+          "value": 60
+        }
+      ]
+    },
+    "story": "Encounter_Mirai_R15",
+    "rating": "R15",
+    "repeatable": true,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char10_mirai",
+          "n": 70
+        },
+        {
+          "item": "awaken_shard_char10_mirai",
+          "n": 3
+        }
+      ],
+      "choice1": [
+        {
+          "affectionChar": "char10_mirai",
+          "n": 40
+        },
+        {
+          "item": "exp_l",
+          "n": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char26_ayame_ninja_01",
+    "spot": "spot_shrine",
+    "character": "char26_ayame_ninja",
+    "series": "encs_char26",
+    "order": 1,
+    "weight": 12,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char26_ayame_ninja"
+    },
+    "story": "Encounter_Ayame_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char26_ayame_ninja",
+          "n": 35
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char26_ayame_ninja",
+          "n": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char26_ayame_ninja_02",
+    "spot": "spot_park",
+    "character": "char26_ayame_ninja",
+    "series": "encs_char26",
+    "order": 2,
+    "weight": 12,
+    "conditions": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_owned",
+          "char": "char26_ayame_ninja"
+        },
+        {
+          "type": "affection_gte",
+          "char": "self",
+          "value": 30
+        }
+      ]
+    },
+    "story": "Encounter_Ayame_02",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char26_ayame_ninja",
+          "n": 55
+        },
+        {
+          "item": "awaken_shard_char26_ayame_ninja",
+          "n": 5
+        }
+      ],
+      "choice1": [
+        {
+          "item": "gem",
+          "n": 50
+        },
+        {
+          "item": "exp_m",
+          "n": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char26_ayame_ninja_r15",
+    "spot": "spot_shrine",
+    "character": "char26_ayame_ninja",
+    "series": null,
+    "order": 0,
+    "weight": 8,
+    "conditions": {
+      "type": "all",
+      "of": [
+        {
+          "type": "char_owned",
+          "char": "char26_ayame_ninja"
+        },
+        {
+          "type": "affection_gte",
+          "char": "self",
+          "value": 60
+        }
+      ]
+    },
+    "story": "Encounter_Ayame_R15",
+    "rating": "R15",
+    "repeatable": true,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char26_ayame_ninja",
+          "n": 70
+        },
+        {
+          "item": "awaken_shard_char26_ayame_ninja",
+          "n": 3
+        }
+      ],
+      "choice1": [
+        {
+          "affectionChar": "char26_ayame_ninja",
+          "n": 40
+        },
+        {
+          "item": "exp_l",
+          "n": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char11_freya_01",
+    "spot": "spot_park",
+    "character": "char11_freya",
+    "series": "encs_char11",
+    "order": 1,
+    "weight": 10,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char11_freya"
+    },
+    "story": "Encounter_Freya_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char11_freya",
+          "n": 40
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char11_freya",
+          "n": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char12_noel_01",
+    "spot": "spot_cafe",
+    "character": "char12_noel",
+    "series": "encs_char12",
+    "order": 1,
+    "weight": 10,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char12_noel"
+    },
+    "story": "Encounter_Noel_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char12_noel",
+          "n": 40
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char12_noel",
+          "n": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char13_anya_01",
+    "spot": "spot_park",
+    "character": "char13_anya",
+    "series": "encs_char13",
+    "order": 1,
+    "weight": 10,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char13_anya"
+    },
+    "story": "Encounter_Anya_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char13_anya",
+          "n": 40
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char13_anya",
+          "n": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char14_vesper_01",
+    "spot": "spot_shrine",
+    "character": "char14_vesper",
+    "series": "encs_char14",
+    "order": 1,
+    "weight": 10,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char14_vesper"
+    },
+    "story": "Encounter_Vesper_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char14_vesper",
+          "n": 40
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char14_vesper",
+          "n": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char15_hina_01",
+    "spot": "spot_park",
+    "character": "char15_hina",
+    "series": "encs_char15",
+    "order": 1,
+    "weight": 10,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char15_hina"
+    },
+    "story": "Encounter_Hina_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char15_hina",
+          "n": 40
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char15_hina",
+          "n": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char16_nanami_01",
+    "spot": "spot_cafe",
+    "character": "char16_nanami",
+    "series": "encs_char16",
+    "order": 1,
+    "weight": 10,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char16_nanami"
+    },
+    "story": "Encounter_Nanami_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char16_nanami",
+          "n": 40
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char16_nanami",
+          "n": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char17_shiori_01",
+    "spot": "spot_cafe",
+    "character": "char17_shiori",
+    "series": "encs_char17",
+    "order": 1,
+    "weight": 10,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char17_shiori"
+    },
+    "story": "Encounter_Shiori_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char17_shiori",
+          "n": 40
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char17_shiori",
+          "n": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char19_reiko_gyaru_01",
+    "spot": "spot_cafe",
+    "character": "char19_reiko_gyaru",
+    "series": "encs_char19",
+    "order": 1,
+    "weight": 10,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char19_reiko_gyaru"
+    },
+    "story": "Encounter_Reiko_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char19_reiko_gyaru",
+          "n": 40
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char19_reiko_gyaru",
+          "n": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char20_karin_tsundere_drill_01",
+    "spot": "spot_park",
+    "character": "char20_karin_tsundere_drill",
+    "series": "encs_char20",
+    "order": 1,
+    "weight": 10,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char20_karin_tsundere_drill"
+    },
+    "story": "Encounter_Karin_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char20_karin_tsundere_drill",
+          "n": 40
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char20_karin_tsundere_drill",
+          "n": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char21_shizuka_yamato_01",
+    "spot": "spot_shrine",
+    "character": "char21_shizuka_yamato",
+    "series": "encs_char21",
+    "order": 1,
+    "weight": 10,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char21_shizuka_yamato"
+    },
+    "story": "Encounter_Shizuka_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char21_shizuka_yamato",
+          "n": 40
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char21_shizuka_yamato",
+          "n": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char22_elena_nun_01",
+    "spot": "spot_shrine",
+    "character": "char22_elena_nun",
+    "series": "encs_char22",
+    "order": 1,
+    "weight": 10,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char22_elena_nun"
+    },
+    "story": "Encounter_Elena_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char22_elena_nun",
+          "n": 40
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char22_elena_nun",
+          "n": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char23_maya_dancer_01",
+    "spot": "spot_park",
+    "character": "char23_maya_dancer",
+    "series": "encs_char23",
+    "order": 1,
+    "weight": 10,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char23_maya_dancer"
+    },
+    "story": "Encounter_Maya_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char23_maya_dancer",
+          "n": 40
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char23_maya_dancer",
+          "n": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char24_selena_assassin_01",
+    "spot": "spot_park",
+    "character": "char24_selena_assassin",
+    "series": "encs_char24",
+    "order": 1,
+    "weight": 10,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char24_selena_assassin"
+    },
+    "story": "Encounter_Selena_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char24_selena_assassin",
+          "n": 40
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char24_selena_assassin",
+          "n": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char25_chiyo_maid_01",
+    "spot": "spot_cafe",
+    "character": "char25_chiyo_maid",
+    "series": "encs_char25",
+    "order": 1,
+    "weight": 10,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char25_chiyo_maid"
+    },
+    "story": "Encounter_Chiyo_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char25_chiyo_maid",
+          "n": 40
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char25_chiyo_maid",
+          "n": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char27_iris_alchemist_01",
+    "spot": "spot_cafe",
+    "character": "char27_iris_alchemist",
+    "series": "encs_char27",
+    "order": 1,
+    "weight": 10,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char27_iris_alchemist"
+    },
+    "story": "Encounter_Iris_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char27_iris_alchemist",
+          "n": 40
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char27_iris_alchemist",
+          "n": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char28_beatrice_queen_01",
+    "spot": "spot_cafe",
+    "character": "char28_beatrice_queen",
+    "series": "encs_char28",
+    "order": 1,
+    "weight": 10,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char28_beatrice_queen"
+    },
+    "story": "Encounter_Beatrice_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char28_beatrice_queen",
+          "n": 40
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char28_beatrice_queen",
+          "n": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char29_koharu_otaku_01",
+    "spot": "spot_cafe",
+    "character": "char29_koharu_otaku",
+    "series": "encs_char29",
+    "order": 1,
+    "weight": 10,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char29_koharu_otaku"
+    },
+    "story": "Encounter_Koharu_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char29_koharu_otaku",
+          "n": 40
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char29_koharu_otaku",
+          "n": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char30_valeria_valkyrie_01",
+    "spot": "spot_park",
+    "character": "char30_valeria_valkyrie",
+    "series": "encs_char30",
+    "order": 1,
+    "weight": 10,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char30_valeria_valkyrie"
+    },
+    "story": "Encounter_Valeria_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char30_valeria_valkyrie",
+          "n": 40
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char30_valeria_valkyrie",
+          "n": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char31_miyu_idol_01",
+    "spot": "spot_park",
+    "character": "char31_miyu_idol",
+    "series": "encs_char31",
+    "order": 1,
+    "weight": 10,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char31_miyu_idol"
+    },
+    "story": "Encounter_Miyu_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char31_miyu_idol",
+          "n": 40
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char31_miyu_idol",
+          "n": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char32_tamamo_fox_01",
+    "spot": "spot_shrine",
+    "character": "char32_tamamo_fox",
+    "series": "encs_char32",
+    "order": 1,
+    "weight": 10,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char32_tamamo_fox"
+    },
+    "story": "Encounter_Tamamo_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char32_tamamo_fox",
+          "n": 40
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char32_tamamo_fox",
+          "n": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char33_lapis_dragon_01",
+    "spot": "spot_park",
+    "character": "char33_lapis_dragon",
+    "series": "encs_char33",
+    "order": 1,
+    "weight": 10,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char33_lapis_dragon"
+    },
+    "story": "Encounter_Lapis_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char33_lapis_dragon",
+          "n": 40
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char33_lapis_dragon",
+          "n": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char34_shion_teacher_01",
+    "spot": "spot_cafe",
+    "character": "char34_shion_teacher",
+    "series": "encs_char34",
+    "order": 1,
+    "weight": 10,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char34_shion_teacher"
+    },
+    "story": "Encounter_Shion_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char34_shion_teacher",
+          "n": 40
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char34_shion_teacher",
+          "n": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char35_nana_gal_gamer_01",
+    "spot": "spot_cafe",
+    "character": "char35_nana_gal_gamer",
+    "series": "encs_char35",
+    "order": 1,
+    "weight": 10,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char35_nana_gal_gamer"
+    },
+    "story": "Encounter_Nana_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char35_nana_gal_gamer",
+          "n": 40
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char35_nana_gal_gamer",
+          "n": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char36_clara_healer_01",
+    "spot": "spot_shrine",
+    "character": "char36_clara_healer",
+    "series": "encs_char36",
+    "order": 1,
+    "weight": 10,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char36_clara_healer"
+    },
+    "story": "Encounter_Clara_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char36_clara_healer",
+          "n": 40
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char36_clara_healer",
+          "n": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char37_tomo_tomboy_01",
+    "spot": "spot_park",
+    "character": "char37_tomo_tomboy",
+    "series": "encs_char37",
+    "order": 1,
+    "weight": 10,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char37_tomo_tomboy"
+    },
+    "story": "Encounter_Tomo_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char37_tomo_tomboy",
+          "n": 40
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char37_tomo_tomboy",
+          "n": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char38_kaguya_princess_01",
+    "spot": "spot_shrine",
+    "character": "char38_kaguya_princess",
+    "series": "encs_char38",
+    "order": 1,
+    "weight": 10,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char38_kaguya_princess"
+    },
+    "story": "Encounter_Kaguya_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char38_kaguya_princess",
+          "n": 40
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char38_kaguya_princess",
+          "n": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char39_mercy_doctor_01",
+    "spot": "spot_cafe",
+    "character": "char39_mercy_doctor",
+    "series": "encs_char39",
+    "order": 1,
+    "weight": 10,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char39_mercy_doctor"
+    },
+    "story": "Encounter_Mercy_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char39_mercy_doctor",
+          "n": 40
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char39_mercy_doctor",
+          "n": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char40_sylvia_sniper_01",
+    "spot": "spot_park",
+    "character": "char40_sylvia_sniper",
+    "series": "encs_char40",
+    "order": 1,
+    "weight": 10,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char40_sylvia_sniper"
+    },
+    "story": "Encounter_Sylvia_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char40_sylvia_sniper",
+          "n": 40
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char40_sylvia_sniper",
+          "n": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char41_minami_lifeguard_01",
+    "spot": "spot_park",
+    "character": "char41_minami_lifeguard",
+    "series": "encs_char41",
+    "order": 1,
+    "weight": 10,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char41_minami_lifeguard"
+    },
+    "story": "Encounter_Minami_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char41_minami_lifeguard",
+          "n": 40
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char41_minami_lifeguard",
+          "n": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char42_roxanne_pirate_01",
+    "spot": "spot_cafe",
+    "character": "char42_roxanne_pirate",
+    "series": "encs_char42",
+    "order": 1,
+    "weight": 10,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char42_roxanne_pirate"
+    },
+    "story": "Encounter_Roxanne_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char42_roxanne_pirate",
+          "n": 40
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char42_roxanne_pirate",
+          "n": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char43_tsubaki_geisha_01",
+    "spot": "spot_shrine",
+    "character": "char43_tsubaki_geisha",
+    "series": "encs_char43",
+    "order": 1,
+    "weight": 10,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char43_tsubaki_geisha"
+    },
+    "story": "Encounter_Tsubaki_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char43_tsubaki_geisha",
+          "n": 40
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char43_tsubaki_geisha",
+          "n": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char44_fiona_blacksmith_01",
+    "spot": "spot_park",
+    "character": "char44_fiona_blacksmith",
+    "series": "encs_char44",
+    "order": 1,
+    "weight": 10,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char44_fiona_blacksmith"
+    },
+    "story": "Encounter_Fiona_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char44_fiona_blacksmith",
+          "n": 40
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char44_fiona_blacksmith",
+          "n": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char45_lumi_snow_01",
+    "spot": "spot_shrine",
+    "character": "char45_lumi_snow",
+    "series": "encs_char45",
+    "order": 1,
+    "weight": 10,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char45_lumi_snow"
+    },
+    "story": "Encounter_Lumi_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char45_lumi_snow",
+          "n": 40
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char45_lumi_snow",
+          "n": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char46_amber_adventurer_01",
+    "spot": "spot_park",
+    "character": "char46_amber_adventurer",
+    "series": "encs_char46",
+    "order": 1,
+    "weight": 10,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char46_amber_adventurer"
+    },
+    "story": "Encounter_Amber_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char46_amber_adventurer",
+          "n": 40
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char46_amber_adventurer",
+          "n": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char47_penelope_puppeteer_01",
+    "spot": "spot_cafe",
+    "character": "char47_penelope_puppeteer",
+    "series": "encs_char47",
+    "order": 1,
+    "weight": 10,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char47_penelope_puppeteer"
+    },
+    "story": "Encounter_Penelope_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char47_penelope_puppeteer",
+          "n": 40
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char47_penelope_puppeteer",
+          "n": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char48_rinne_reaper_01",
+    "spot": "spot_shrine",
+    "character": "char48_rinne_reaper",
+    "series": "encs_char48",
+    "order": 1,
+    "weight": 10,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char48_rinne_reaper"
+    },
+    "story": "Encounter_Rinne_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char48_rinne_reaper",
+          "n": 40
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char48_rinne_reaper",
+          "n": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char49_cynthia_astrologer_01",
+    "spot": "spot_shrine",
+    "character": "char49_cynthia_astrologer",
+    "series": "encs_char49",
+    "order": 1,
+    "weight": 10,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char49_cynthia_astrologer"
+    },
+    "story": "Encounter_Cynthia_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char49_cynthia_astrologer",
+          "n": 40
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char49_cynthia_astrologer",
+          "n": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "enc_char50_aurora_goddess_01",
+    "spot": "spot_shrine",
+    "character": "char50_aurora_goddess",
+    "series": "encs_char50",
+    "order": 1,
+    "weight": 10,
+    "conditions": {
+      "type": "char_owned",
+      "char": "char50_aurora_goddess"
+    },
+    "story": "Encounter_Aurora_01",
+    "rating": "G",
+    "repeatable": false,
+    "outcomes": {
+      "choice0": [
+        {
+          "affectionChar": "char50_aurora_goddess",
+          "n": 40
+        }
+      ],
+      "choice1": [
+        {
+          "item": "awaken_shard_char50_aurora_goddess",
+          "n": 3
+        }
+      ]
+    }
+  }
 ]

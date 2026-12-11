@@ -110,7 +110,7 @@ namespace Game.Tests
 
             // 切換回常駐特異契約 (banner_std)
             _gachaView.SwitchBanner("banner_std");
-            StringAssert.Contains("SSR", rarityText.text, "標準卡池應標示 SSR 特選");
+            StringAssert.Contains("精選夥伴", rarityText.text);
         }
 
         [Test]
@@ -126,9 +126,9 @@ namespace Game.Tests
 
             Text content = rateModal.Find("Window/Content")?.GetComponent<Text>();
             Assert.IsNotNull(content);
-            StringAssert.Contains("卡池機率公開規格", content.text);
+            StringAssert.Contains("常駐招募卡池", content.text);
             StringAssert.Contains("SSR", content.text);
-            StringAssert.Contains("天井保底", content.text);
+            StringAssert.Contains("100", content.text);
 
             Button closeBtn = rateModal.Find("Window/BtnClose")?.GetComponent<Button>();
             Assert.IsNotNull(closeBtn);
@@ -187,7 +187,7 @@ namespace Game.Tests
             // 驗證第一張卡牌節點結構
             Transform firstCard = gridRoot.GetChild(0);
             Assert.IsNotNull(firstCard.Find("RarityBadge"));
-            Assert.IsNotNull(firstCard.Find("Avatar"));
+            Assert.IsTrue(firstCard.Find("Portrait") != null || firstCard.Find("Initial") != null);
             Assert.IsNotNull(firstCard.Find("Name"));
             Assert.IsNotNull(firstCard.Find("Status"));
         }
@@ -211,8 +211,8 @@ namespace Game.Tests
 
             Text historyText = historyModal.Find("Window/Content")?.GetComponent<Text>();
             Assert.IsNotNull(historyText);
-            StringAssert.Contains("最近", historyText.text);
-            StringAssert.Contains("卡池: banner_std", historyText.text);
+            StringAssert.Contains("招募歷史", historyText.text);
+            StringAssert.Contains("常駐招募卡池", historyText.text);
         }
 
         [Test]
@@ -240,16 +240,16 @@ namespace Game.Tests
         {
             _gachaView.EnsureUIHierarchy();
 
-            // 1. 預設 banner_std 主打為 char01_claire
+            // 常駐卡池沿用既有愛麗西亞主視覺。
             _gachaView.SwitchBanner("banner_std");
-            Assert.AreEqual("char01_claire", _gachaView.FeaturedCharacterId);
-            StringAssert.Contains("CLAIRE", _gachaView.FeaturedCharacterName);
+            Assert.AreEqual("char04_elysia", _gachaView.FeaturedCharacterId);
+            StringAssert.Contains("ELYSIA", _gachaView.FeaturedCharacterName);
 
             // 2. 切換至春櫻祈願限定卡池 banner_sakura_up，驗證中央看板動態切換為 char18_sakura_miko (櫻)
             _gachaView.SwitchBanner("banner_sakura_up");
             Assert.AreEqual("banner_sakura_up", _gachaView.CurrentBannerId);
             Assert.AreEqual("char18_sakura_miko", _gachaView.FeaturedCharacterId);
-            StringAssert.Contains("SAKURA", _gachaView.FeaturedCharacterName);
+            StringAssert.Contains("櫻", _gachaView.FeaturedCharacterName);
             StringAssert.Contains("千本櫻神樂", _gachaView.FeaturedSkillDescription);
         }
     }

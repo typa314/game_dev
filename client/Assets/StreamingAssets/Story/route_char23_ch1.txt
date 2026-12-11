@@ -1,0 +1,32 @@
+[node Start]
+command bg scene_lobby_default
+command show char23_maya_dancer
+command bgm bgm/lobby_01
+command expr char23_maya_dancer neutral
+line route_char23_ch1_l01 Maya story.route_char23_ch1.01
+line route_char23_ch1_l02 Maya story.route_char23_ch1.02
+line route_char23_ch1_l03 Maya story.route_char23_ch1.03
+command expr char23_maya_dancer smile
+line route_char23_ch1_l04 Maya story.route_char23_ch1.04
+line route_char23_ch1_l05 Maya story.route_char23_ch1.05
+line route_char23_ch1_l06 Maya story.route_char23_ch1.06
+option story.route_char23_ch1.opt_a -> route_char23_ch1_A
+option story.route_char23_ch1.opt_b -> route_char23_ch1_B
+
+[node route_char23_ch1_A]
+set route_char23_ch1_choice = 1
+command expr char23_maya_dancer shy
+command se se/ui_confirm
+line route_char23_ch1_a1 Maya story.route_char23_ch1.a1
+line route_char23_ch1_a2 Maya story.route_char23_ch1.a2
+command affection char23_maya_dancer 25
+end
+
+[node route_char23_ch1_B]
+set route_char23_ch1_choice = 2
+command expr char23_maya_dancer smile
+command se se/ui_click
+line route_char23_ch1_b1 Maya story.route_char23_ch1.b1
+line route_char23_ch1_b2 Maya story.route_char23_ch1.b2
+command affection char23_maya_dancer 15
+end

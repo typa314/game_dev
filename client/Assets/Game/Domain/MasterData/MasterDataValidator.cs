@@ -22,6 +22,12 @@ namespace Game.Domain.MasterData
             if (growth.AwakenShardCost.Count < growth.LevelCapByAwaken.Count - 1)
                 err.Add("config.growth.awakenShardCost must have levelCapByAwaken.Count-1 entries");
             if (growth.AffectionThresholds.Count == 0) err.Add("config.growth.affectionThresholds is empty");
+            if (growth.SkillPowerPerLevelPct < 0 || growth.SkillPowerPerLevelPct > 100)
+                err.Add("config.growth.skillPowerPerLevelPct must be between 0 and 100");
+            var featured = m.Config.FeaturedCostumes;
+            if (featured == null || featured.Count > 3 || featured.Distinct().Count() != featured.Count
+                || featured.Any(id => m.Costumes.GetOrNull(id)?.Rating != Rating.G))
+                err.Add("config.featuredCostumes must contain up to three unique G-rated costumes");
 
             BattleRules br = m.Config.Battle;
             if (br.TicksPerSecond <= 0) err.Add("config.battle.ticksPerSecond must be > 0");
@@ -71,6 +77,10 @@ namespace Game.Domain.MasterData
             {
                 string at = "costume " + c.Id;
                 if (!known.Contains(c.Character)) err.Add(at + ": character " + c.Character + " not found");
+                StatBonus bonus = c.PermanentBonus;
+                if (bonus != null && (bonus.HpPct < 0 || bonus.HpPct > 100 || bonus.AtkPct < 0 || bonus.AtkPct > 100
+                    || bonus.SkillPct < 0 || bonus.SkillPct > 100))
+                    err.Add(at + ": permanent bonus percentages must be between 0 and 100");
                 if (c.RequiresPortraitStage != null && !m.PortraitStages.ContainsKey(c.RequiresPortraitStage))
                     err.Add(at + ": requiresPortraitStage " + c.RequiresPortraitStage + " not found");
                 CheckCondition(c.Unlock, at, m, err);

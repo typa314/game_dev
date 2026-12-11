@@ -14,6 +14,7 @@ namespace Game.Unity
     /// </summary>
     public sealed class BattleRunner : MonoBehaviour
     {
+        private const float NormalPlaybackRate = 1.5f;
         private const int MaxStepsPerFrame = 240;   // 防止卡頓後一次追太多 tick
         private const int MaxPendingEvents = 256;   // 視圖事件佇列上限，防止無限增長
 
@@ -24,17 +25,31 @@ namespace Game.Unity
         private ulong _seed;
         private List<string> _team;
         private bool _submitted;
+        private GameCore _sessionCore;
         private readonly List<BattleEvent> _pendingViewEvents = new List<BattleEvent>();
+        private readonly Dictionary<int, long> _previousUnitX = new Dictionary<int, long>();
+        private bool _interpolateUnitPositions;
 
         public BattleSimulator Sim { get; private set; }
         public BattleSetup Setup { get; private set; }
         public IReadOnlyList<string> TeamSnapshot { get { return _team; } }
         public bool Paused { get; set; }
+        public bool AutoSkillEnabled { get; set; }
         public float Speed { get { return speed; } set { speed = Mathf.Max(0f, value); } }
+        public float PlaybackRate => NormalPlaybackRate * speed;
         public string StageId { get { return _stageId; } }
         public bool IsRunning { get { return Sim != null && Sim.Outcome == BattleOutcome.Ongoing; } }
         public bool HasSubmitted { get { return _submitted; } }
         public int PendingViewEventCount { get { return _pendingViewEvents.Count; } }
+        public GameCore SessionCore { get { return _sessionCore; } }
+        public float InterpolationAlpha
+        {
+            get
+            {
+                if (!IsRunning || !_interpolateUnitPositions) return 1f;
+                return Mathf.Clamp01(_accumulator * Sim.TicksPerSecond);
+            }
+        }
         /// <summary>最近一場戰鬥的提交結果（null = 尚未結束或尚未提交）。</summary>
         public Result<BattleReward> LastReward { get; private set; }
 
@@ -44,15 +59,30 @@ namespace Game.Unity
         }
 
         /// <summary>開始一場戰鬥。成功回傳 true；失敗原因寫在 log。</summary>
-        public bool StartBattle(string stageId)
-        {
-            GameCore core = GameServices.Core;
-            if (core == null) { Debug.LogWarning("[Battle] GameServices 尚未就緒"); return false; }
+        public string StartError { get; private set; }
 
-            ulong seed = (ulong)DateTime.UtcNow.Ticks;
+        public bool StartBattle(string stageId) => StartBattle(stageId, (ulong)DateTime.UtcNow.Ticks);
+
+        public bool StartBattle(string stageId, ulong seed)
+        {
+            StartError = null;
+            if (IsRunning)
+            {
+                StartError = "battle_running";
+                return false;
+            }
+            GameCore core = GameServices.Core;
+            if (core == null)
+            {
+                StartError = "game_not_ready";
+                Debug.LogWarning("[Battle] GameServices 尚未就緒");
+                return false;
+            }
+
             Result<BattleSetup> setup = core.PrepareBattle(stageId, seed);
             if (!setup.Ok)
             {
+                StartError = setup.Error;
                 Debug.LogWarning("[Battle] 無法開始 " + stageId + "：" + setup.Error);
                 return false;
             }
@@ -63,11 +93,15 @@ namespace Game.Unity
             _seed = seed;
             // PrepareBattle 用的是當下的 Player.Team；複製一份，避免戰鬥中編隊被改動造成回放不一致
             _team = new List<string>(core.Player.Team);
-            _accumulator = 0f;
+            ResetRenderClock();
             _submitted = false;
             Paused = false;
             LastReward = null;
             _pendingViewEvents.Clear();
+            _sessionCore = core;
+            GameServices.Clearing -= OnServicesClearing;
+            GameServices.Clearing += OnServicesClearing;
+            GameServices.Audio?.PlayBgm(Setup.Stage?.Bgm);
             Debug.Log("[Battle] 開始 " + stageId + " seed=" + seed);
             return true;
         }
@@ -75,6 +109,8 @@ namespace Game.Unity
         /// <summary>測試或手動初始化 BattleRunner（無需走 GameServices）。</summary>
         public void InitializeForTesting(BattleSimulator sim, BattleSetup setup = null, List<string> team = null)
         {
+            GameServices.Clearing -= OnServicesClearing;
+            _sessionCore = null;
             Sim = sim;
             Setup = setup;
             if (team != null)
@@ -96,7 +132,7 @@ namespace Game.Unity
 
             _stageId = setup != null && setup.Stage != null ? setup.Stage.Id : "test_stage";
             _seed = setup != null ? setup.Seed : 0;
-            _accumulator = 0f;
+            ResetRenderClock();
             _submitted = false;
             Paused = false;
             LastReward = null;
@@ -115,13 +151,64 @@ namespace Game.Unity
             Sim = null;
             Setup = null;
             _stageId = null;
+            ResetRenderClock();
             _pendingViewEvents.Clear();
         }
 
-        /// <summary>手動單步推進模擬並記錄視圖事件（供測試或外部精確控制）。</summary>
+        private void OnServicesClearing()
+        {
+            GameServices.Clearing -= OnServicesClearing;
+            Abort();
+            _sessionCore = null;
+            _team = null;
+            AutoSkillEnabled = false;
+            LastReward = null;
+            GetComponent<BattlePageView>()?.ClearSessionPresentation();
+        }
+
+        private void OnDestroy()
+        {
+            GameServices.Clearing -= OnServicesClearing;
+        }
+
+        private void ResetRenderClock()
+        {
+            _accumulator = 0f;
+            _previousUnitX.Clear();
+            _interpolateUnitPositions = false;
+        }
+
+        /// <summary>前一個模擬 tick 的水平位置。新生成單位直接使用目前位置。</summary>
+        public long PreviousTickX(BattleUnit unit)
+        {
+            return _previousUnitX.TryGetValue(unit.Uid, out var previous) ? previous : unit.X;
+        }
+
+        /// <summary>手動單步推進模擬，畫面使用這一步的確定位置。</summary>
         public void StepSim()
         {
             if (Sim == null) return;
+            _accumulator = 0f;
+            _interpolateUnitPositions = false;
+            AdvanceTick();
+        }
+
+        private void AdvanceTick()
+        {
+            _previousUnitX.Clear();
+            var units = Sim.Units;
+            for (int i = 0; i < units.Count; i++)
+            {
+                BattleUnit unit = units[i];
+                _previousUnitX.Add(unit.Uid, unit.X);
+            }
+            if (AutoSkillEnabled && !Paused && IsRunning && Setup?.Team != null)
+            {
+                for (int slot = 0; slot < Setup.Team.Count; slot++)
+                {
+                    if (Sim.IsSkillReady(slot)) CastSkill(slot);
+                }
+            }
             Sim.Step();
             CaptureTickEvents();
         }
@@ -173,15 +260,23 @@ namespace Game.Unity
 
         private void Update()
         {
+            AdvanceSimulation(Time.deltaTime);
+        }
+
+        /// <summary>依實際經過的顯示幀秒數，推進零到多個固定 tick。</summary>
+        public void AdvanceSimulation(float elapsedSeconds)
+        {
+            if (_sessionCore != null && !ReferenceEquals(_sessionCore, GameServices.Core)) { OnServicesClearing(); return; }
             if (Sim == null) return;
             if (IsRunning && !Paused)
             {
                 float tickSec = 1f / Sim.TicksPerSecond;
-                _accumulator += Time.deltaTime * speed;
+                _accumulator += elapsedSeconds * PlaybackRate;
                 int steps = 0;
                 while (_accumulator >= tickSec && Sim.Outcome == BattleOutcome.Ongoing && steps < MaxStepsPerFrame)
                 {
-                    StepSim();
+                    AdvanceTick();
+                    _interpolateUnitPositions = true;
                     _accumulator -= tickSec;
                     steps++;
                 }
@@ -192,6 +287,8 @@ namespace Game.Unity
 
         public void Submit()
         {
+            if (Sim == null || _submitted) return;
+            if (_sessionCore != null && !ReferenceEquals(_sessionCore, GameServices.Core)) { OnServicesClearing(); return; }
             _submitted = true;
             GameCore core = GameServices.Core;
             if (core == null) return;

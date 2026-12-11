@@ -1,0 +1,198 @@
+{
+  "generator": "tools/generate_procedural_audio.py",
+  "license": "In-house procedural synthesis (project-owned, copyright-clean)",
+  "bgm": [
+    {
+      "file": "title_01.wav",
+      "bytes": 3681436,
+      "duration_sec": 20.87,
+      "sample_rate": 44100,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "sha256": "777a2739bce78e5b913a6825ae42862dfa1ceeb61a6ee6f446d90127f1a3f2a1",
+      "key": "bgm/title_01"
+    },
+    {
+      "file": "lobby_01.wav",
+      "bytes": 3136044,
+      "duration_sec": 17.778,
+      "sample_rate": 44100,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "sha256": "995fed6b51040b2fa4cf19e6724a66887e1b6053cba7fb55cd298781aaff7ea8",
+      "key": "bgm/lobby_01"
+    },
+    {
+      "file": "cafe.wav",
+      "bytes": 3938276,
+      "duration_sec": 22.326,
+      "sample_rate": 44100,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "sha256": "66e70fdb50b1fc9a0a4baa190a967f4e19b1ead0f3fb797b9c87e00256323d20",
+      "key": "bgm/cafe"
+    },
+    {
+      "file": "battle_01.wav",
+      "bytes": 2490396,
+      "duration_sec": 14.118,
+      "sample_rate": 44100,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "sha256": "5ed5ac9261fc77f4b73e64f7def0e199d61eaee93f96ce35f67beb3f0d67a2ee",
+      "key": "bgm/battle_01"
+    },
+    {
+      "file": "battle_02.wav",
+      "bytes": 2288476,
+      "duration_sec": 12.973,
+      "sample_rate": 44100,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "sha256": "3e64268f39760a597a49673e108814ac317e3db4fd3980b8e74589c86ef4ec91",
+      "key": "bgm/battle_02"
+    },
+    {
+      "file": "story_calm.wav",
+      "bytes": 4342196,
+      "duration_sec": 24.615,
+      "sample_rate": 44100,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "sha256": "91a1d77c84de4f27634b7b2c5ec8ebcc65908581b7eb1bfcbe33521f43f83a88",
+      "key": "bgm/story_calm"
+    }
+  ],
+  "se": [
+    {
+      "file": "battle_start.wav",
+      "bytes": 167624,
+      "duration_sec": 0.95,
+      "sample_rate": 44100,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "sha256": "d5ac224d3d03e50ee382810c89141aa230b29b88d9a52696cf2d9843e602c49e",
+      "key": "se/battle_start"
+    },
+    {
+      "file": "battle_deploy.wav",
+      "bytes": 63548,
+      "duration_sec": 0.36,
+      "sample_rate": 44100,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "sha256": "8485bbe8061c6f4bf629cd1bdb68643891d3c110d32d85c8fe981ba2db3548f5",
+      "key": "se/battle_deploy"
+    },
+    {
+      "file": "battle_skill.wav",
+      "bytes": 141164,
+      "duration_sec": 0.8,
+      "sample_rate": 44100,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "sha256": "d6ab1f638b93c8e9aece41003e7a1dee068b24e30409d2ff97b63136946da11a",
+      "key": "se/battle_skill"
+    },
+    {
+      "file": "battle_alert.wav",
+      "bytes": 79424,
+      "duration_sec": 0.45,
+      "sample_rate": 44100,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "sha256": "71a35f427c428e2129920bbb2fba48139335495c9e64d6395172019fe1a25dec",
+      "key": "se/battle_alert"
+    },
+    {
+      "file": "battle_win.wav",
+      "bytes": 273464,
+      "duration_sec": 1.55,
+      "sample_rate": 44100,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "sha256": "7688b0146bfa2e357a6717eedf586ee3bb02daa76037f52fb8b248c34836941a",
+      "key": "se/battle_win"
+    },
+    {
+      "file": "battle_lose.wav",
+      "bytes": 211724,
+      "duration_sec": 1.2,
+      "sample_rate": 44100,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "sha256": "52a7403c70fbfea5f3389b3b3cd51bdb624e17d322d92cca8001dbb7f443938f",
+      "key": "se/battle_lose"
+    },
+    {
+      "file": "battle_hit.wav",
+      "bytes": 24740,
+      "duration_sec": 0.14,
+      "sample_rate": 44100,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "sha256": "2793e66f995d6b89ccf051f86f44e6be7af3d4acc187beb165921cf760f3d1ca",
+      "key": "se/battle_hit"
+    },
+    {
+      "file": "battle_cannon.wav",
+      "bytes": 119996,
+      "duration_sec": 0.68,
+      "sample_rate": 44100,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "sha256": "b9c7c9d6012f182e96318977730d6e2de6c6fc4f37b7db1876ef416554efd184",
+      "key": "se/battle_cannon"
+    },
+    {
+      "file": "battle_upgrade.wav",
+      "bytes": 74132,
+      "duration_sec": 0.42,
+      "sample_rate": 44100,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "sha256": "053b3360ad3e1fcc6a1e8c7ef13d6ebe5d4e9ae31e9ccfebd98f0e64ce5c78d1",
+      "key": "se/battle_upgrade"
+    },
+    {
+      "file": "ui_click.wav",
+      "bytes": 10628,
+      "duration_sec": 0.06,
+      "sample_rate": 44100,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "sha256": "f6bbd356b66d9d8ce46f4c8d998f57498ccc40e07cfebea17857f8b27160cc78",
+      "key": "se/ui_click"
+    },
+    {
+      "file": "ui_confirm.wav",
+      "bytes": 45908,
+      "duration_sec": 0.26,
+      "sample_rate": 44100,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "sha256": "14b0faf152fcc0e9eec92849fa79fe84238899a5e6884fb014a6d0e7128eb1c5",
+      "key": "se/ui_confirm"
+    },
+    {
+      "file": "ui_cancel.wav",
+      "bytes": 35324,
+      "duration_sec": 0.2,
+      "sample_rate": 44100,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "sha256": "76f3c2b47ebb6e6ef8916c5f8857f3a5616626acac84f67acdc12696b7e351ee",
+      "key": "se/ui_cancel"
+    },
+    {
+      "file": "gacha_pull.wav",
+      "bytes": 167624,
+      "duration_sec": 0.95,
+      "sample_rate": 44100,
+      "channels": 2,
+      "bits_per_sample": 16,
+      "sha256": "f782bc36224b0258450fe803f614bef444e4e9348624931cd1c5997485795ff9",
+      "key": "se/gacha_pull"
+    }
+  ]
+}

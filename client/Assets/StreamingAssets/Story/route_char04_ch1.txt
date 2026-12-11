@@ -1,23 +1,30 @@
 [node Start]
 command bg scene_lobby_default
 command show char04_elysia
+command bgm bgm/lobby_01
+command voice char04_elysia/greeting
 command expr char04_elysia smile
 line l_r04_001 Elysia route_char04_ch1_start
 jump ChoiceNode
 
 [node ChoiceNode]
+command expr char04_elysia shy
 line l_r04_002 Elysia route_char04_ch1_question
 option opt_stay -> StayBranch
 option opt_walk -> WalkBranch
 
 [node StayBranch]
 set route_char04_ch1_choice = 1
+command expr char04_elysia smile
+command se se/ui_click
 line l_r04_003 Elysia route_char04_ch1_stay
 command affection char04_elysia 25
 end
 
 [node WalkBranch]
 set route_char04_ch1_choice = 2
+command expr char04_elysia smile
+command se se/ui_click
 line l_r04_004 Elysia route_char04_ch1_walk
 command affection char04_elysia 15
 end

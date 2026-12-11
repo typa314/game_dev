@@ -21,7 +21,14 @@ namespace Game.Core.Story
         public IStoryPresenter Presenter { get; }
         public Action<string> OnError { get; }
         public Func<string, Rating> CgRatingResolver { get; }
+        public Func<string, bool> CgAccessResolver { get; }
         public bool IsRecallMode { get; set; }
+
+        private static bool SuppressProfileChanges(StoryCommandRegistry registry)
+        {
+            return registry != null && (registry.IsRecallMode ||
+                registry.Presenter is StoryPresenter presenter && presenter.Controller.IsRecallMode);
+        }
 
         public StoryCommandRegistry(
             IStoryRunner runner,
@@ -29,13 +36,15 @@ namespace Game.Core.Story
             IStoryPresenter presenter,
             Action<string> onError = null,
             Func<string, Rating> cgRatingResolver = null,
-            bool isRecallMode = false)
+            bool isRecallMode = false,
+            Func<string, bool> cgAccessResolver = null)
         {
             Runner = runner ?? throw new ArgumentNullException(nameof(runner));
             Core = core ?? throw new ArgumentNullException(nameof(core));
             Presenter = presenter ?? throw new ArgumentNullException(nameof(presenter));
             OnError = onError;
             CgRatingResolver = cgRatingResolver;
+            CgAccessResolver = cgAccessResolver;
             IsRecallMode = isRecallMode;
 
             RegisterAll(runner, core, presenter, onError, cgRatingResolver, this);
@@ -47,9 +56,10 @@ namespace Game.Core.Story
             IStoryPresenter presenter,
             Action<string> onError = null,
             Func<string, Rating> cgRatingResolver = null,
-            bool isRecallMode = false)
+            bool isRecallMode = false,
+            Func<string, bool> cgAccessResolver = null)
         {
-            return new StoryCommandRegistry(runner, core, presenter, onError, cgRatingResolver, isRecallMode);
+            return new StoryCommandRegistry(runner, core, presenter, onError, cgRatingResolver, isRecallMode, cgAccessResolver);
         }
 
         private static void RegisterAll(
@@ -211,6 +221,13 @@ namespace Game.Core.Story
 
             string cgId = args[0];
 
+            if (Gallery.GalleryService.IsPurchaseOnly(cgId)
+                || (registry?.CgAccessResolver != null && !registry.CgAccessResolver(cgId)))
+            {
+                presenter.Cg(null);
+                return;
+            }
+
             Rating cgRating = Rating.G;
             if (cgRatingResolver != null)
             {
@@ -227,10 +244,11 @@ namespace Game.Core.Story
 
             if (core.Rating != null && !core.Rating.Allows(cgRating))
             {
+                presenter.Cg(null);
                 return;
             }
 
-            if (registry == null || !registry.IsRecallMode)
+            if (!SuppressProfileChanges(registry))
             {
                 core.UnlockCg(cgId);
             }
@@ -293,7 +311,7 @@ namespace Game.Core.Story
 
         private static void HandleAffection(string[] args, GameCore core, Action<string> onError, StoryCommandRegistry registry)
         {
-            if (registry != null && registry.IsRecallMode) return;
+            if (SuppressProfileChanges(registry)) return;
 
             args = args ?? Array.Empty<string>();
             if (args.Length != 2)
@@ -323,7 +341,7 @@ namespace Game.Core.Story
 
         private static void HandleGive(string[] args, GameCore core, Action<string> onError, StoryCommandRegistry registry)
         {
-            if (registry != null && registry.IsRecallMode) return;
+            if (SuppressProfileChanges(registry)) return;
 
             args = args ?? Array.Empty<string>();
             if (args.Length != 2)
@@ -353,7 +371,7 @@ namespace Game.Core.Story
 
         private static void HandleEnding(string[] args, GameCore core, Action<string> onError, StoryCommandRegistry registry)
         {
-            if (registry != null && registry.IsRecallMode) return;
+            if (SuppressProfileChanges(registry)) return;
 
             args = args ?? Array.Empty<string>();
             if (args.Length != 1)

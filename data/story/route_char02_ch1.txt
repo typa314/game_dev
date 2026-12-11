@@ -1,23 +1,30 @@
 [node Start]
 command bg scene_lobby_default
 command show char02_luna
+command bgm bgm/lobby_01
+command voice char02_luna/greeting
 command expr char02_luna smile
 line l_r02_001 Luna route_char02_ch1_start
 jump ChoiceNode
 
 [node ChoiceNode]
+command expr char02_luna neutral
 line l_r02_002 Luna route_char02_ch1_question
 option opt_stay -> StayBranch
 option opt_walk -> WalkBranch
 
 [node StayBranch]
 set route_char02_ch1_choice = 1
+command expr char02_luna smile
+command se se/ui_click
 line l_r02_003 Luna route_char02_ch1_stay
 command affection char02_luna 25
 end
 
 [node WalkBranch]
 set route_char02_ch1_choice = 2
+command expr char02_luna smile
+command se se/ui_click
 line l_r02_004 Luna route_char02_ch1_walk
 command affection char02_luna 15
 end

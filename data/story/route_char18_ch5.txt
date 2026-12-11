@@ -1,0 +1,54 @@
+[node Start]
+command bg scene_lobby_default
+command show char18_sakura_miko
+command bgm bgm/story_calm
+command expr char18_sakura_miko shy
+command voice char18_sakura_miko/tap_2
+line route_char18_ch5_l01 Sakura story.route_char18_ch5.01
+line route_char18_ch5_l02 Sakura story.route_char18_ch5.02
+line route_char18_ch5_l03 Sakura story.route_char18_ch5.03
+line route_char18_ch5_l04 Sakura story.route_char18_ch5.04
+line route_char18_ch5_l05 Sakura story.route_char18_ch5.05
+line route_char18_ch5_l06 Sakura story.route_char18_ch5.06
+command expr char18_sakura_miko seduce
+option story.route_char18_ch5.opt_a -> route_char18_ch5_A
+option story.route_char18_ch5.opt_b -> route_char18_ch5_B
+
+[node route_char18_ch5_A]
+set route_char18_ch5_choice = 1
+command expr char18_sakura_miko smile
+command se se/battle_win
+command cg cg_char18_sakura_miko_ssr
+line route_char18_ch5_a1 Sakura story.route_char18_ch5.a1
+line route_char18_ch5_a2 Sakura story.route_char18_ch5.a2
+command affection char18_sakura_miko 25
+command ending route_char18_good
+jump route_char18_ch5_R18
+
+[node route_char18_ch5_B]
+set route_char18_ch5_choice = 2
+command expr char18_sakura_miko smile
+command se se/ui_click
+line route_char18_ch5_b1 Sakura story.route_char18_ch5.b1
+line route_char18_ch5_b2 Sakura story.route_char18_ch5.b2
+command affection char18_sakura_miko 15
+command ending route_char18_normal
+end
+
+[node route_char18_ch5_R18 rating:R18 fallback:route_char18_ch5_Mild]
+command expr char18_sakura_miko seduce
+command cg cg_char18_t3_01
+command voice char18_sakura_miko/tap_1
+line route_char18_ch5_r18_1 Sakura story.route_char18_ch5.r18_01
+command expr char18_sakura_miko shy
+line route_char18_ch5_r18_2 Sakura story.route_char18_ch5.r18_02
+end
+
+[node route_char18_ch5_Mild]
+command expr char18_sakura_miko shy
+command cg cg_char18_sakura_miko_ssr
+command voice char18_sakura_miko/battle_win
+line route_char18_ch5_mild_1 Sakura story.route_char18_ch5.mild_01
+command expr char18_sakura_miko smile
+line route_char18_ch5_mild_2 Sakura story.route_char18_ch5.mild_02
+end

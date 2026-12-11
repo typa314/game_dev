@@ -57,7 +57,9 @@ namespace Game.Core.UI
             string charId = _core.Player.Lobby?.Character;
             if (string.IsNullOrEmpty(charId))
             {
-                if (_core.Master?.Characters != null && _core.Master.Characters.ContainsKey("char01_claire"))
+                if (_core.Master?.Characters != null && _core.Master.Characters.ContainsKey("char04_elysia"))
+                    charId = "char04_elysia";
+                else if (_core.Master?.Characters != null && _core.Master.Characters.ContainsKey("char01_claire"))
                     charId = "char01_claire";
                 else
                     charId = "char_claire";
@@ -88,7 +90,9 @@ namespace Game.Core.UI
             string charId = _core.Player.Lobby?.Character;
             if (string.IsNullOrEmpty(charId))
             {
-                if (_core.Master?.Characters != null && _core.Master.Characters.ContainsKey("char01_claire"))
+                if (_core.Master?.Characters != null && _core.Master.Characters.ContainsKey("char04_elysia"))
+                    charId = "char04_elysia";
+                else if (_core.Master?.Characters != null && _core.Master.Characters.ContainsKey("char01_claire"))
                     charId = "char01_claire";
                 else
                     charId = "char_claire";
@@ -138,6 +142,7 @@ namespace Game.Core.UI
             }
 
             var resolved = PortraitResolver.Resolve(_core.Master, _core.Player, _core.Rating, charId);
+            _core.RefreshCostumeUnlocks(charId);
             var stages = new List<string>(c.UnlockedPortraitStages);
             var costumes = new List<string>(_core.Player.Costumes);
 
@@ -368,7 +373,8 @@ namespace Game.Core.UI
             if (res.Ok)
             {
                 LoadCharacter(charId);
-                View?.ShowSuccessMessage($"Level Up! New Level: {res.Value}");
+                int curLevel = _core.Player?.Char(charId)?.Level ?? res.Value;
+                View?.ShowSuccessMessage($"Level Up! New Level: {curLevel}");
             }
             else
             {
@@ -429,28 +435,76 @@ namespace Game.Core.UI
         {
             if (_core?.Player == null) return Result<int>.Fail("no_player");
             var c = _core.Player.Char(charId);
-            if (c == null) return Result<int>.Fail("character_not_owned");
+            var def = GetCharacterDef(charId);
+            if (c == null || def == null) return Result<int>.Fail("character_not_owned");
 
             int maxLv = _core.Growth.LevelCap(c.Awaken);
             int goal = Math.Min(targetLevel, maxLv);
             if (c.Level >= goal) return Result<int>.Fail("already_reached_level");
 
-            var materials = new List<ItemStack>();
+            string curveRarity = !string.IsNullOrEmpty(def.Rarity) ? def.Rarity : c.CurrentRarity;
             long expNeed = 0;
             for (int lv = c.Level; lv < goal; lv++)
             {
-                expNeed += _core.Growth.ExpToNext(c.CurrentRarity, lv);
+                expNeed += _core.Growth.ExpToNext(curveRarity, lv);
             }
             expNeed = Math.Max(0, expNeed - c.Exp);
+            if (expNeed <= 0) return Result<int>.Fail("already_reached_level");
 
-            long ownedL = _core.Player.ItemCount("exp_l");
-            long needL = (long)Math.Ceiling((double)expNeed / 1000.0);
-            long useL = Math.Min(ownedL, needL);
-            if (useL > 0)
+            var expItems = _core.Master?.Config?.Growth?.ExpItems;
+            if (expItems == null || expItems.Count == 0) return Result<int>.Fail("no_material");
+
+            long goldPerExp = _core.Master.Config.Growth.GoldPerExp;
+            long maxAffordableExp = goldPerExp > 0
+                ? _core.Player.ItemCount(_core.Master.Config.Growth.GoldItem) / goldPerExp
+                : long.MaxValue;
+            long budgetExp = Math.Min(expNeed, maxAffordableExp);
+            if (budgetExp <= 0) return Result<int>.Fail("insufficient_item");
+
+            // 依經驗值由大到小挑選玩家實際持有的經驗道具（支援 exp_l / exp_m / exp_s）
+            var orderedItems = expItems
+                .Where(kv => kv.Value > 0)
+                .OrderByDescending(kv => kv.Value)
+                .ToList();
+
+            var materials = new List<ItemStack>();
+            long remaining = budgetExp;
+            for (int i = 0; i < orderedItems.Count && remaining > 0; i++)
             {
-                materials.Add(new ItemStack("exp_l", (int)useL));
+                string itemId = orderedItems[i].Key;
+                long perExp = orderedItems[i].Value;
+                long owned = _core.Player.ItemCount(itemId);
+                if (owned <= 0) continue;
+
+                long take = Math.Min(owned, remaining / perExp);
+                if (take > 0)
+                {
+                    materials.Add(new ItemStack(itemId, take));
+                    remaining -= take * perExp;
+                }
             }
 
+            // 若還差一點點且手上有最小單位經驗道具、金幣也夠，補 1 個跨過門檻
+            if (remaining > 0)
+            {
+                for (int i = orderedItems.Count - 1; i >= 0; i--)
+                {
+                    string itemId = orderedItems[i].Key;
+                    long perExp = orderedItems[i].Value;
+                    long usedAlready = materials.Where(m => m.Item == itemId).Sum(m => m.N);
+                    long ownedLeft = _core.Player.ItemCount(itemId) - usedAlready;
+                    long spentExp = budgetExp - remaining;
+                    if (ownedLeft > 0 && spentExp + perExp <= maxAffordableExp)
+                    {
+                        var existing = materials.FirstOrDefault(m => m.Item == itemId);
+                        if (existing != null) existing.N += 1;
+                        else materials.Add(new ItemStack(itemId, 1));
+                        break;
+                    }
+                }
+            }
+
+            if (materials.Count == 0) return Result<int>.Fail("no_material");
             return LevelUp(charId, materials);
         }
     }
@@ -583,6 +637,19 @@ namespace Game.Core.UI
             Refresh();
         }
 
+        public static StageDef GetRecommendedStage(GameCore core)
+        {
+            if (core?.Master?.Stages == null || core.Player?.Stages == null) return null;
+            StageDef latest = null;
+            foreach (var stage in core.Master.Stages.Values.OrderBy(s => s.Chapter).ThenBy(s => s.Id, StringComparer.Ordinal))
+            {
+                if (!core.Player.Stages.TryGetValue(stage.Id, out var progress) || !progress.Unlocked) continue;
+                if (!progress.Cleared) return stage;
+                latest = stage;
+            }
+            return latest;
+        }
+
         public IReadOnlyList<int> GetChapters()
         {
             if (_core?.Master?.Stages == null || _core.Master.Stages.Count == 0)
@@ -681,8 +748,7 @@ namespace Game.Core.UI
             var allStages = GetStages();
             if (string.IsNullOrEmpty(_selectedStageId) || !allStages.Any(s => s.StageId == _selectedStageId))
             {
-                var firstUnlocked = allStages.FirstOrDefault(s => s.IsUnlocked);
-                _selectedStageId = firstUnlocked?.StageId ?? allStages.FirstOrDefault()?.StageId;
+                _selectedStageId = GetRecommendedStage(_core)?.Id ?? allStages.FirstOrDefault()?.StageId;
             }
 
             var currentItem = allStages.FirstOrDefault(s => s.StageId == _selectedStageId);

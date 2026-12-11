@@ -58,6 +58,35 @@ namespace Game.Core.Gallery
             if (cg != null) _cgList.Add(cg);
         }
 
+        public CgDef GetCg(string cgId)
+        {
+            if (string.IsNullOrEmpty(cgId)) return null;
+            for (int i = 0; i < _cgList.Count; i++)
+            {
+                if (string.Equals(_cgList[i].Id, cgId, StringComparison.Ordinal))
+                    return _cgList[i];
+            }
+            return null;
+        }
+
+        // No purchase entitlements are issued by the preview build.
+        public static bool IsPurchaseOnly(string cgId)
+        {
+            if (string.IsNullOrWhiteSpace(cgId)) return false;
+            string path = cgId.Trim().Replace('\\', '/');
+            string key = path.Substring(path.LastIndexOf('/') + 1);
+            int extension = key.IndexOf('.');
+            if (extension > 0) key = key.Substring(0, extension);
+            if (string.Equals(key, "cg_elysia_intimate_r18", StringComparison.OrdinalIgnoreCase)) return true;
+            foreach (string part in path.Split('/', '_', '.'))
+            {
+                if (part.Equals("t3", StringComparison.OrdinalIgnoreCase) || part.Equals("t4", StringComparison.OrdinalIgnoreCase)
+                    || part.Equals("tier3", StringComparison.OrdinalIgnoreCase) || part.Equals("tier4", StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+            return false;
+        }
+
         /// <summary>
         /// 依角色分組取得 CG 圖鑑。分級不允許的 CG 絕對不列出。
         /// </summary>
@@ -70,11 +99,11 @@ namespace Game.Core.Gallery
 
             foreach (CgDef cg in _cgList)
             {
+                knownCgs.Add(cg.Id);
                 // 分級不允許的 CG 不會列出
-                if (!rating.Allows(cg.Rating))
+                if (IsPurchaseOnly(cg.Id) || IsPurchaseOnly(cg.ArtKey) || !rating.Allows(cg.Rating))
                     continue;
 
-                knownCgs.Add(cg.Id);
                 string charId = cg.CharacterId ?? string.Empty;
                 if (!result.TryGetValue(charId, out List<GalleryItem> list))
                 {
@@ -91,7 +120,7 @@ namespace Game.Core.Gallery
             {
                 foreach (string unlockedId in player.Gallery)
                 {
-                    if (knownCgs.Contains(unlockedId)) continue;
+                    if (knownCgs.Contains(unlockedId) || IsPurchaseOnly(unlockedId)) continue;
                     string charId = ParseCharIdFromCg(unlockedId);
                     if (!result.TryGetValue(charId, out List<GalleryItem> list))
                     {

@@ -63,6 +63,46 @@ namespace Game.Tests
             }
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void StoryStaging_SaveAndJsonRoundtrip_CopyMutableCharacterState(bool onDisk)
+        {
+            var runner = new MiniScriptRunner("[node Start]\nline saved Narrator Saved\nend");
+            runner.Start("Start");
+            runner.Continue();
+            var staging = new StoryStaging { Background = "scene_cafe", BackgroundVariant = "night", Bgm = "bgm/cafe" };
+            staging.Characters.Add(new StagedCharacter { Char = "char01_claire", Position = "left", Expression = "smile", ForcedCostume = "cos_char01_academy" });
+            var saves = new StorySaveService(onDisk ? _tempSaveDir : null, _clock);
+            var slot = saves.Save("staging_copy", runner, staging: staging);
+            Assert.AreNotSame(staging, slot.Staging);
+            Assert.AreNotSame(staging.Characters, slot.Staging.Characters);
+            Assert.AreNotSame(staging.Characters[0], slot.Staging.Characters[0]);
+            staging.Background = "mutated";
+            staging.Characters[0].Expression = "mutated";
+            staging.Characters.Clear();
+            var loaded = saves.Load("staging_copy");
+            Assert.AreEqual("scene_cafe", loaded.Staging.Background);
+            Assert.AreEqual("night", loaded.Staging.BackgroundVariant);
+            Assert.AreEqual("bgm/cafe", loaded.Staging.Bgm);
+            Assert.AreEqual("smile", loaded.Staging.Characters[0].Expression);
+            var decoded = SaveCodec.DecodeStorySlot(SaveCodec.EncodeStorySlot(loaded));
+            Assert.AreEqual("cos_char01_academy", decoded.Staging.Characters[0].ForcedCostume);
+            Assert.AreEqual("left", decoded.Staging.Characters[0].Position);
+            decoded.Staging.Characters[0].Position = "right";
+            Assert.AreEqual("left", loaded.Staging.Characters[0].Position);
+        }
+
+        [Test]
+        public void StoryStaging_Copy_AcceptsLegacyNullCharacterCollectionsAndEntries()
+        {
+            var staging = new StoryStaging { Characters = null };
+            Assert.IsEmpty(staging.Copy().Characters);
+            staging.Characters = new List<StagedCharacter> { null, new StagedCharacter { Char = "char01_claire" } };
+            var copied = staging.Copy();
+            Assert.AreEqual(1, copied.Characters.Count);
+            Assert.AreNotSame(staging.Characters[1], copied.Characters[0]);
+        }
+
         private GameCore CreateCore(RatingPolicy rating = null, PlayerState player = null)
         {
             var p = player ?? GameCore.NewPlayer(_master, _clock);
@@ -181,7 +221,7 @@ end
             StorySlot slot = saveService.Load("slot_002");
             saveService.ApplyToRunner(slot, runner, script);
 
-            runner.Continue(); // l0
+            Assert.AreEqual("l0", runner.CurrentLine.LineId, "讀檔立即還原存檔台詞");
             runner.Continue(); // 進入選項
             runner.Choose(1); // 選擇 EndingNodeB
 
@@ -227,6 +267,75 @@ end
             // 驗證 runner 成功在 Chapter1_Start 啟動且變數成功恢復
             Assert.AreEqual("Chapter1_Start", runner.CurrentNodeName);
             Assert.AreEqual(15, Convert.ToInt32(runner.Variables["trust"]));
+        }
+
+        [Test]
+        public void DEV09_StoryStaging_ExtendedFields_DeepCopyJsonRoundtrip_AndLegacyCompatibility()
+        {
+            var runner = new MiniScriptRunner("[node Start]\nline saved Narrator Saved\nend");
+            runner.Start("Start");
+            runner.Continue();
+
+            var staging = new StoryStaging
+            {
+                Background = "scene_cafe",
+                BackgroundVariant = "night",
+                Bgm = "bgm/cafe",
+                Cg = "cg_char01_t3_01",
+                LastSpeaker = "Claire",
+                LastText = "story.line.last"
+            };
+            staging.Characters.Add(new StagedCharacter
+            {
+                Char = "char01_claire",
+                Position = "left",
+                Expression = "smile",
+                ForcedCostume = "cos_char01_academy",
+                Pose = "hip_hand",
+                Motion = "greet"
+            });
+            staging.Backlog.Add(new StagedBacklogEntry
+            {
+                Speaker = "Claire",
+                TextKey = "story.line.prev",
+                VoiceId = "char01/prev"
+            });
+
+            var saves = new StorySaveService(_tempSaveDir, _clock);
+            var slot = saves.Save("extended_staging", runner, staging: staging);
+
+            Assert.AreNotSame(staging.Backlog, slot.Staging.Backlog);
+            Assert.AreNotSame(staging.Backlog[0], slot.Staging.Backlog[0]);
+            staging.Cg = "mutated_cg";
+            staging.LastText = "mutated_text";
+            staging.Characters[0].Pose = "mutated_pose";
+            staging.Characters[0].Motion = "mutated_motion";
+            staging.Backlog[0].TextKey = "mutated_backlog";
+            staging.Backlog.Clear();
+
+            var loaded = saves.Load("extended_staging");
+            var decoded = SaveCodec.DecodeStorySlot(SaveCodec.EncodeStorySlot(loaded));
+            Assert.AreEqual("cg_char01_t3_01", decoded.Staging.Cg);
+            Assert.AreEqual("Claire", decoded.Staging.LastSpeaker);
+            Assert.AreEqual("story.line.last", decoded.Staging.LastText);
+            Assert.AreEqual("hip_hand", decoded.Staging.Characters[0].Pose);
+            Assert.AreEqual("greet", decoded.Staging.Characters[0].Motion);
+            Assert.AreEqual(1, decoded.Staging.Backlog.Count);
+            Assert.AreEqual("story.line.prev", decoded.Staging.Backlog[0].TextKey);
+            Assert.AreEqual("char01/prev", decoded.Staging.Backlog[0].VoiceId);
+
+            // 向下相容：舊版 JSON 缺少新欄位與 null 集合
+            const string legacyJson = "{\"SlotId\":\"legacy\",\"Node\":\"Start\",\"Staging\":{\"Background\":\"scene_cafe\",\"Characters\":[{\"Char\":\"char01_claire\"}],\"Backlog\":null}}";
+            var legacySlot = SaveCodec.DecodeStorySlot(legacyJson);
+            var legacyCopy = legacySlot.Staging.Copy();
+            Assert.IsNull(legacyCopy.Cg);
+            Assert.IsNull(legacyCopy.LastSpeaker);
+            Assert.IsNull(legacyCopy.LastText);
+            Assert.IsNotNull(legacyCopy.Backlog);
+            Assert.IsEmpty(legacyCopy.Backlog);
+            Assert.AreEqual(1, legacyCopy.Characters.Count);
+            Assert.IsNull(legacyCopy.Characters[0].Pose);
+            Assert.IsNull(legacyCopy.Characters[0].Motion);
         }
     }
 }

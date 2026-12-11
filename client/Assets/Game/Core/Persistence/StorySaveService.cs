@@ -30,7 +30,8 @@ namespace Game.Core.Persistence
             IStoryRunner runner,
             string chapterStartNode = null,
             StoryStaging staging = null,
-            string memo = null)
+            string memo = null,
+            string scriptId = null)
         {
             if (string.IsNullOrWhiteSpace(slotId)) throw new ArgumentNullException(nameof(slotId));
             if (runner == null) throw new ArgumentNullException(nameof(runner));
@@ -42,8 +43,10 @@ namespace Game.Core.Persistence
                 Node = runner.CurrentNodeName,
                 LineId = runner.CurrentLine?.LineId,
                 ChapterStartNode = chapterStartNode,
-                Staging = staging ?? new StoryStaging(),
+                Staging = staging?.Copy() ?? new StoryStaging(),
                 Memo = memo,
+                ScriptId = scriptId,
+                Snapshot = runner.Snapshot(),
                 Variables = new Dictionary<string, object>(runner.Variables, StringComparer.Ordinal)
             };
 
@@ -89,6 +92,17 @@ namespace Game.Core.Persistence
             MiniScript script,
             Action<string> onWarning = null)
         {
+            return ApplyToRunner(slot, runner, script, out _, onWarning);
+        }
+
+        public bool ApplyToRunner(
+            StorySlot slot,
+            IStoryRunner runner,
+            MiniScript script,
+            out bool restoredSnapshot,
+            Action<string> onWarning = null)
+        {
+            restoredSnapshot = false;
             if (slot == null || runner == null || script == null)
                 return false;
 
@@ -107,8 +121,24 @@ namespace Game.Core.Persistence
                 targetNode = fallback;
             }
 
+            if (string.IsNullOrEmpty(targetNode) || !script.Nodes.ContainsKey(targetNode)) return false;
             if (!string.IsNullOrEmpty(targetNode) && script.Nodes.ContainsKey(targetNode))
             {
+                var snapshot = slot.Snapshot;
+                var node = script.Nodes[targetNode];
+                bool sameRatingNode = !(runner is MiniScriptRunner mini) || mini.ResolveNodeWithFallback(targetNode) == targetNode;
+                bool validPosition = snapshot != null && snapshot.NodeName == targetNode
+                    && snapshot.InstructionIndex >= 0 && snapshot.InstructionIndex <= node.Instructions.Count;
+                if (validPosition && snapshot.CurrentLine != null)
+                    validPosition = snapshot.InstructionIndex < node.Instructions.Count
+                        && node.Instructions[snapshot.InstructionIndex] is LineInstruction line
+                        && line.LineId == snapshot.CurrentLine.LineId;
+                if (sameRatingNode && validPosition)
+                {
+                    runner.Restore(snapshot);
+                    restoredSnapshot = true;
+                    return true;
+                }
                 runner.Start(targetNode);
             }
 

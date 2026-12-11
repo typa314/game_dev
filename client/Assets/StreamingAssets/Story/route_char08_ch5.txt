@@ -1,0 +1,54 @@
+[node Start]
+command bg scene_lobby_default
+command show char08_yuki
+command bgm bgm/story_calm
+command expr char08_yuki seduce
+command voice char08_yuki/tap_2
+line route_char08_ch5_l01 Yuki story.route_char08_ch5.01
+line route_char08_ch5_l02 Yuki story.route_char08_ch5.02
+line route_char08_ch5_l03 Yuki story.route_char08_ch5.03
+line route_char08_ch5_l04 Yuki story.route_char08_ch5.04
+line route_char08_ch5_l05 Yuki story.route_char08_ch5.05
+line route_char08_ch5_l06 Yuki story.route_char08_ch5.06
+command expr char08_yuki shy
+option story.route_char08_ch5.opt_a -> route_char08_ch5_A
+option story.route_char08_ch5.opt_b -> route_char08_ch5_B
+
+[node route_char08_ch5_A]
+set route_char08_ch5_choice = 1
+command expr char08_yuki smile
+command se se/battle_win
+command cg cg_char08_yuki_sr
+line route_char08_ch5_a1 Yuki story.route_char08_ch5.a1
+line route_char08_ch5_a2 Yuki story.route_char08_ch5.a2
+command affection char08_yuki 25
+command ending route_char08_good
+jump route_char08_ch5_R18
+
+[node route_char08_ch5_B]
+set route_char08_ch5_choice = 2
+command expr char08_yuki smile
+command se se/ui_click
+line route_char08_ch5_b1 Yuki story.route_char08_ch5.b1
+line route_char08_ch5_b2 Yuki story.route_char08_ch5.b2
+command affection char08_yuki 15
+command ending route_char08_normal
+end
+
+[node route_char08_ch5_R18 rating:R18 fallback:route_char08_ch5_Mild]
+command expr char08_yuki seduce
+command cg cg_char08_yuki_sr
+command voice char08_yuki/tap_1
+line route_char08_ch5_r18_1 Yuki story.route_char08_ch5.r18_01
+command expr char08_yuki shy
+line route_char08_ch5_r18_2 Yuki story.route_char08_ch5.r18_02
+end
+
+[node route_char08_ch5_Mild]
+command expr char08_yuki shy
+command cg cg_char08_yuki_sr
+command voice char08_yuki/battle_win
+line route_char08_ch5_mild_1 Yuki story.route_char08_ch5.mild_01
+command expr char08_yuki smile
+line route_char08_ch5_mild_2 Yuki story.route_char08_ch5.mild_02
+end

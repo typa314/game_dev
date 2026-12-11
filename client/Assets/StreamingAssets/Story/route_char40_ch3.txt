@@ -1,0 +1,32 @@
+[node Start]
+command bg scene_lobby_default
+command show char40_sylvia_sniper
+command bgm bgm/story_calm
+command expr char40_sylvia_sniper shy
+line route_char40_ch3_l01 Sylvia story.route_char40_ch3.01
+line route_char40_ch3_l02 Sylvia story.route_char40_ch3.02
+line route_char40_ch3_l03 Sylvia story.route_char40_ch3.03
+command expr char40_sylvia_sniper smile
+line route_char40_ch3_l04 Sylvia story.route_char40_ch3.04
+line route_char40_ch3_l05 Sylvia story.route_char40_ch3.05
+line route_char40_ch3_l06 Sylvia story.route_char40_ch3.06
+option story.route_char40_ch3.opt_a -> route_char40_ch3_A
+option story.route_char40_ch3.opt_b -> route_char40_ch3_B
+
+[node route_char40_ch3_A]
+set route_char40_ch3_choice = 1
+command expr char40_sylvia_sniper seduce
+command se se/ui_confirm
+line route_char40_ch3_a1 Sylvia story.route_char40_ch3.a1
+line route_char40_ch3_a2 Sylvia story.route_char40_ch3.a2
+command affection char40_sylvia_sniper 25
+end
+
+[node route_char40_ch3_B]
+set route_char40_ch3_choice = 2
+command expr char40_sylvia_sniper smile
+command se se/ui_click
+line route_char40_ch3_b1 Sylvia story.route_char40_ch3.b1
+line route_char40_ch3_b2 Sylvia story.route_char40_ch3.b2
+command affection char40_sylvia_sniper 15
+end

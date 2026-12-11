@@ -1,0 +1,33 @@
+[node Start]
+command bg scene_lobby_default
+command show char17_shiori
+command bgm bgm/battle_01
+command expr char17_shiori angry
+command se se/battle_alert
+line route_char17_ch4_l01 Shiori story.route_char17_ch4.01
+line route_char17_ch4_l02 Shiori story.route_char17_ch4.02
+line route_char17_ch4_l03 Shiori story.route_char17_ch4.03
+command expr char17_shiori surprised
+line route_char17_ch4_l04 Shiori story.route_char17_ch4.04
+line route_char17_ch4_l05 Shiori story.route_char17_ch4.05
+line route_char17_ch4_l06 Shiori story.route_char17_ch4.06
+option story.route_char17_ch4.opt_a -> route_char17_ch4_A
+option story.route_char17_ch4.opt_b -> route_char17_ch4_B
+
+[node route_char17_ch4_A]
+set route_char17_ch4_choice = 1
+command expr char17_shiori smile
+command se se/battle_win
+line route_char17_ch4_a1 Shiori story.route_char17_ch4.a1
+line route_char17_ch4_a2 Shiori story.route_char17_ch4.a2
+command affection char17_shiori 25
+end
+
+[node route_char17_ch4_B]
+set route_char17_ch4_choice = 2
+command expr char17_shiori smile
+command se se/ui_click
+line route_char17_ch4_b1 Shiori story.route_char17_ch4.b1
+line route_char17_ch4_b2 Shiori story.route_char17_ch4.b2
+command affection char17_shiori 15
+end

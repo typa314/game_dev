@@ -31,11 +31,13 @@ namespace Game.Core.Assets
                 var entry = kvp.Value;
 
                 // D3-2: 資料夾分級下限檢查
-                // tier2_tease/, tier3_climax_poses/, tier4_aftermath/ 來源之素材必須標為 R18
+                // 方案 C 的 cg_r18/ 與舊版成人資產目錄皆需要 R18。
                 if (!string.IsNullOrEmpty(entry.Source))
                 {
-                    string srcNorm = entry.Source.Replace('\\', '/');
-                    if (srcNorm.Contains("tier2_tease/") ||
+                    string srcNorm = "/" + entry.Source.Replace('\\', '/').ToLowerInvariant();
+                    if (srcNorm.Contains("cg_r18/") ||
+                        srcNorm.Contains("/r18/") ||
+                        srcNorm.Contains("tier2_tease/") ||
                         srcNorm.Contains("tier3_climax_poses/") ||
                         srcNorm.Contains("tier4_aftermath/"))
                     {

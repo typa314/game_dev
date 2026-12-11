@@ -79,6 +79,25 @@ namespace Game.Unity.UI
         }
 
         private static readonly Dictionary<CacheKey, Sprite> _spriteCache = new Dictionary<CacheKey, Sprite>();
+        private static Font _cachedDefaultFont;
+        private static bool _cachedFontIsDynamicOs;
+
+        private static readonly string[] PreferredOsCjkFonts =
+        {
+            "Microsoft JhengHei UI",
+            "Microsoft JhengHei",
+            "Yu Gothic UI",
+            "Meiryo UI",
+            "Meiryo",
+            "Microsoft YaHei UI",
+            "Microsoft YaHei",
+            "Segoe UI Symbol",
+            "Segoe UI",
+            "Noto Sans CJK TC",
+            "Noto Sans TC",
+            "PingFang TC",
+            "Arial"
+        };
 
         /// <summary>目前已快取的 Sprite 總數。</summary>
         public static int CachedSpriteCount => _spriteCache.Count;
@@ -100,6 +119,13 @@ namespace Game.Unity.UI
                 }
             }
             _spriteCache.Clear();
+            UiTheme.ClearCache();
+            if (_cachedDefaultFont != null && _cachedFontIsDynamicOs)
+            {
+                DestroyObject(_cachedDefaultFont);
+            }
+            _cachedDefaultFont = null;
+            _cachedFontIsDynamicOs = false;
             AssetService.ClearSharedStreamingCache();
         }
 
@@ -206,14 +232,31 @@ namespace Game.Unity.UI
             return sp;
         }
 
+        public enum UiButtonStyle
+        {
+            PrimaryGold,
+            SecondaryCyan,
+            GlassNeutral,
+            DangerRed,
+            AccentPurple,
+            SuccessEmerald
+        }
+
+        public static readonly Color ThemeGlassTop = new Color(0.11f, 0.16f, 0.27f, 0.90f);
+        public static readonly Color ThemeGlassBottom = new Color(0.06f, 0.09f, 0.17f, 0.94f);
+        public static readonly Color ThemeGlassBorder = new Color(0.38f, 0.72f, 1.00f, 0.42f);
+        public static readonly Color ThemeGoldBorder = new Color(0.98f, 0.84f, 0.42f, 0.92f);
+        public static readonly Color ThemeTitleGold = new Color(0.98f, 0.90f, 0.62f, 1f);
+        public static readonly Color ThemeSubCyan = new Color(0.45f, 0.86f, 1.00f, 0.95f);
+
         /// <summary>
-        /// 取得或生成垂直漸層 Sprite（可選擇邊框色、邊框厚度與圓角半徑）。
+        /// 取得或生成支援圓角抗鋸齒與完整轉角描邊的垂直漸層 Sprite（使用精確圓角 SDF 與 9-slice 支援）。
         /// </summary>
         public static Sprite GetGradientSprite(int w, int h, Color top, Color bottom, Color? border = null, int borderWidth = 0, int radius = 0)
         {
             if (w <= 0 || h <= 0) return null;
             Color bCol = border ?? Color.clear;
-            bool hasBorder = border.HasValue;
+            bool hasBorder = border.HasValue && borderWidth > 0;
             var key = new CacheKey(2, w, h, (Color32)top, (Color32)bottom, (Color32)bCol, borderWidth, radius, hasBorder);
             if (_spriteCache.TryGetValue(key, out var cached) && cached != null)
             {
@@ -221,44 +264,196 @@ namespace Game.Unity.UI
             }
 
             var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            tex.wrapMode = TextureWrapMode.Clamp;
+            tex.filterMode = FilterMode.Bilinear;
             var pixels = new Color[w * h];
             float denom = h > 1 ? (h - 1) : 1f;
+            float halfW = w * 0.5f;
+            float halfH = h * 0.5f;
+            float r = Mathf.Clamp(radius, 0f, Mathf.Min(halfW, halfH) - 1f);
+            float bw = hasBorder ? Mathf.Max(1f, borderWidth) : 0f;
+
             for (int y = 0; y < h; y++)
             {
                 float t = (float)y / denom;
                 Color rowCol = Color.Lerp(bottom, top, t);
+                // 頂部微妙玻璃高光帶
+                if (t > 0.84f)
+                {
+                    float sheen = (t - 0.84f) / 0.16f;
+                    rowCol = Color.Lerp(rowCol, new Color(1f, 1f, 1f, rowCol.a), sheen * 0.08f);
+                }
                 int rowOffset = y * w;
+                float py = Mathf.Abs((y + 0.5f) - halfH) - (halfH - r);
 
                 for (int x = 0; x < w; x++)
                 {
-                    bool isBorder = false;
-                    if (hasBorder && borderWidth > 0)
+                    float px = Mathf.Abs((x + 0.5f) - halfW) - (halfW - r);
+                    float outDist = Mathf.Sqrt(Mathf.Max(px, 0f) * Mathf.Max(px, 0f) + Mathf.Max(py, 0f) * Mathf.Max(py, 0f));
+                    float inDist = Mathf.Min(Mathf.Max(px, py), 0f);
+                    float sdf = outDist + inDist - r; // <= 0 inside, > 0 outside
+
+                    float outerAlpha = Mathf.Clamp01(0.5f - sdf);
+                    if (outerAlpha <= 0.001f)
                     {
-                        if (x < borderWidth || x >= w - borderWidth || y < borderWidth || y >= h - borderWidth)
+                        pixels[rowOffset + x] = Color.clear;
+                        continue;
+                    }
+
+                    Color finalCol = rowCol;
+                    if (hasBorder)
+                    {
+                        float borderMix = Mathf.Clamp01(sdf + bw + 0.5f);
+                        if (borderMix > 0.001f)
                         {
-                            isBorder = true;
+                            finalCol = Color.Lerp(rowCol, bCol, borderMix * bCol.a);
+                            finalCol.a = Mathf.Max(rowCol.a, bCol.a * borderMix);
                         }
                     }
 
-                    if (radius > 0)
-                    {
-                        float cx = x < radius ? (radius - x) : (x >= w - radius ? (x - (w - radius - 1)) : 0f);
-                        float cy = y < radius ? (radius - y) : (y >= h - radius ? (y - (h - radius - 1)) : 0f);
-                        if (cx * cx + cy * cy > radius * radius)
-                        {
-                            pixels[rowOffset + x] = Color.clear;
-                            continue;
-                        }
-                    }
-
-                    pixels[rowOffset + x] = isBorder ? border.Value : rowCol;
+                    finalCol.a *= outerAlpha;
+                    pixels[rowOffset + x] = finalCol;
                 }
             }
             tex.SetPixels(pixels);
             tex.Apply();
-            var sp = Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f));
+            float slice = r > 0 ? Mathf.Min(Mathf.Ceil(r + bw + 1f), Mathf.Floor(Mathf.Min(w, h) * 0.45f)) : 0f;
+            Vector4 borderVec = slice > 0 ? new Vector4(slice, slice, slice, slice) : Vector4.zero;
+            var sp = Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, borderVec);
             _spriteCache[key] = sp;
             return sp;
+        }
+
+        public static void ApplyStretch(RectTransform rt, Vector2 anchorMin, Vector2 anchorMax, float padLeft = 0f, float padBottom = 0f, float padRight = 0f, float padTop = 0f)
+        {
+            if (rt == null) return;
+            rt.anchorMin = anchorMin;
+            rt.anchorMax = anchorMax;
+            rt.offsetMin = new Vector2(padLeft, padBottom);
+            rt.offsetMax = new Vector2(-padRight, -padTop);
+        }
+
+        public static void StyleGlassPanel(Image img, Color? borderColor = null, int radius = 14, float alphaBoost = 1f)
+        {
+            if (img == null) return;
+            Color top = ThemeGlassTop;
+            Color bottom = ThemeGlassBottom;
+            top.a = Mathf.Clamp01(top.a * alphaBoost);
+            bottom.a = Mathf.Clamp01(bottom.a * alphaBoost);
+            Sprite sp = GetGradientSprite(96, 96, top, bottom, borderColor ?? ThemeGlassBorder, 2, radius);
+            img.sprite = sp;
+            img.type = Image.Type.Sliced;
+            img.color = Color.white;
+        }
+
+        public static void StyleGlassPanel(Image img, int radius, Color borderColor, float alphaBoost = 1f)
+        {
+            StyleGlassPanel(img, (Color?)borderColor, radius, alphaBoost);
+        }
+
+        public static void StyleButton(Button btn, UiButtonStyle style, int radius = 12)
+        {
+            if (btn == null) return;
+            Image img = btn.GetComponent<Image>();
+            if (img != null)
+            {
+                StyleButtonImage(img, style, radius);
+            }
+            var cb = btn.colors;
+            cb.normalColor = Color.white;
+            cb.highlightedColor = new Color(1.08f, 1.08f, 1.12f, 1f);
+            cb.pressedColor = new Color(0.84f, 0.86f, 0.90f, 1f);
+            cb.selectedColor = new Color(1.05f, 1.05f, 1.08f, 1f);
+            cb.disabledColor = new Color(0.55f, 0.58f, 0.64f, 0.65f);
+            cb.fadeDuration = 0.08f;
+            btn.colors = cb;
+        }
+
+        public static void StyleButtonImage(Image img, UiButtonStyle style, int radius = 12)
+        {
+            if (img == null) return;
+            Color top, bottom, border;
+            switch (style)
+            {
+                case UiButtonStyle.PrimaryGold:
+                    top = new Color(0.95f, 0.62f, 0.14f, 0.98f);
+                    bottom = new Color(0.74f, 0.34f, 0.06f, 0.98f);
+                    border = new Color(1.00f, 0.90f, 0.52f, 0.96f);
+                    break;
+                case UiButtonStyle.SecondaryCyan:
+                    top = new Color(0.14f, 0.36f, 0.58f, 0.96f);
+                    bottom = new Color(0.08f, 0.19f, 0.35f, 0.96f);
+                    border = new Color(0.36f, 0.82f, 1.00f, 0.82f);
+                    break;
+                case UiButtonStyle.DangerRed:
+                    top = new Color(0.52f, 0.16f, 0.24f, 0.95f);
+                    bottom = new Color(0.32f, 0.09f, 0.15f, 0.96f);
+                    border = new Color(1.00f, 0.48f, 0.58f, 0.78f);
+                    break;
+                case UiButtonStyle.AccentPurple:
+                    top = new Color(0.45f, 0.20f, 0.58f, 0.96f);
+                    bottom = new Color(0.26f, 0.10f, 0.38f, 0.96f);
+                    border = new Color(0.84f, 0.58f, 1.00f, 0.84f);
+                    break;
+                case UiButtonStyle.SuccessEmerald:
+                    top = new Color(0.14f, 0.54f, 0.38f, 0.96f);
+                    bottom = new Color(0.08f, 0.33f, 0.24f, 0.96f);
+                    border = new Color(0.44f, 0.96f, 0.72f, 0.85f);
+                    break;
+                default: // GlassNeutral
+                    top = new Color(0.15f, 0.22f, 0.35f, 0.92f);
+                    bottom = new Color(0.09f, 0.13f, 0.22f, 0.95f);
+                    border = new Color(0.55f, 0.76f, 0.96f, 0.52f);
+                    break;
+            }
+            img.sprite = GetGradientSprite(96, 64, top, bottom, border, 2, radius);
+            img.type = Image.Type.Sliced;
+            img.color = Color.white;
+        }
+
+        public static void AddTextShadow(Text txt, float alpha = 0.75f)
+        {
+            if (txt == null) return;
+            Shadow sh = txt.GetComponent<Shadow>();
+            if (sh == null) sh = txt.gameObject.AddComponent<Shadow>();
+            sh.effectColor = new Color(0f, 0f, 0f, alpha);
+            sh.effectDistance = new Vector2(1.2f, -1.5f);
+        }
+
+        public static Image ApplyAtmosphericBackdrop(Transform parent, string name, Color tint)
+        {
+            GameObject bgGo = CreateUiObject(name, parent);
+            StretchFull(bgGo.GetComponent<RectTransform>());
+            Image img = bgGo.AddComponent<Image>();
+            Sprite bgSp = AssetService.ResolveStreamingSprite(
+                "ui_shared_observatory_bg",
+                new[] { "Backgrounds/lobby_night.png", "Backgrounds/lobby_default.png", "Backgrounds/title_bg.png" },
+                new Vector2(0.5f, 0.5f),
+                "[ProceduralUiKit]");
+            if (bgSp != null)
+            {
+                img.sprite = bgSp;
+                img.preserveAspect = false;
+                img.color = tint;
+            }
+            else
+            {
+                img.sprite = GetGradientSprite(128, 128, new Color(0.08f, 0.12f, 0.20f, 1f), new Color(0.03f, 0.05f, 0.10f, 1f));
+                img.color = Color.white;
+            }
+            img.raycastTarget = false;
+            return img;
+        }
+
+        public static Image ApplyAtmosphericBackdrop(Transform parent, Color topOverlay, Color bottomOverlay)
+        {
+            Image bgImg = ApplyAtmosphericBackdrop(parent, "AtmosphericBg", new Color(0.55f, 0.64f, 0.82f, 1f));
+            GameObject vigGo = CreateUiObject("AtmosphericVignette", parent);
+            StretchFull(vigGo.GetComponent<RectTransform>());
+            Image vigImg = vigGo.AddComponent<Image>();
+            vigImg.sprite = GetGradientSprite(64, 128, topOverlay, bottomOverlay);
+            vigImg.raycastTarget = false;
+            return bgImg;
         }
 
         /// <summary>
@@ -414,13 +609,53 @@ namespace Game.Unity.UI
         }
 
         /// <summary>
-        /// 取得內建相容字型（優先 LegacyRuntime.ttf，備援 Arial.ttf）。
+        /// 取得支援繁中／簡中／日文／英文與常用符號的預設字型。
+        /// 優先從作業系統建立多字型回退鏈的動態 CJK 字型，headless 或無系統字型時安全退回 LegacyRuntime.ttf / Arial.ttf。
         /// </summary>
         public static Font GetDefaultFont()
         {
-            Font f = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            if (f == null) f = Resources.GetBuiltinResource<Font>("Arial.ttf");
-            return f;
+            if (_cachedDefaultFont != null)
+            {
+                return _cachedDefaultFont;
+            }
+
+            try
+            {
+                string[] installed = Font.GetOSInstalledFontNames();
+                if (installed != null && installed.Length > 0)
+                {
+                    var installedSet = new HashSet<string>(installed, StringComparer.OrdinalIgnoreCase);
+                    var matched = new List<string>(PreferredOsCjkFonts.Length);
+                    for (int i = 0; i < PreferredOsCjkFonts.Length; i++)
+                    {
+                        if (installedSet.Contains(PreferredOsCjkFonts[i]))
+                        {
+                            matched.Add(PreferredOsCjkFonts[i]);
+                        }
+                    }
+
+                    if (matched.Count > 0)
+                    {
+                        Font osFont = Font.CreateDynamicFontFromOSFont(matched.ToArray(), 24);
+                        if (osFont != null)
+                        {
+                            _cachedDefaultFont = osFont;
+                            _cachedFontIsDynamicOs = true;
+                            return _cachedDefaultFont;
+                        }
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                // Headless / 測試環境若不支援 OS 動態字型，安全退回內建字型
+            }
+
+            Font fallback = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            if (fallback == null) fallback = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            _cachedDefaultFont = fallback;
+            _cachedFontIsDynamicOs = false;
+            return _cachedDefaultFont;
         }
 
         /// <summary>
@@ -464,7 +699,7 @@ namespace Game.Unity.UI
             txt.fontSize = fontSize;
             txt.color = color;
             txt.alignment = alignment;
-            txt.text = value;
+            txt.SetUiText(value);
             txt.horizontalOverflow = horizontalOverflow;
             txt.raycastTarget = raycastTarget;
             return txt;

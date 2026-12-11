@@ -1,0 +1,32 @@
+[node Start]
+command bg scene_cafe
+command show char47_penelope_puppeteer
+command bgm bgm/cafe
+command expr char47_penelope_puppeteer smile
+line route_char47_ch2_l01 Penelope story.route_char47_ch2.01
+line route_char47_ch2_l02 Penelope story.route_char47_ch2.02
+line route_char47_ch2_l03 Penelope story.route_char47_ch2.03
+command expr char47_penelope_puppeteer shy
+line route_char47_ch2_l04 Penelope story.route_char47_ch2.04
+line route_char47_ch2_l05 Penelope story.route_char47_ch2.05
+line route_char47_ch2_l06 Penelope story.route_char47_ch2.06
+option story.route_char47_ch2.opt_a -> route_char47_ch2_A
+option story.route_char47_ch2.opt_b -> route_char47_ch2_B
+
+[node route_char47_ch2_A]
+set route_char47_ch2_choice = 1
+command expr char47_penelope_puppeteer smile
+command se se/ui_confirm
+line route_char47_ch2_a1 Penelope story.route_char47_ch2.a1
+line route_char47_ch2_a2 Penelope story.route_char47_ch2.a2
+command affection char47_penelope_puppeteer 25
+end
+
+[node route_char47_ch2_B]
+set route_char47_ch2_choice = 2
+command expr char47_penelope_puppeteer smile
+command se se/ui_click
+line route_char47_ch2_b1 Penelope story.route_char47_ch2.b1
+line route_char47_ch2_b2 Penelope story.route_char47_ch2.b2
+command affection char47_penelope_puppeteer 15
+end

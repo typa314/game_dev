@@ -1,0 +1,31 @@
+[node Start]
+command bg scene_cafe
+command bgm bgm/cafe
+command show char08_yuki
+command expr char08_yuki shy
+command voice char08_yuki/greeting
+line enc_char08_l01 Yuki story.enc_char08.01
+jump EncChoice_char08
+
+[node EncChoice_char08]
+command expr char08_yuki smile
+line enc_char08_l02 Yuki story.enc_char08.02
+option story.enc_char08.opt_a -> EncOptA_char08
+option story.enc_char08.opt_b -> EncOptB_char08
+
+[node EncOptA_char08]
+command expr char08_yuki seduce
+command se se/ui_confirm
+command voice char08_yuki/tap_1
+command cg cg_char08_yuki_sr
+line enc_char08_a1 Yuki story.enc_char08.a1
+command affection char08_yuki 35
+end
+
+[node EncOptB_char08]
+command expr char08_yuki smile
+command se se/ui_confirm
+command voice char08_yuki/tap_2
+line enc_char08_b1 Yuki story.enc_char08.b1
+command give exp_m 2
+end

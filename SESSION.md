@@ -1728,7 +1728,7 @@
 - **做法**：改用 VOICEVOX ENGINE 0.26.1（CPU 版，安裝於 C:\\Users\\typa3\\agent_tmp\\voicevox，已關閉），使用者試聽後選定 春日部つむぎ（speaker 8）。不保留備選聲線（使用者決定，之後會有很多角色）。
 - **規格**：8 條 44.1kHz 立體聲 WAV（3.1~8.3 秒）+ 96kbps MP3 + voice_manifest.json（credit 欄位：VOICEVOX:春日部つむぎ）。語速 1.05（出擊/必殺 1.12、閒置 1.0），pitchScale 0。
 - **授權**：遊戲內必須標示「VOICEVOX:春日部つむぎ」。各聲線詳細使用條款未逐一查證，上線前須確認。
-- **舊版備份**：Nanami 版在 C:\\Users\\typa3\\agent_tmp\\game_dev\\audio\\char18_sakura_miko_v1_backup。
+- **舊版備份**：Nanami 版已歸檔至 `F:\game\assets\audio\voice\char18_sakura_miko_v1_backup`（34 檔，11,559,974 bytes，2026-11-24 完成 SHA-256 逐檔驗證後釋放本機 `agent_tmp` 副本）。
 - **測試**：VoicePackTests 第 2 項改為檢查 manifest 含 VOICEVOX: 作者標示；第 4、5 項改為不出聲（解析 Clip／假驅動）；新增 LobbyViewTests M1_Lobby_6（點擊依序呼叫 tap_1/tap_2）與 [Explicit] 的 M1_VoicePack_6（會出聲，手動執行）。
 - **Unity EditMode（11:09，-nographics）**：437 項，435 通過、1 失敗、1 略過（略過的是 Explicit 播放測試）。失敗項 M2_1_1_And_M2_1_2_ChapterExpansion...（期望 2 個關卡、實際 3 個）與語音無關，stages.json 在 11:05 被其他 agent 修改，未處理。
 - **未驗證**：Unity 內實際播放（Explicit 測試未跑）、.NET CLI 未重跑、Windows 版未重建、未做 G4 交叉審查。
@@ -1839,3 +1839,518 @@
   - **修改後**：重新執行 `Game.Tests.LobbyViewTests`，**8 / 8 全部通過**（`ExitCode: 0`，證書：`C:\Users\typa3\agent_tmp\game_dev\fix_1_3_pass.xml`）；全專案 `Domain`/`Core`/`Unity` 空 `catch` 數量掃描為 `0`。
 - **Windows Standalone 重新封裝**：執行 `BuildScript.BuildWindows`，輸出 DLC Split Manifests（Base=30 筆、Adult DLC=2 筆），重新建置 `build/Windows/GameClient.exe` 成功（`ExitCode: 0`，總大小 `207,347,201 bytes`，耗時 `11.21s`，`Game.Unity.dll` 更新時間 `2026-11-09 14:32:03`）。
 - **未驗證**：未執行 G4 `cross_review.sh`。
+
+---
+
+### 44. 專案整理與無用 Log 清理 (2026-11-12)
+
+- **清理項目**（共 11 筆 `.log` 檔，總計 `425,709 bytes`，皆為 `.gitignore` 忽略且未追蹤之本機日誌）：
+  1. `client/unity_test.log`（`18,980 bytes`，2026-11-05 OPT-5 EditMode 測試遺留之批次日誌）。
+  2. `client/Logs/` 整個資料夾共 10 個 Unity Editor / AssetImportWorker / UDS / UPM 日誌檔（`406,729 bytes`，包含 `Editor.log` `378,908 bytes` 等）。
+- **保留項目確認**：
+  - `SESSION.md`（專案交接紀錄）、`BUG_LOG.md`（缺陷總覽與修復紀錄）、`client/Assets/Game/Core/Diagnostics/LocalCrashLogger.cs`（當機日誌模組）及程式碼內必要之 `Debug.LogWarning`/`Debug.LogError`/`Debug.Log` 診斷輸出皆保留。
+  - `build/Windows/`（約 207 MB 獨立建置輸出）、`client/Library/` 與 `obj/`/`bin/` 非 log 產物予以保留。
+- **驗證結果**：
+  - 全專案剩餘 `.log` 檔案數為 `0`（排除 `.git/`）。
+  - `dotnet test client/DotnetTests/Game.DotnetTests.csproj`：**379 / 379 通過（0 失敗、0 略過）**。
+  - 未執行：Unity Editor EditMode 測試（本次未修改任何程式碼或資產）。
+
+---
+
+### 45. 本機暫存區 `C:\Users\typa3\agent_tmp\game_dev` 空間整理與舊版語音備份歸檔 (2026-11-24)
+
+- **整理前盤點**：共 **368 個檔案**，總大小 **52,219,496 bytes（49.80 MB）**。
+- **雲端歸檔與逐檔 SHA-256 驗證**：
+  1. `audio\char18_sakura_miko_v1_backup\`（舊版 Edge TTS Nanami 語音包備份）：複製至 `F:\game\assets\audio\voice\char18_sakura_miko_v1_backup\`，來源與 F 槽讀回逐檔比對 **34 / 34 檔 SHA-256 一致**，總大小 **11,559,974 bytes**，不一致數 `0`；刪除本機副本後再次確認 F 槽 34 檔完整存在。
+  2. 核對 9 張已歸檔重複圖片（`test_bria_claire.png`、`test_bria_claire_bust.png`、`test_sakura_cutout.png`、`test_sakura_bust.png` 對照 `F:\game\assets\portraits_cutout\`；`lobby_screenshot.png` 對照 `brain\8fa3f2ab-7070-448a-a7f7-74f8c28716b1\`；`20261104-battle-page\` 內 4 張已晉升之 Luna 候選圖對照 `F:\game\review_candidates\chibi_battle_luna\`）：**9 / 9 檔 SHA-256 與檔案大小 100% 一致**。
+  3. 核對 `20261116-remove-whole-body-motion\` 之 `.NET` 編譯暫存（`bin/`、`obj/`、`il-check/bin/`、`il-check/obj/`）對應原始碼（`MotionProbe.cs`、`UnityApiTestDoubles.cs`、`InspectMotionIL.cs`）已歸檔於 `F:\DOC\game\20261116-remove-whole-body-motion\`。
+- **清理項目（使用者裁決核准，共刪除 260 檔、釋放 45,355,908 bytes / 43.25 MB）**：
+  1. `audio\` 全目錄（51 檔，14,020,334 bytes）：含已歸檔之 `char18_sakura_miko_v1_backup`（34 檔）、重複之 `char18_sakura_miko`（8 檔，與 v1_backup MP3 雜湊 100% 相同）、以及已結案之試聽樣本 `audition\`（3 檔）與 `audition_vv\`（6 檔）。
+  2. 根目錄 152 個散落暫存檔（26,261,449 bytes）：含 66 個歷史 Unity 測試／建置 `.log`（9,714,743 bytes）、44 個 NUnit `.xml`（8,146,783 bytes）、21 張去背選型／UI 局部裁切／重複截圖 `.png`（8,161,320 bytes）、2 個語音測試檔 `test_sakura_voice.wav`/`.mp3`（1,141,664 bytes）、19 個一次性輔助腳本與文字檔（`.py`/`.ps1`/`.txt`，96,939 bytes）。
+  3. `20261103-local-move\`（2 檔，495,271 bytes：歷史遷移測試 `editmode.xml` 與 `unity.log`）與 `scripts\`（2 檔，3,818 bytes）。
+  4. `20261104-battle-page\` 內已晉升至 `F:\game\review_candidates\chibi_battle_luna\` 的 4 張重複 PNG（2,500,593 bytes）。
+  5. `20261116-remove-whole-body-motion\` 內可重建之 `.NET` `bin/` 與 `obj/` 暫存目錄（49 檔，1,074,443 bytes）。
+- **保留項目（共 108 檔，6,863,588 bytes / 6.55 MB）**：
+  - `20261104-battle-page\`（38 檔，2,240,956 bytes）：含 `character_seed_db.json` 引用之失敗生圖 `luna_idle_raw.png`、遮罩 `luna_hairclip_mask_s2207.png` 與生圖腳本／編譯紀錄。
+  - `20261116-autonomous-queue\`（32 檔，2,670,777 bytes）：`F:\DOC\game_dev\20261116-autonomous-queue\managed-compile.json` 引用之 `managed/` Roslyn 隔離編譯組件。
+  - `20261116-remove-whole-body-motion\`（14 檔，1,603,497 bytes）：`F:\DOC\game\20261116-remove-whole-body-motion\compile-results.json` 引用之 `unity-compile/` 組件與 `.csproj`。
+  - `c2_review\`（24 檔，348,358 bytes）：G4 交叉審查本機原始輸出（依 `ARCHIVE_RULES.md` §0 保留於本機）。
+
+---
+
+### 46. 本機開發目錄 `C:\Users\typa3\dev\game_dev` 過渡、暫存與 Log 檔案清理 (2026-11-24)
+
+- **清理項目（使用者裁決核准，共刪除 3,868 檔、釋放 332,194,116 bytes / 316.80 MB，皆為 `.gitignore` 忽略之本機過渡／暫存／日誌產物）**：
+  1. **Unity 日誌與暫存鎖定檔（10 檔，33,273 bytes）**：
+     - `client/Logs/`（9 檔，`33,273 bytes`：`AssetImportWorkerHW0*.log`、`Editor-UDS*.log`、`UDS-Service*.log`、`upm.log`）。
+     - `client/Temp/`（1 檔，`0 bytes`：殘留之 `UnityLockfile`）。
+  2. **`.NET` 編譯與 NuGet 過渡目錄 `bin/` 與 `obj/`（215 檔，13,982,505 bytes / 13.34 MB）**：
+     - `client/DotnetTests/bin/`（87 檔，`5,338,150 bytes`）與 `client/DotnetTests/obj/`（20 檔，`1,183,499 bytes`）。
+     - `tools/BalanceSim/{bin,obj}`（27 檔，`1,836,105 bytes`）。
+     - `tools/LocalizationTool/{bin,obj}`（27 檔，`1,879,505 bytes`）。
+     - `tools/ValidateData/{bin,obj}`（27 檔，`1,865,593 bytes`）。
+     - `tools/ValidateStory/{bin,obj}`（27 檔，`1,879,653 bytes`）。
+  3. **Unity `client/Library/` 內部建置與編譯過渡快取（3,643 檔，318,178,338 bytes / 303.44 MB）**：
+     - `client/Library/Bee/`（2,047 檔，`191,733,592 bytes` / 182.85 MB）。
+     - `client/Library/BurstCache/`（306 檔，`80,837,629 bytes` / 77.09 MB）。
+     - `client/Library/BuildHistory/`（86 檔，`21,589,562 bytes` / 20.59 MB）。
+     - `client/Library/Search/`（9 檔，`9,878,580 bytes` / 9.42 MB）。
+     - `client/Library/PlayerDataCache/`（13 檔，`5,381,748 bytes` / 5.13 MB）。
+     - `client/Library/ShaderCache/`（1,170 檔，`3,186,824 bytes` / 3.04 MB）與 `ShaderCache.db`（1 檔，`32,768 bytes`）。
+     - `client/Library/SplashScreenCache/`（1 檔，`2,813,188 bytes` / 2.68 MB）。
+     - `client/Library/BuildPlayerData/`（3 檔，`2,043,173 bytes` / 1.95 MB）。
+     - `client/Library/LastBuild.buildreport`（1 檔，`664,880 bytes`）、`ArtifactDB-lock`（`8,192 bytes`）、`SourceAssetDB-lock`（`8,192 bytes`）、`burst.pid`（`6 bytes`）、`ilpp.pid`（`4 bytes`）、`UndoData.bin`（`0 bytes`）、`UndoStack.bin`（`0 bytes`）及空暫存目錄 `TempArtifacts/`、`BuildInstructions/`。
+- **保留項目確認**：
+  - `client/Library/` 核心資源索引與套件快取（`PackageCache`、`DataStore`、`ArtifactDB`、`SourceAssetDB`、`ScriptAssemblies` 等共 `14,771 檔` / `828,998,635 bytes` / `790.59 MB`）完整保留，下次開啟 Unity 免重新匯入資產。
+  - `build/Windows/`（獨立執行檔輸出，413 檔 / `228,097,258 bytes`）與所有受 Git 追蹤及開發中之工作樹程式碼、劇本、美術與企劃文件均完好無損。
+- **驗證結果**：
+  - 全專案剩餘 `.log` 檔案數為 `0`（排除 `.git/`）。
+
+
+---
+
+### 47. 編譯阻斷修復、CJK 動態字型、可玩版 BGM/SE 音訊與戰鬥動畫特效閉環 (2026-12-01，Gemini)
+
+- **使用者指示**：解除 2026-11-16「先開發、暫緩驗證」狀態，優先恢復編譯與實機可玩閉環（驗證 11/16～11/17 未驗證之 76 檔、修 CJK 字型與啟動縮放、補齊可玩版 BGM/SE 與戰鬥回饋、確認 Unity 授權與重新打包 EXE）。
+- **G1 根因與症狀實測**：
+  1. `.NET` 初測 472/473：`CharacterStatsDbTests.StatsDb_FilesExist_And_SourceHashesMatchLiveMasterData` 失敗（`data/loc/zh-TW/strings.json` 變更後未重跑 `tools/build_character_stats_db.py`）。
+  2. Unity 8 組組件 Roslyn 編譯初測失敗（8 個編譯錯誤）：
+     - `AssetCatalog` 缺少 `TryGet`、`AssetManifestEntry` 缺少 `IsPlaceholder`，導致 `LobbyView.cs:350`、`CharacterRosterView.cs:536`、`WardrobeView.cs:617`、`BattlePageView.cs:1101` 無法編譯。
+     - `BattlePageViewTests.cs` 缺少 `using Game.Core.Platform;` 且對 read-only 屬性 `BattleSimulator.EnergyMilli` 直接賦值（`:706`）。
+     - `PlayabilityRegressionTests.cs:323` 使用錯誤命名空間 `Game.Domain.MasterData.TimeOfDay`（應為 `Game.Core.UI.TimeOfDay`）。
+  3. 顯示與視聽缺口：
+     - `ProceduralUiKit.GetDefaultFont()` 與 `LobbyView.cs:885` 僅使用內建 `LegacyRuntime.ttf`/`Arial.ttf`，無 Windows CJK 字型回退鏈；`TitleScreenView.cs:56` 的 `CanvasScaler` 未設 `ScaleWithScreenSize`（1920×1080）。
+     - `StreamingAssets/Audio` 僅有櫻的 8 條語音，**0 首 BGM**、**0 個 SE**；`BattlePageView.ProcessEvent` 忽略 `Hit`/`Knockback`/`Death`/`Cannon`/`EnergyUp` 事件且單位無動作／受擊／浮動數字／VFX 特效。
+  4. Unity Editor 授權探測：`Unity.exe 6000.6.5f1 -batchmode -nographics -quit` 回傳 **exit code 198**（`Found 0 entitlement groups and 0 free entitlements matching requested entitlement ids`，日誌：`C:\Users\typa3\agent_tmp\game_dev\20261201-unity-probe.log`），仍須使用者於 Unity Hub 重新啟用授權。
+- **G2 實作與修復產物**：
+  1. **編譯與數值庫修復**：
+     - 重跑 `python tools/build_character_stats_db.py` 同步 `data/stats/character_stats_db.{json,csv,sqlite}`。
+     - [`AssetCatalog.cs`](client/Assets/Game/Core/Assets/AssetCatalog.cs)：新增 `AssetManifestEntry.IsPlaceholder` 與 `AssetCatalog.TryGet(string key, out AssetManifestEntry entry)`。
+     - [`BattlePageViewTests.cs`](client/Assets/Game/Tests/BattlePageViewTests.cs) & [`PlayabilityRegressionTests.cs`](client/Assets/Game/Tests/PlayabilityRegressionTests.cs)：修正 4 個編譯錯誤（能量改以 `StepSim()` 自然回復至 `>= 100*1000`）。
+  2. **CJK 動態字型與啟動顯示**：
+     - [`ProceduralUiKit.cs`](client/Assets/Game/Unity/UI/ProceduralUiKit.cs)：`GetDefaultFont()` 改由 `Font.GetOSInstalledFontNames()` 篩選本機可用 CJK 字型鏈（微軟正黑體／游ゴシック／微軟雅黑／Segoe UI Symbol 等）建立快取動態字型，headless/測試環境安全退回 `LegacyRuntime.ttf`/`Arial.ttf`，`ClearCache()` 同步釋放。
+     - [`LobbyView.cs`](client/Assets/Game/Unity/UI/LobbyView.cs) 改統一呼叫 `ProceduralUiKit.GetDefaultFont()`；[`TitleScreenView.cs`](client/Assets/Game/Unity/UI/TitleScreenView.cs) 補設 `CanvasScaler` 為 `ScaleWithScreenSize`（1920×1080, match 0.5）。
+  3. **可玩版 BGM 與一般 SE 音訊實檔與接線**：
+     - 新增 [`tools/generate_procedural_audio.py`](tools/generate_procedural_audio.py)：純數學 DSP 合成 44.1kHz 16-bit Stereo PCM WAV（專案自有、無版權爭議），產出 **6 首無縫循環 BGM**（`title_01`, `lobby_01`, `cafe`, `battle_01`, `battle_02`, `story_calm`）與 **13 個 SE**（`battle_start`, `battle_deploy`, `battle_skill`, `battle_alert`, `battle_win`, `battle_lose`, `battle_hit`, `battle_cannon`, `battle_upgrade`, `ui_click`, `ui_confirm`, `ui_cancel`, `gacha_pull`）及逐檔 SHA-256 清單 [`audio_manifest.json`](client/Assets/StreamingAssets/Audio/audio_manifest.json)。
+     - 接通 [`TitleScreenView.cs`](client/Assets/Game/Unity/UI/TitleScreenView.cs) 標題 BGM（`bgm/title_01`）與按鈕 SE（`se/ui_click`）、[`GachaView.cs`](client/Assets/Game/Unity/UI/GachaView.cs) 抽卡 SE（`se/gacha_pull`）、[`BattlePageView.cs`](client/Assets/Game/Unity/Battle/BattlePageView.cs) 命中／據點砲／升級 SE。
+  4. **戰鬥動畫、浮動數字與 VFX 回饋**：
+     - [`BattlePageView.cs`](client/Assets/Game/Unity/Battle/BattlePageView.cs)：新增單位程序化動畫（行走彈跳／飛行漂浮／攻擊前衝／受擊閃紅抖動／擊退弧線跳躍，只作用於 `VisualRect` 不影響 `Root` 座標錨點）、物件池化浮動戰鬥數字（上限 24）、物件池化 VFX 光環（上限 18）、據點砲光束橫帶與戰場微震，並於 `ClearUnitMarkers()` 徹底清理。
+     - 新增 [`AudioAssetsTests.cs`](client/Assets/Game/Tests/AudioAssetsTests.cs)（3 項 .NET 測試）與 `BattlePageViewTests.BattlePage_CombatEvents_SpawnFloatingTextsVfxAndHitCannonUpgradeAudio_AndCleanUpOnRetreat`。
+- **G3 實測驗證（含陽性對照）**：
+  - **陽性對照**：刻意將 `AssetCatalog.IsPlaceholder` 改為 `false` 後，`AssetCatalog_TryGet_And_IsPlaceholder_WorkDeterministically` 精準失敗（`G3_RED_EXIT=1`，`:line 44`）；還原後立即恢復 3/3 通過（`G3_GREEN_EXIT=0`）。
+  - **`.NET` 核心與資產回歸**：`dotnet test client/DotnetTests/Game.DotnetTests.csproj` **476 / 476 通過（0 失敗 / 0 略過）**。
+  - **三大管線 CLI**：`ValidateData`（0 錯誤）、`ValidateStory`（64 檔／209 節點／0 錯誤）、`LocalizationTool`（四語系各 1,105 鍵／0 錯誤）。
+  - **Unity Roslyn 隔離編譯**（`C:\Users\typa3\agent_tmp\game_dev\20261201-compile\compile_unity.ps1`）：Editor 5 組（`Game.Domain`, `Game.Core`, `Game.Unity`, `Game.Unity.Editor`, `Game.Tests` 共 164 檔）＋ Player 3 組（`Game.Domain`, `Game.Core`, `Game.Unity`）全部 **0 錯誤通過**。
+- **G4 交叉審查（Codex + Gemini）**：
+  - 原始輸出保留於本機：`C:\Users\typa3\agent_tmp\xreview\20261201_192623.zb2g\`（核心與 UI）與 `C:\Users\typa3\agent_tmp\xreview\20261201_192747.qdH1\`（`BattlePageView` 戰鬥特效）。
+  - 採納並修正 2 項有效 finding：
+    1. `TitleScreenView.OnClickExit` 補上 `se/ui_click` 維持按鈕回饋一致。
+    2. `BattlePageView` 震屏結束時同步重設 `_boardShakeStrength` 與 `_boardShakeDuration` 並以動態 duration 為分母，避免強震結束後影響後續弱震。
+  - 修正後重新執行 8 組 Unity Roslyn 編譯與 `.NET` 476/476 全數通過。
+- **G5 未驗證與阻擋項**：
+  - **Unity Editor 授權仍失效（exit 198）**：無法執行 Unity EditMode／PlayMode 實測與重新建置 `build\Windows\GameClient.exe`。`build\Windows\` 內目前仍為 **2026-11-14** 舊版執行檔，不得視為本次產物。
+  - 待使用者於 Unity Hub 重新啟用本機授權後，即可立刻執行隔離 Unity 測試、檢視 CJK 字型／音訊／戰鬥特效實機畫面，並重新打包最新 `GameClient.exe`。
+- **歸檔報告**：`F:\DOC\game_dev\20261201-playability-closure\REPORT.md`（已同步登記於 `F:\DOC\game_dev\INDEX.md`）。
+
+
+#### 47-2. Unity 6000.6.5f1 授權恢復、11 組隔離 EditMode 全綠燈與全新 Windows Standalone 重新封裝 (2026-12-01 19:55)
+
+- **授權恢復**：使用者於 Unity Hub 重新啟用授權後，實測 `Unity.exe 6000.6.5f1 -batchmode -nographics -quit` 回傳 **exit 0**（日誌：`C:\Users\typa3\agent_tmp\game_dev\20261201-unity-probe-retry.log`）。
+- **Unity EditMode 安全隔離實測抓出並根治之真實產品缺陷**（共 6 處）：
+  1. [`LocalizedUiLabel.cs`](client/Assets/Game/Unity/UI/LocalizedUiLabel.cs)：補上 `[ExecuteAlways]` 屬性，使物件停用／啟用時正確退訂／重繪，避免事件訂閱殘留。
+  2. [`SettingsModalView.cs`](client/Assets/Game/Unity/UI/SettingsModalView.cs)：`SelectLocale()` 同步刷新所有（含未顯示子彈窗如 `AgeGateModal`）`LocalizedUiLabel`，避免切語系後年齡確認標題停留在舊語系。
+  3. [`LobbyView.cs`](client/Assets/Game/Unity/UI/LobbyView.cs) & [`GachaView.cs`](client/Assets/Game/Unity/UI/GachaView.cs)：`Initialize(GameCore)` 開頭補呼叫 `EnsureUIHierarchy()`，消除直接初始化時 UI 尚未構建導致的空指標與漏播大廳 BGM 問題。
+  4. [`StoryPlayerView.cs`](client/Assets/Game/Unity/UI/StoryPlayerView.cs)：`SetCoreForTesting` 補呼叫 `EnsureUiHierarchy()`；補回 `Update()` 定期呼叫 `CheckAndHandleStoryCompletion()` 確保任何推進路徑皆觸發章節結算。
+  5. [`BattlePageView.cs`](client/Assets/Game/Unity/Battle/BattlePageView.cs)：呼吸彈跳動畫條件限定 `Application.isPlaying`，保持 PlayMode 流暢動作與 EditMode 靜態決定性座標縮放一致。
+  6. 測試清理與對齊：[`EncounterAchievementSettingsViewTests.cs`](client/Assets/Game/Tests/EncounterAchievementSettingsViewTests.cs) 追蹤並銷毀 `OPT7_4` 動態建立之 `EncounterUI`/`AchievementUI`/`SettingsModalUI`（消除對後續 `ServiceRebuildIntegrationTests` 8 題之場景污染）；更新 6 處舊測試斷言對齊四語系字典與 `DEV-13` 實圖。
+- **全量實測通過紀錄**：
+  - **Unity 6000.6.5f1 EditMode 安全隔離套件（11 組）**：**128 / 128 通過（0 失敗 / 0 略過）**（XML 證書：`C:\Users\typa3\agent_tmp\game_dev\20261201-editmode-results-v5.xml`）。涵蓋 `AudioAssetsTests`、`AssetCatalogTests`、`BattlePageViewTests`、`PlayabilityRegressionTests`、`LocalizedUiLabelTests`、`StoryPlayerViewTests`、`LobbyViewTests`、`EncounterAchievementSettingsViewTests`、`GameBootstrapRetryTests`、`ServiceRebuildIntegrationTests`、`StageSelectTests`。
+  - **`.NET` 核心與資產回歸**：**476 / 476 通過（0 失敗 / 0 略過）**。
+- **全新 Windows Standalone 獨立執行檔封裝（`BuildScript.BuildWindows`）**：
+  - 執行結果：**Exit Code 0**，總大小 **407,345,771 bytes**，耗時 **58.92 秒**（日誌：`C:\Users\typa3\agent_tmp\game_dev\20261201-build-windows.log`）。
+  - DLC 隔離審計：Base **159** 筆 / Adult DLC **7** 筆，R18 零洩漏。
+  - 封裝 Managed DLL（`2026-12-01 19:54:05`）：`Game.Domain.dll`（65,024 B, sha256 `10f392b98251139a...`）、`Game.Core.dll`（179,712 B, sha256 `3e3deca9753ed2c7...`）、`Game.Unity.dll`（299,520 B, sha256 `a01ad96450db7d43...`）。
+  - 封裝 `StreamingAssets` 逐檔 SHA-256 驗證：**276 / 276 檔 100% 一致（0 缺失 / 0 不一致）**，包含 6 首 BGM、13 個 SE、17 筆櫻語音、74 立繪、8 背景、11 戰場背景、25 單位圖、3 橫幅、20 CG、64 劇本、12 圖示、11 主資料與四語系 1,105 鍵。
+- **尚未進行（須人工實機體驗）**：使用者實際開啟 `build\Windows\GameClient.exe` 進行畫面構圖、CJK 字型排版、BGM/SE 音訊聽感與戰鬥操作手感驗收。
+
+---
+
+#### 48. 全遊戲 12 畫面跑版根治與 Starlight Tactical Anime 視覺全面翻新 (2026-12-01 20:32)
+
+- **使用者回報**：實際開啟 `GameClient.exe` 後發現「抽卡頁面跑版且整體介面太醜」，要求修復跑版並全面提升整體遊戲介面美觀度。
+- **G1 根因證據（全 12 畫面 `before` 1920×1080 GPU 截圖審計）**：
+  - 建立 Editor-only 批次截圖工具 [`AllScreensScreenshotCapture.cs`](client/Assets/Game/Unity/Editor/AllScreensScreenshotCapture.cs)（僅使用記憶體測試資料，絕不觸碰真實玩家存檔），截取全 12 畫面 `before`（`C:\Users\typa3\agent_tmp\game_dev\ui_audit\before\`）並逐張目視定位四大系統性根因：
+    1. **拉伸 RectTransform 未歸零 `offsetMin`/`offsetMax`**：`new GameObject(..., typeof(RectTransform))` 預設 `sizeDelta=(100,100)`，設 `anchorMin`/`anchorMax` 後未歸零 offset 導致子元素外擴 100px 嚴重跑版（靜態掃描計 `GachaView` 47 處、`StageSelectView` 16 處、`LobbyView` 11 處、`BattlePageView` 9 處），造成抽卡頁卡池標題飄出框外、關卡清單左側裁字、編隊卡片巨型藍色 `StatusTag` 蓋住兩張卡。
+    2. **uGUI 子蓋父繪製順序遮蔽數值文字**：`GachaView.CreateResourcePill` 與 `StageSelectView.CreatePill` 將 `Text` 掛在父物件而將不透明 `Bg` Image 掛在子物件，使鑽石／金幣數字被壓在背景底下。
+    3. **6 個畫面遺漏 `CanvasScaler` 縮放配置**（`StoryHubView`、`StoryPlayerView`、`EncounterView`、`AchievementView`、`SettingsModalView`、`SaveLoadModalView` 僅 `AddComponent<CanvasScaler>()` 維持 `ConstantPixelSize`）與 **`StoryPlayerView` 背景 `_bgImage.preserveAspect = true` 造成兩側巨幅黑邊**。
+    4. **視覺粗糙與不一致**：平塗純黑背景、無圓角硬矩形按鈕、無陰影／低對比文字、設定滑桿橢圓變形與無焦點高亮、大廳設定與出擊按鈕圖示文字擠壓。
+- **G2 視覺引擎與全 12 畫面重構產物**：
+  1. [`ProceduralUiKit.cs`](client/Assets/Game/Unity/UI/ProceduralUiKit.cs)：重寫 `GetGradientSprite` 為精確圓角 SDF 抗鋸齒 + 完整轉角描邊 + 頂部玻璃高光帶 + 9-slice（`Image.Type.Sliced`）；新增統一視覺系統（`UiButtonStyle` 6 款主題按鈕、`StyleGlassPanel`、`StyleButton`/`StyleButtonImage`、`ApplyStretch`、`AddTextShadow`、`ApplyAtmosphericBackdrop`）。
+  2. [`GachaView.cs`](client/Assets/Game/Unity/UI/GachaView.cs) & [`TitleScreenView.cs`](client/Assets/Game/Unity/UI/TitleScreenView.cs)：抽卡頁全面重構（頂部 86px 玻璃導航列、修正資源膠囊子物件層級、左側圓角卡池分頁、中央 `RectMask2D` 展示舞台、左資訊卡＋右全息底座立繪＋底部保底條零重疊、底部快速揭曉與金／藍招募鈕）；標題頁升級為玻璃標題主視覺牌＋柔和暗角＋分層漸層選單。
+  3. [`LobbyView.cs`](client/Assets/Game/Unity/UI/LobbyView.cs)、[`StageSelectView.cs`](client/Assets/Game/Unity/UI/StageSelectView.cs)、[`BattlePageView.cs`](client/Assets/Game/Unity/Battle/BattlePageView.cs)：修正大廳設定鈕寬度（214px＋`BestFit`）與右下出擊鈕圖示文字間距；星圖修正章節分頁寬度（124px 容納 3 章）、清單 `childForceExpandHeight=false`、狀態標籤歸零與戰場預覽漸層暗幕；戰鬥 HUD 升級玻璃頂／底欄與圓角卡槽，角色頭像在左、文字在右徹底消除重疊。
+  4. [`CharacterRosterView.cs`](client/Assets/Game/Unity/UI/CharacterRosterView.cs)、[`WardrobeView.cs`](client/Assets/Game/Unity/UI/WardrobeView.cs)、[`StoryHubView.cs`](client/Assets/Game/Unity/UI/StoryHubView.cs)、[`StoryPlayerView.cs`](client/Assets/Game/Unity/UI/StoryPlayerView.cs)、[`EncounterView.cs`](client/Assets/Game/Unity/UI/EncounterView.cs)、[`AchievementView.cs`](client/Assets/Game/Unity/UI/AchievementView.cs)、[`SettingsModalView.cs`](client/Assets/Game/Unity/UI/SettingsModalView.cs)、[`SaveLoadModalView.cs`](client/Assets/Game/Unity/UI/SaveLoadModalView.cs)：全面補齊 1920×1080 `ScaleWithScreenSize`、星光大氣背景與玻璃卡片、`StoryPlayerView` `_bgImage.preserveAspect = false` 消除左右黑邊＋ADV 金框名牌對話框、`SettingsModalView` 正圓金手把＋發光藍音量條＋當前語系高亮。
+- **G3 實測與目視前後對照驗證**：
+  - **12 畫面 `after` 1920×1080 GPU 截圖全數目視通過**（`C:\Users\typa3\agent_tmp\game_dev\ui_audit\after\01_title.png`～`12_settings.png`），經 2 輪視覺檢核與微調確認零跑版、零截字、零重疊、零黑邊。
+  - **`.NET` 核心與資產回歸**：**476 / 476 通過（0 失敗 / 0 略過）**（含 `UiSource_DoesNotContainUntranslatedCjkLiterals` 零未在地化中文硬編碼檢核）。
+  - **Unity 6000.6.5f1 EditMode 安全隔離 11 組**：**128 / 128 通過（0 失敗 / 0 略過）**（`C:\Users\typa3\agent_tmp\game_dev\ui_audit\unity_editmode_ui_polish.xml`）。
+- **G4 交叉審查**：
+  - 原始輸出保留於本機：`C:\Users\typa3\agent_tmp\xreview\20261201_202924.ezsS\`。
+  - Codex 提出 1 項 finding（`GachaView.cs:402` 櫻花卡池穿透覆寫），回原檔查證第 401 行已有顯式 `return;`，判定為誤報並駁回。Gemini 端因主機腳本設定模型名 `Gemini 4 Argon (High)` 未在本機 CLI 註冊而未產出審查意見（屬外圍工具環境設定）。
+- **最新 Windows Standalone 重新封裝（`Game.Unity.EditorTools.BuildScript.BuildWindows`）**：
+  - **Exit Code 0**，總大小 **407,358,447 bytes**，耗時 **13.70 秒**（日誌：`C:\Users\typa3\agent_tmp\game_dev\ui_audit\windows_build_ui_polish.log`）。
+  - `build\Windows\GameClient_Data\Managed\Game.Unity.dll`：`309,248 bytes`，`LastWrite=2026-12-01 20:32:17`。
+  - `StreamingAssets` 逐檔 SHA-256 比對：**276 / 276 一致（0 缺失 / 0 不一致）**。
+- **G5 未驗證項**：尚待使用者實機開啟更新後之 `build\Windows\GameClient.exe` 操作點擊（含多解析度視窗縮放、實機動態演出與戰鬥手感）做最終主觀美觀驗收；本次未執行 `git commit` 或 `push`。
+
+---
+
+#### 49. 一線商業遊戲等級 UI 架構重構（Tier-1 Design System + 全 12 畫面重塑與驗證）(2026-12-01 21:31)
+
+- **使用者指示**：「請重構 我希望介面能對其一線遊戲」（對齊崩壞：星穹鐵道／明日方舟／蔚藍檔案等一線二次元商業遊戲之視覺語言、構圖層次與微互動質感）。
+- **核心設計系統重構（全新 3 支基礎模組 + 快取生命週期接入）**：
+  1. [`UiTheme.cs`](client/Assets/Game/Unity/UI/UiTheme.cs)：統一奢華黑曜石＋香檳金＋戰術青藍設計系統（`ObsidianDeep/Glass/Light/Modal`、`ChampagneGold`、`GoldHairline`、`GoldBright`、`IvoryText`、`SlateSubtext`、`TacticalCyan`、`CrimsonAccent`、`EmeraldAccent`、`AmethystAccent`、`RarityColor`），搭配快取式程序化高精細精靈生成器：45° 切角 9-slice 面板（`GetChamferedSprite`）、帶金色／青色 L 型角括號之編輯式卡片（`GetEditorialCardSprite`）、斜向金屬光澤 CTA 主刃（`GetBladeSprite`）、神聖幾何星象法陣（`GetAstralSigilSprite`）、聚光燈光暈（`GetRadialGlowSprite`）、電影感水平／垂直漸層暗幕（`GetHorizontalScrimSprite`）、香檳金菱形分隔線（`GetDiamondDividerSprite`）與金屬流光掃描帶（`GetShimmerBandSprite`）。
+  2. [`UiMotionFx.cs`](client/Assets/Game/Unity/UI/UiMotionFx.cs)：純 PlayMode（`Application.isPlaying` 守衛，不影響 EditMode 靜態測試）微互動元件庫——`UiButtonFx`（非縮放時間阻尼彈簧 Hover `1.032x` / Press `0.962x`＋點擊音效）、`UiAmbientSpinner`（星象法陣緩慢自轉）、`UiShimmerSweep`（黃金主 CTA 週期斜向流光掃描）、`UiPanelReveal`（0.18s 三次緩出淡入）。
+  3. [`UiComponents.cs`](client/Assets/Game/Unity/UI/UiComponents.cs)：統一封裝可重用高階組裝器（`StyleEditorialCard`、`StyleChamferedCard`、`StyleBlade`、`StyleBladeImage`、`AddDiamondDivider`、`AddHorizontalScrim`、`AddVerticalScrim`、`AddHeroAstralBackdrop`、`AddLeftAccentStrip`、`StyleTopNavBar`），並於 [`ProceduralUiKit.cs`](client/Assets/Game/Unity/UI/ProceduralUiKit.cs) 串接 `UiTheme.ClearCache()`。
+- **全 12 畫面一線商業構圖重塑**：
+  1. **標題頁** ([`TitleScreenView.cs`](client/Assets/Game/Unity/UI/TitleScreenView.cs))：去除中置黑框，改為全滿版天空聖殿＋右側看板英雄克萊兒配旋轉星象法陣與聚光燈＋左側電影漸層暗幕＋56px 香檳金編輯式標題、菱形分隔線與 4 支浮動切角戰術刃（`開始作戰` 為流光尊榮金刃）。
+  2. **大廳首頁** ([`LobbyView.cs`](client/Assets/Game/Unity/UI/LobbyView.cs))：以精緻香檳金星象法陣取代舊橢圓底座，統一頂部切角資源晶片（兄弟節點底板置於數字之下，徹底解決 90% alpha 底板壓暗數字問題）與場景標籤；抬升櫻花巫女立繪避開底部金標名牌、精修 `SAKURA // 櫻粉巫女` 編輯式對話卡與內縮式 `UP! 特選` 切角徽標、右側 6 大切角導航刃與 `292×92` 烈焰金流光 `出擊作戰` 主刃。
+  3. **契約招募** ([`GachaView.cs`](client/Assets/Game/Unity/UI/GachaView.cs))：徹底打破方框束縛——全滿版透明展示舞台＋大幅全身特選立繪配 680px 旋轉金星象法陣與聚光燈＋左側電影暗幕＋浮動 46px 編輯式角色排版、菱形分隔線、金邊大招條與精簡保底條；無外框浮動切角卡池分頁、頂部半透明導航列與切角資源晶片、切角快速揭曉核取框、銀黑曜石單抽刃與流光尊榮金十連刃。
+  4. **作戰星圖** ([`StageSelectView.cs`](client/Assets/Game/Unity/UI/StageSelectView.cs))：以水平電影暗幕完整展現海岸堡壘夕陽預覽圖；將突兀亮青大條 `ThreatAlertBadge` 重構為奢華黑曜石切角情報條＋左側依威脅等級變色光條；修補原始星級條件鍵（`clear`、`no_base_damage*`、`within_sec_*`）在地化顯示；升級 `134×180` 切角幹員卡片與底部名稱暗幕。
+  5. **橫向塔防戰鬥 HUD** ([`BattlePageView.cs`](client/Assets/Game/Unity/Battle/BattlePageView.cs))：擴大戰場視野（`y: 0.235..0.900`），將「暫停／倍速／撤退」移至頂欄右上釋放底欄空間；戰場天際線血條後方補上頂部天空暗幕確保亮色天空下數字清晰；拉高 10 格切角部署卡槽並強化空槽外框層次。
+  6. **角色名冊與更衣室** ([`CharacterRosterView.cs`](client/Assets/Game/Unity/UI/CharacterRosterView.cs)、[`WardrobeView.cs`](client/Assets/Game/Unity/UI/WardrobeView.cs))：移除束縛角色的中央方框，改為開放式星象聚光燈舞台＋底部浮動名稱與菱形分隔線，左右升級為編輯式金／青角括號面板與流光金覺醒／秘書官主刃。
+  7. **劇情中心與 ADV 播放** ([`StoryHubView.cs`](client/Assets/Game/Unity/UI/StoryHubView.cs)、[`StoryPlayerView.cs`](client/Assets/Game/Unity/UI/StoryPlayerView.cs))：劇情中心採極簡星鐵風底線頁籤＋精煉高度之序章流光按鈕；ADV 播放器將 `自動..離開` 工具列移至右上角（徹底不遮擋角色立繪），底部升級為漸層暗幕＋金角括號對話框＋頂置菱形徽飾與切角金名牌。
+  8. **巧遇地圖、成就、設定與存讀檔** ([`EncounterView.cs`](client/Assets/Game/Unity/UI/EncounterView.cs)、[`AchievementView.cs`](client/Assets/Game/Unity/UI/AchievementView.cs)、[`SettingsModalView.cs`](client/Assets/Game/Unity/UI/SettingsModalView.cs)、[`SaveLoadModalView.cs`](client/Assets/Game/Unity/UI/SaveLoadModalView.cs))：全面統一切角導航列與角括號卡片；巧遇縮圖加上黑曜石切角徽章底座；成就補上圓形金盾獎盃底座與流光全部領取刃；設定補上大氣星辰背景、即時 `%` 音量讀數與當前語系金刃高亮。
+  9. **清理編譯警告與截圖解析度修正**：修正 `LobbyView`、`GachaView`、`StageSelectView` 共 5 處 `CS0252` 警告與 `UiTheme` 未使用區域變數（`Game.Unity` 零警告編譯）；修正 `AllScreensScreenshotCapture.cs` 先綁定 1920×1080 `RenderTexture` 再更新 `Canvas`，徹底消除批次截圖時動態字型低解析度縮放模糊問題，並修正測試角色拼字 `char03_scarlet`。
+- **G3 實測與目視審計驗證**：
+  - **全 12 畫面 1920×1080 GPU 截圖雙輪目視審計全數通過**（`C:\Users\typa3\agent_tmp\game_dev\ui_audit\after\01_title.png`～`12_settings.png`，前版備份於 `after_v2\`）：1080p 文字銳利、零跑版、零重疊、視覺風格全遊戲高度統一。
+  - **`.NET` 核心與在地化回歸**：**476 / 476 通過（0 失敗 / 0 略過）**（含 `UiSource_DoesNotContainUntranslatedCjkLiterals`）。
+  - **Unity 6000.6.5f1 EditMode 安全隔離 11 組**：**128 / 128 通過（0 失敗 / 0 略過）**（`C:\Users\typa3\agent_tmp\game_dev\ui_audit\editmode_aaa_final.xml`）。
+- **G4 交叉審查（兩輪：全量差異 + Tier-1 基礎 3 檔聚焦）**：
+  - 原始輸出保留於本機：`C:\Users\typa3\agent_tmp\xreview\20261201_212605.LgTX\` 與 `C:\Users\typa3\agent_tmp\xreview\20261201_212802.rC1u\`。
+  - Codex 意見核實與處置：
+    1. **採納**：`StoryPlayerView.cs:965`（及同模式第二處）補上 `assets != null && assets.Rating != null && resolution.Entry != null` 空值守衛。
+    2. **採納**：`UiTheme.cs:236,303` `GetEditorialCardSprite` 加上 `size = Mathf.Max(48, size)` 與 `slice = Mathf.Min(brkLen + 4f, size * 0.40f)` 防止小尺寸 9-slice 邊界越界。
+    3. **駁回**：`UiTheme.cs:111` `ClearCache()` 經全倉 grep 核實僅由 `ProceduralUiAndNavigationTests.cs` 測試 teardown 呼叫，行為與 `ProceduralUiKit.ClearCache()` 一致，非執行期銷毀風險。
+  - Gemini 端仍因主機腳本設定模型名 `Gemini 4 Argon (High)` 未註冊而無回傳（外圍工具設定）。採納 2 項防禦性修正後已重跑 `.NET` 476/476 與 Unity EditMode 128/128 全數綠燈。
+- **最新 Windows Standalone 重新封裝（`Game.Unity.EditorTools.BuildScript.BuildWindows`）**：
+  - **Exit Code 0**（日誌：`C:\Users\typa3\agent_tmp\game_dev\ui_audit\build_windows_aaa.log`）。
+  - `build\Windows\GameClient_Data\Managed\Game.Unity.dll`：`326,656 bytes`，`LastWrite=2026-12-01 21:31:06`；`build\Windows\GameClient.exe`：`667,136 bytes`。
+  - `StreamingAssets` 逐檔 SHA-256 比對：**276 / 276 一致（0 缺失 / 0 不一致）**。
+- **G5 未驗證項**：尚待使用者實機開啟最新 `build\Windows\GameClient.exe` 體驗 PlayMode 動態微互動（按鈕阻尼縮放、星象法陣旋轉、黃金 CTA 流光掃描、面版淡入與各頁操作手感）；本次未執行 `git commit` 或 `push`。
+
+---
+
+#### 50. 核心玩法邏輯全面審計修復（11 處實證缺陷）＋商業級 UI 構圖再進化 (2026-12-01 23:26)
+
+- **使用者回報**：「不夠好 且檢查邏輯是否存在錯誤 如腳色在沒召喚前是可以發動技能的?」
+- **G1 / G2 核心玩法邏輯全面審計與修復（11 項原始碼證實之缺陷）**：
+  1. **[關鍵—使用者指出] 未召喚角色也能充能並發動技能**（[`BattleTypes.cs`](client/Assets/Game/Domain/Battle/BattleTypes.cs)、[`BattleSimulator.cs`](client/Assets/Game/Domain/Battle/BattleSimulator.cs)）：`Regen()` 原無條件遞增 `_skillCharges[i]` 且 `IsSkillReady(slot)` 未檢查場上存活單位，導致未召喚前技能就蓄滿、點擊直接空放技能甚至卡住出兵。修復為追蹤 `BattleUnit.Slot`、新增 `HasAliveUnitInSlot(slot)`；僅場上有該格位存活友軍時才充能，`IsSkillReady` 強制 `SkillChargeTicks > 0 && HasAliveUnitInSlot(slot)`；該格場上單位全滅時透過 `ResetDeadSlotSkillCharges()` 於**陣亡當 tick 結尾立即歸零**（採納 G4 Codex 審查），徹底封堵下 tick 同刻重召＋施放繼承殘餘充能漏洞。
+  2. **DoT 擊殺後幽靈行動／攻擊**（`BattleSimulator.cs:331`）：毒／灼燒跳死單位後缺少 `if (!u.Alive) continue;`，導致陣亡當 tick 仍可移動、治療或攻擊；已補守衛。
+  3. **攻擊 Buff 未套用攻打主堡**（`BattleSimulator.cs:496`）：`HitBase()` 原直接用 `u.T.Atk`，無視克萊兒 `+50% ATK` 戰歌增益；已修正套用 `AtkBuffPct`。
+  4. **灼燒大招對已擊殺目標續上狀態與事件座標遺漏**（`BattleSimulator.cs:554`）：`burn` 初始傷害擊殺敵人後補上 `if (!e.Alive) continue;`；`SkillCast` 補發動單位 `X` 座標、`Heal`/`StatusApply` 補目標單位 `X` 座標，修正特效／跳字全疊在戰場最左端（`X=0`）之問題。
+  5. **戰鬥傷害跳字敵我顏色顛倒**（[`BattlePageView.cs`](client/Assets/Game/Unity/Battle/BattlePageView.cs)）：`BattleEventType.Hit` 之 `evt.Side` 為受擊方，原寫成友軍受傷顯示金色、敵軍受傷顯示紅色；已修正為敵軍受擊金色、友軍受擊赤紅。
+  6. **大廳看板娘身份／頭像／點擊語音硬編碼櫻**（[`LobbyView.cs`](client/Assets/Game/Unity/UI/LobbyView.cs)）：新玩家預設看板娘為愛麗西亞（`char04_elysia`）或於衣櫥切換秘書官時，名牌／對話標籤／頭像／語音仍寫死「櫻」；已改為 `RefreshSecretaryIdentity()` 動態綁定 `Player.Lobby.Character` 並同步更新 `M1_Lobby_6` 測試。
+  7. **角色快速升級對新手完全失效且訊息印錯等級**（[`Presenters.cs`](client/Assets/Game/Core/UI/Presenters.cs)）：`QuickLevelUp` 原只吃 `exp_l`（硬編碼 1000 經驗）且用 `CurrentRarity`，但新玩家開局與關卡只掉 `exp_s`（且主資料 `exp_l=2500`），導致新手按升級必報 `no_material`；`LevelUp` 成功訊息亦誤把升等數 `gained` 當作 `New Level`。已改為依 `Master.Config.Growth.ExpItems` 由大到小消耗持有之 `exp_l`/`exp_m`/`exp_s`（並計入金幣上限與 `def.Rarity`），訊息改印實際 `c.Level`。
+  8. **角色名冊顯示假數值公式與 0 覺醒 6 星顯示錯誤**（[`CharacterRosterView.cs`](client/Assets/Game/Unity/UI/CharacterRosterView.cs)）：原用假線性公式 `Hp + Level * 15`（與實戰數值嚴重不符）且 `Mathf.Max(1, Awaken)` 在 0 覺醒印出 `★☆☆☆☆☆`（6 顆星）；已改為呼叫真實 `GrowthRules.ComputeStats` 並 `Mathf.Clamp(Awaken, 0, 5)`。
+  9. **同卡進階覺醒倒退風險**（[`GameCore.cs`](client/Assets/Game/Core/GameCore.cs)）：`AdvanceCharacter` 原寫 `s.Awaken = Math.Min(s.Tier, MaxAwaken)`，會把原本更高覺醒往下蓋；已改為 `Math.Max(s.Awaken, ...)`。
+  10. **巧遇體力上限寫死 10 與缺失咖啡廳／神社實景圖回退**（[`EncounterView.cs`](client/Assets/Game/Unity/UI/EncounterView.cs)）：原寫死 `10`（主資料為 `5`，與大廳矛盾）且 `AssetService.LoadSprite` 回傳 Placeholder 時未回退 `StreamingAssets/Backgrounds/spot_*.png`；已改讀 `StaminaMax` 並補齊實景回退。
+  11. **截圖測試資料補呼叫 `core.OnLoaded()`**（[`AllScreensScreenshotCapture.cs`](client/Assets/Game/Unity/Editor/AllScreensScreenshotCapture.cs)），修正更衣室預覽服裝未登錄之假陰性顯示。
+- **商業級 UI 構圖再進化（告別工程師樣板感）**：
+  - [`UiTheme.cs`](client/Assets/Game/Unity/UI/UiTheme.cs)：新增 4 款商業級程序化紋理——立體雕琢玻璃計量槽（`GetGaugeTrackSprite`）、高光斜紋發光進度條（`GetGaugeFillSprite`）、抽卡／劇情海報斜向建築彩帶（`GetDiagonalBannerSlashSprite`）、極簡低調空卡槽底座（`GetStandbySocketSprite`）。
+  - **戰鬥 HUD** ([`BattlePageView.cs`](client/Assets/Game/Unity/Battle/BattlePageView.cs))：移除壓在石板地上的厚重灰條（改極微淡 12% 投影）；全面升級立體發光主堡血條與能量條；10 格卡槽重構為**全畫幅半身立繪幹員卡**（頂部稀有度色條、右上切角黑曜石費用晶片、底部漸層暗幕、僅場上存活時顯示充能條、未上陣顯示「待命」、空槽改極簡低調虛線插槽）。
+  - **抽卡海報** ([`GachaView.cs`](client/Assets/Game/Unity/UI/GachaView.cs))：左側 3 個卡池分頁全部嵌入角色胸像縮圖（克萊兒／塞拉菲娜／櫻）；背景加入斜向金色海報彩帶、立體保底槽；單抽／十連按鈕嵌入寶石圖示；測試加幣鈕降噪為低調黑曜石綠邊晶片。
+  - **作戰星圖／劇情中心／巧遇地圖／成就／名冊／衣櫥**：星圖補上毛玻璃「作戰星級目標卡」與帶寶石圖示之「首通獎勵卡」消除大片空洞；劇情中心序章改為**全畫幅天空聖殿＋斜向彩帶＋克萊兒立繪海報**；巧遇地圖改為**三張直式電影實景明信片並列**（中央公園／露天咖啡廳／櫻花神社全部顯示真實繪畫）；成就改為**雙欄榮譽卡片網格**消除中段空白；名冊／衣櫥左側全面換裝低調黑曜石幹員卡。
+- **G3 / G4 全量驗證與封裝**：
+  - **`.NET` 核心與邏輯回歸**：**478 / 478 通過（0 失敗 / 0 略過）**（含新增 `A7_21` 未召喚禁放招＋陣亡當 tick 歸零＋禁繼承殘餘充能、`A7_22` 毒死禁幽靈攻擊＋攻 Buff 打主堡）。
+  - **Unity 6000.6.5f1 EditMode 安全隔離 11 組**：**128 / 128 通過（0 失敗 / 0 略過）**（`C:\Users\typa3\agent_tmp\game_dev\ui_audit\editmode_final_v6.xml`）。
+  - **G4 交叉審查**（本機原始輸出：`C:\Users\typa3\agent_tmp\xreview\20261201_232130.B6hq\`）：Codex 指出 `BattleSimulator.Step()` 單位陣亡後應於同 tick 立即重置該格充能，已採納補上 `ResetDeadSlotSkillCharges()` 並強化 `A7_21` 重測全通過（Gemini 端仍因主機腳本模型名過期無回傳）。
+  - **全 12 畫面 1920×1080 GPU 截圖目視審查通過**（`C:\Users\typa3\agent_tmp\game_dev\ui_audit\after\`），並確認 `05_battle.png` 未出兵時正確顯示「待命」無假充能。
+  - **最新 Windows Standalone 重新封裝**：`BUILD_EXIT_CODE=0`（`Game.Domain.dll` 66,048 B / `Game.Core.dll` 181,248 B / `Game.Unity.dll` 334,848 B 皆更新至 `2026-12-01 23:26:17–18`；`StreamingAssets` **276 / 276 檔 SHA-256 100% 一致**）。
+- **G5 未驗證項**：尚待使用者實機雙擊開啟最新版 `build\Windows\GameClient.exe` 體驗修復後之戰鬥召喚／充能／施放節奏與新版商業級視覺表現；未執行 `git commit` 或 `push`。
+
+---
+
+#### 51. 凌晨 01:00 長期內容擴充排程：50 角色全量實裝、60 章演出深化、9 角色專屬巧遇、11 角色 VOICEVOX 語音與 60 張 `face_{expr}` 表情差分 (2026-12-02 01:58)
+
+- **排程依據**：依使用者 `/schedule` 凌晨 1 點排程指令與 [`design/23_gap_remediation_schedule.md`](design/23_gap_remediation_schedule.md) 六大目標，於唯一工作副本 `C:\Users\typa3\dev\game_dev` 執行並完成全量驗證與封裝。
+- **六大工作流實作成果**：
+  1. **`CONT-08A`（9 位已實裝角色專屬巧遇＋全 50 角色覆蓋）**：為 `char02`、`char03`、`char05`～`char10`、`char26` 補齊 2 段 G 級系列巧遇＋1 筆 R15/R18 獎勵巧遇與 9 份專屬巧遇劇本（`data/story/encounter_{charId}.txt`，含 `bgm`/`expr`/`se`/`voice`/`cg` 與四語系文案）；更新 [`EncounterView.cs`](client/Assets/Game/Unity/UI/EncounterView.cs) 優先載入角色專屬巧遇劇本並保留原 3 處景點預設回退。`encounters.json` 擴充至 **73 筆**（覆蓋 **50/50 角色**）。
+  2. **`CONT-08C`（60 章核心路線劇本演出深化）**：全部 60 章補齊 `bgm`（60）、`expr`（289）、`se`（132）、`cg`（49）、`voice`（84）；12 位核心角色 Ch.5 全面補齊 `[node route_charXX_ch5_R18 rating:R18 fallback:route_charXX_ch5_Mild]` 安全分級高潮節點與四語系文本（已實測 G 政策走 Mild fallback、R18 政策進入 R18 節點）。
+  3. **`CONT-09`（剩餘 38 位角色完整擴充至全 50 位）**：依 `presets/characters_dna.json` 將 `char11_freya`～`char50_aurora_goddess`（Tier 2 +12、Tier 3 +13、Tier 4 +13）全數實裝：
+     - 主資料：`characters.json` **50 位**、`portrait_stages.json` **150 階段**、`costumes.json` **100 套**（50 位全含 `outfit2`）、`banners.json` **6 池**（新增 `banner_vanguard_up`、`banner_mystic_up`、`banner_celestial_up` 並接入 [`GachaView.cs`](client/Assets/Game/Unity/UI/GachaView.cs)）。
+     - 劇本與語系：新增 190 章角色路線（每章 `>=12` 台詞／選項節奏並含 `bgm`/`expr`/`se` 與 Ch.5 `rating:R18` 安全分支），全專案共 **263 份劇本／915 節點**、四語系各 **3,797 鍵**。
+     - 美術與數值庫：從 `F:\game` 同步 **237** 張去背立繪／半身像／`outfit2`／戰鬥單位圖／CG；重跑 `tools/build_character_stats_db.py` 達成 `allies=50, planned_unimplemented=0`。
+  4. **`CONT-04`（其餘 11 位核心角色語音）**：以本機 `VOICEVOX ENGINE 0.26.1` 為 `char01`～`char10`、`char26` 各合成 **8 條** 44.1kHz 16-bit 立體聲 PCM WAV（新增 **88 檔**，含櫻共 12 核心角色 **96 條**），各配獨立聲線與 `voice_manifest.json`（含 `credit` 授權署名），並同步備份至 `F:\game\assets\audio\voice\{charId}\` 且通過逐檔 SHA-256 核對（狀態 `generated_awaiting_user_audition`）。
+  5. **`DEV-10` / `CONT-05`（`face_{expr}` 頭身對位表情差分＋程式串接）**：
+     - 修正 [`StaticPortraitView.cs`](client/Assets/Game/Unity/Portrait/StaticPortraitView.cs)（補 `EnsureRenderer()` 修復 EditMode／即時呼叫 `Show()` 空指標，並於切換回 `neutral` 時還原預設立繪）與 [`StoryPlayerView.cs`](client/Assets/Game/Unity/UI/StoryPlayerView.cs)（靜態立繪依 `expr` 自動解析 `face_{expr}` 差分並遵守 `RatingPolicy`）。
+     - 以本機 WebUI Forge（`Illustrious-XL-v1.1.safetensors`）精準臉部遮罩重繪＋原圖 Alpha 零位移合成，生成 **12 核心角色 × 5 表情（`smile`/`shy`/`angry`/`surprised`/`seduce`）＝ 60 張**實圖；60 筆全數依 `design/18` 先登記 `planned` 再更新為 `generated` 至 `F:\game\generation\character_seed_db.json`（總計 2,577 筆，通過 JSON Schema 校驗），雙張接觸表（`C:\Users\typa3\agent_tmp\game_dev\face_expr_sheet_1_of_2.png` / `2_of_2.png`）目視審計零錯位、眼鏡／髮飾完整保留；同步更新 `asset_manifest.csv`（618 筆：Base 611 / DLC R18 7，零洩漏）。
+  6. **`CONT-05`（正式角色 Live2D 模型管線與誠實盤點）**：強化 [`PortraitFactory.cs`](client/Assets/Game/Unity/Portrait/PortraitFactory.cs) 補上 Standalone `Resources.Load<GameObject>`（`Content/{key}` / `Live2D/{key}`）與 Editor `Assets/Live2D/Models/{key}` 正式路徑，並實測無正式模型時安全退回 `StaticPortraitView`。正式角色分層 PSD／`.moc3`/`.model3.json` 目前仍為 **0** 個（需人工分層 PSD 與 Cubism Editor Pro 綁骨，未偽造）。
+- **G3 / G4 全量驗證與封裝**：
+  - **CLI 三大工具**：`ValidateData`（50 角色／73 巧遇／100 服裝／6 卡池，0 錯誤）、`ValidateStory`（263 檔／915 節點，0 錯誤）、`LocalizationTool`（四語系各 3,797 鍵，0 錯誤）。
+  - **`.NET` 全量回歸**：**635 / 635 通過（0 失敗 / 0 略過）**（含新增 [`LongTermContentExpansionTests.cs`](client/Assets/Game/Tests/LongTermContentExpansionTests.cs) 涵蓋全部 50 角色、12 語音包、60 章演出與 DLC 隔離審計）。
+  - **Unity 6000.6.5f1 EditMode 安全隔離 12 組**：陽性對照 G3 Red `133/134` 精準抓出 `StaticPortraitView.cs:35` `_renderer` 空指標，補 `EnsureRenderer()` 後重測 **134 / 134 全數通過（0 失敗 / 0 略過）**（XML：`C:\Users\typa3\agent_tmp\game_dev\20261202-editmode-results-v2.xml`）。
+  - **G4 交叉審查**（本機原始輸出：`C:\Users\typa3\agent_tmp\xreview\20261202_013214.iuTK\`）：採納 Codex finding，將 3 個新卡池副標改為獨立四語系鍵 `ui.gacha.vanguard_sub` / `mystic_sub` / `celestial_sub`，重建數值庫並全數複測通過。
+  - **最新 Windows Standalone 重新封裝**：`UNITY_BUILD_EXIT=0`（`Game.Unity.dll` 336,384 B，`2026-12-02 01:56:23`；`StreamingAssets` **874 / 874 檔 SHA-256 100% 一致**）。
+- **G5 未驗證／待使用者驗收項**：11 角色 VOICEVOX 語音聽感試聽（`generated_awaiting_user_audition`）、60 張 `face_{expr}` 接觸表最終驗收（維持 `generated` 未標 `accepted`）、正式角色 Live2D 分層 PSD 與 Cubism 綁骨模型製作、其餘 38 位角色後續語音／表情差分、實機啟動 `build\Windows\GameClient.exe` 操作驗收；未執行 `git commit` 或 `push`。
+- **歸檔報告**：`F:\DOC\game_dev\20261202-longterm-content-expansion\REPORT.md`（已同步登記於 `F:\DOC\game_dev\INDEX.md`）。
+
+#### 51-2. `face_{expr}` v2 高辨識度全面重製與重封裝 (2026-12-02 14:43)
+
+- **使用者回饋與根因**：v1 兩張接觸表表情差異過於微弱（`denoise 0.46–0.48`＋寬羽化遮罩導致原圖中性五官回滲，且缺強權重 Danbooru 標籤與反中性負向排除）。
+- **v2 重製產物**：依 `design/18` 將 60 筆 v1 紀錄改標 `rejected`，改用 `denoise 0.65–0.72`、`CFG 7.0`、`steps 26`、純核心＋外緣 10px 距離羽化遮罩與 5 組強對比正負向標籤（並於試跑即修正 `angry` 暗影帶），全量重製 12 核心角色 × 5 表情共 **60 張 v2 頭身對位實圖**（`F:\game\assets\portraits_cutout\face_expr\*_v2*.png` 同步至 `StreamingAssets/Portraits/` 與 `asset_manifest.csv`／`base_manifest.csv`）。
+- **G3 實測驗證**：
+  - 雙張 v2 接觸表（`C:\Users\typa3\agent_tmp\game_dev\face_expr_sheet_1_of_2.png`、`face_expr_sheet_2_of_2.png`）目視審計通過：6 情緒差異鮮明、頭身與配件／眼鏡零錯位。
+  - `F:\game\generation\character_seed_db.json` 通過 JSON Schema 驗證（總計 **2,711** 筆，`v1: rejected=60`、`v2: generated=60, rejected=2`）。
+  - `.NET` `LongTermContentExpansionTests`＋`AssetCatalogTests` **12/12 通過**；Unity 6000.6.5f1 EditMode **16/16 通過**（`20261202-editmode-v2-expr.xml`）。
+  - Windows Standalone 重新封裝 **`UNITY_BUILD_EXIT=0`**，`StreamingAssets` 逐檔 SHA-256 **874 / 874 一致**。
+- **G5 待驗收**：60 張 v2 維持 `status: generated`（未標 `accepted`），待使用者檢視新版接觸表核定。
+
+
+---
+
+#### 52. Phase 5 遊玩體驗與戰鬥打擊感全面升級（戰鬥特效與前線雷達／三段式抽卡儀式／劇情打字機與活態畫面）(2026-12-02 10:57)
+
+- **觸發原因**：使用者回饋「整個遊玩體驗還是太過陽春」——針對 PlayMode 動態回饋、戰鬥打擊視覺、抽卡儀式感、劇情閱讀節奏與養成資訊透明度進行全方位手感強化（所有 PlayMode 動態與協程皆以 `Application.isPlaying` 守衛，確保 EditMode 測試確定性不受影響）。
+- **核心升級項目（8 支原始碼）**：
+  1. **程序化戰鬥 VFX 與活態動效核心**（[`UiTheme.cs`](client/Assets/Game/Unity/UI/UiTheme.cs)、[`UiMotionFx.cs`](client/Assets/Game/Unity/UI/UiMotionFx.cs)）：新增 4 款程序化特效貼圖（地面接觸陰影、近戰月牙斬擊弧、遠程能量光彈、大招動漫速度線）與 3 個 PlayMode 專屬微動態元件（`UiHeroBreather` 立繪微幅呼吸、`UiPulseGlow` 柔光脈動、`UiAmbientParticles` 浮游星塵粒子）。
+  2. **戰鬥打擊感、戰場層次與即時戰術雷達**（[`BattlePageView.cs`](client/Assets/Game/Unity/Battle/BattlePageView.cs)）：
+     - 實作 **2.5D 景深分道**（`depthOffset` 錯開同位置重疊單位）、單位與雙方主堡**腳下接觸陰影**、異常／增益狀態腳底光環（灼燒橘／劇毒紫／緩速青／攻 Buff 金）。
+     - PlayMode 新增**近戰月牙斬擊弧**、**遠程能量光彈**（依射程鎖定目標）、**擊殺擊飛旋轉消散殘影**、**雙重召喚閃光**與**大招全螢幕金光閃瞬**。
+     - 戰場頂端新增**前線戰術雷達條**（即時顯示 2400m 全戰場敵我光點與當前鏡頭金框視窗）。
+     - 升級大招 Cut-in（動漫速度線＋斜向金帶＋滑入動畫）與結算視窗**大型發光三星橫幅**（`★  ★  ★`）。
+  3. **三段式抽卡儀式感、全幅奢華結果卡與召喚語音**（[`GachaView.cs`](client/Assets/Game/Unity/UI/GachaView.cs)）：
+     - `CoSummonAnimation` 升級為 1.35 秒三段式儀式：星象法陣加速旋轉（`GetAstralSigilSprite`）＋漸寬聖光能量柱＋稀有度升階光色（青→紫→金→虹光）＋全螢幕聖光白化切入揭曉，SSR/UR 升階追加 `se/battle_skill` 爆發音效。
+     - 單抽與十連揭曉補接角色專屬 `{charId}/gacha_summon` 召喚語音與 `se/battle_skill`/`se/ui_confirm` 音效；十連採 PlayMode 0.08s 逐張彈出節奏，卡牌全面升級為 `165×230` **滿版切角黑曜石立繪卡**（去除舊圓框頭像，改全幅立繪＋底暗幕＋頂部稀有度光條＋切角 `NEW!` 徽章）；看板補浮游星塵與立繪呼吸。
+  4. **劇情 ADV 打字機、脈動箭頭與鍵盤快捷鍵**（[`StoryPlayerView.cs`](client/Assets/Game/Unity/UI/StoryPlayerView.cs)）：PlayMode 實作 44 字／秒逐字打字機（演出中點擊或按 `Space`/`Enter` 先補完當前台詞再推進，支援快進立即展開與中途切語系重繪不覆蓋）、右下脈動金色 `▼` 指示箭頭、`se/ui_click`／`se/ui_confirm` 互動音效、立繪微幅呼吸與黑曜石金邊分支選項刃。
+  5. **標題／大廳／名冊活態氛圍與養成庫存透視**（[`TitleScreenView.cs`](client/Assets/Game/Unity/UI/TitleScreenView.cs)、[`LobbyView.cs`](client/Assets/Game/Unity/UI/LobbyView.cs)、[`CharacterRosterView.cs`](client/Assets/Game/Unity/UI/CharacterRosterView.cs)）：標題與大廳補浮游星塵與呼吸動態；大廳首次進入（PlayMode 限定）自動播放看板娘 `{secretaryId}/greeting` 迎賓語音並將除錯鈕改為低調黑曜石晶片；角色養成頁於升級按鈕上方新增**即時持有素材庫存條**（`GOLD`、`EXP S/M/L`、`SHARD` 現有／需求、`CARD`）並於養成成功時播放 `se/battle_upgrade`。
+- **G3 / G4 全量驗證與審查修復**：
+  - **12 畫面 1920×1080 GPU 截圖重拍與目視審查**（`C:\Users\typa3\agent_tmp\game_dev\ui_audit\after\`）：0 編譯錯誤、0 `Game.Unity` 編譯警告；已目視確認戰鬥前線雷達條與主堡陰影、養成頁即時素材條、劇情頁金色 `▼` 箭頭與大廳除錯晶片排版無跑版。
+  - **G4 審查**：執行 `cross_review.sh`（本機輸出：`C:\Users\typa3\agent_tmp\xreview\20261202_104549.JVWN\`），外部 Codex 回報額度達上限（`You've hit your usage limit`）且本機 Gemini CLI 腳本模型名不可用；另派獨立唯讀審查子代理逐行檢核 8 檔，檢出並全數修復 **7 項實證邊界缺陷**：(1) 擊退重置 `AttackTimer` 誤觸攻擊特效與超出射程遠程光彈飛越全圖（`BattlePageView.cs:1002,1668`）、(2) Cut-in 首幀 `x=0` 跳動與重玩／下一關殘留橫幅／警示（`BattlePageView.cs:1918,2875`）、(3) `GachaView.CloseAllModals()` 未停 `_animCoroutine` 且 Esc 未攔截演出層、(4) 關閉十連視窗後 `CoStaggerTenCards` 仍播殘留 `se/ui_click`、(5) 劇情打字機進行中切換語系被舊快取覆蓋、(6) `StoryPlayerView.OnDisable()` 未補完打字機導致文字截斷、(7) `Space`/`Enter` 穿透 `SaveLoadModalView` 推進背景台詞。
+  - **修正後複測全綠燈**：
+    - **`.NET` 全量回歸**：**635 / 635 通過（0 失敗 / 0 略過）**（含 `UiSource_DoesNotContainUntranslatedCjkLiterals` 零未翻譯中文字面量檢查）。
+    - **Unity 6000.6.5f1 EditMode 安全隔離 11 組**：**128 / 128 通過（0 失敗 / 0 略過）**（XML：`C:\Users\typa3\agent_tmp\game_dev\ui_audit\editmode_phase5_postreview.xml`）。
+  - **最新 Windows Standalone 重新封裝**：`BUILD_EXIT_CODE=0`（`Game.Unity.dll` `356,864 bytes`，更新時間 `2026-12-02 10:55:28`；`StreamingAssets` **874 / 874 檔 SHA-256 100% 一致，0 不一致**）。
+- **G5 未驗證項**：PlayMode 實機動態視覺與音訊手感（戰鬥光彈／斬擊弧／擊飛殘影、抽卡三段式星盤光柱與十連逐張揭曉、劇情逐字打字機、大廳首次語音迎賓）尚待使用者雙擊開啟 `build\Windows\GameClient.exe` 實際體驗驗收；未執行 `git commit` 或 `push`。
+- **歸檔報告**：`F:\DOC\game_dev\20261201-playability-closure\REPORT.md` §九（已同步更新 `F:\DOC\game_dev\INDEX.md`）。
+
+
+---
+
+#### 53. Phase 6 三方協作（Claude Code CLI ＋ Codex `gpt-6-luna` High）全 12 畫面一線視覺精修 (2026-12-02 11:50)
+
+- **協作模式**：依使用者要求由本機 **Claude Code CLI（`claude.exe 2.1.333`）** 與重新登入後之 **Codex CLI（`codex-cli 0.173.0`, `gpt-6-luna`, `reasoning effort: high`）** 採檔案完全互斥分工，針對全部 12 張 1920×1080 截圖檢出之實證視覺缺陷進行深度精修（Antigravity 託管 Claude 通道因第三方額度 `429` 改由本機 Claude Code CLI 執行；原始輸出保存於本機 `C:\Users\typa3\agent_tmp\game_dev\claude_ui_pass\` 與 `C:\Users\typa3\agent_tmp\xreview\claude_codex_ui_g4\`，未寫入 F:\DOC）。
+- **三路分工精修成果（全部 12 畫面）**：
+  1. **Claude Code 組一（核心／戰鬥／更衣室／抽卡）**：
+     - [`WardrobeView.cs`](client/Assets/Game/Unity/UI/WardrobeView.cs)：根治右欄 `VerticalLayoutGroup` `childControlHeight = false` 導致按鈕膨脹並讓紫色服裝鈕壓到晨／晝／夕／夜按鈕之重疊缺陷；以鑽石分隔線重排五段獨立區域、補場景／時段選中青光高亮、立繪 `UiHeroBreather`＋星塵粒子與左側角色卡稀有度色條／標籤；並於目視複查後補齊左欄 `Content` `sizeDelta = Vector2.zero` 消除 `SSR` 標籤右緣裁切。
+     - [`StageSelectView.cs`](client/Assets/Game/Unity/UI/StageSelectView.cs)：頂部體力／金幣／寶石膠囊嵌入彩色圖示、精簡透明星級目標框讓海岸夕陽透出、強化首通獎勵金青雙線卡與關卡 `▶` 選中金框、底部出戰編隊卡升級為稀有度頂條＋`LV.xx` 晶片＋底部暗幕＋出擊中金框脈動。
+     - [`BattlePageView.cs`](client/Assets/Game/Unity/Battle/BattlePageView.cs)：將左右捲動按鈕上移至 `y: 0.48..0.60` 避開主堡頂部；前線雷達條加暗色切角背板與中線（`0.5`）／四分線刻度；技能就緒卡槽加金色內外發光脈動（PlayMode 限定）；底欄能量條、升級鈕與右置金邊「擊破／出擊」框對齊同一水平中線。
+     - [`GachaView.cs`](client/Assets/Game/Unity/UI/GachaView.cs)：選中卡池分頁加右側亮金箭頭 `▶` 與漸層金光；特選立繪底部加全寬柔和漸層暗幕消除下緣硬切；收斂技能卡與保底條對齊節奏。
+  2. **Claude Code 組二（劇情中心／巧遇／成就／設定）**：
+     - [`StoryHubView.cs`](client/Assets/Game/Unity/UI/StoryHubView.cs)：加強左側電影漸層暗幕（`0.92 → 0`）、序章副標提亮為象牙白加描邊與 `◆ MAIN STORY // CH.00` 金牌、`UiHeroBreather`＋浮游金塵，並統一角色路線／CG 圖鑑／結局與彈窗之黑曜石金邊風格。
+     - [`EncounterView.cs`](client/Assets/Game/Unity/UI/EncounterView.cs)：三景點明信片加底部暗幕（`0.90 → 0`）解決「中央公園」亮草地對比問題、已解鎖卡片頂部亮金光條、角色縮圖改切角金框、頂部體力／保底膠囊補閃電與愛心圖示。
+     - [`AchievementView.cs`](client/Assets/Game/Unity/UI/AchievementView.cs)：補齊 `BuildGauge`／`UpdateOverallProgress`，頂部新增發光總完成進度晶片（`COMPLETION 1 / 14 (7%)`）；每張成就卡補上四語系真實任務敘述、寶石獎勵晶片與單卡 `current / target` 進度條。
+     - [`SettingsModalView.cs`](client/Assets/Game/Unity/UI/SettingsModalView.cs)：視窗高度由 72% 收斂至 60% 消除底部空黑區、補 `LANGUAGE`／`AUDIO` 金條標題與鑽石分隔線、三組音量改為獨立黑曜石滑桿列＋金色填充條＋金框 `%` 徽章。
+  3. **Codex `gpt-6-luna` High（標題／大廳／名冊／劇情播放）**：
+     - [`TitleScreenView.cs`](client/Assets/Game/Unity/UI/TitleScreenView.cs)：新增 `TACTICAL VALKYRIE COMMAND // CHAPTER I` 眉標、暗金切角玻璃版號底板與克萊兒腳下柔和漸層暗角。
+     - [`LobbyView.cs`](client/Assets/Game/Unity/UI/LobbyView.cs)：左上指揮官區加切角黑曜石金邊底板、右側導航欄補邊緣暗幕、優化角色徽章與對話框飾條（並同步修復 `ShowSpeechBubble` 1 處 `displayText` 變數名錯誤）。
+     - [`CharacterRosterView.cs`](client/Assets/Game/Unity/UI/CharacterRosterView.cs)：左側角色卡補獨立切角稀有度晶片（`SSR`/`SR`/`R`）與選中亮金邊框、右欄角色資質與屬性區間補鑽石分隔線、素材條加左側金飾條。
+     - [`StoryPlayerView.cs`](client/Assets/Game/Unity/UI/StoryPlayerView.cs)：右上 8 鍵 ADV 工具列加統一黑曜石玻璃背板；`BacklogModal` 與 `BranchGraphModal` 升級為 `StyleEditorialCard`＋鑽石分隔線＋深紅切角關閉刃。
+- **G3 / G4 全量驗證與封裝**：
+  - **全 12 畫面 1920×1080 GPU 截圖雙輪目視審查通過**（`C:\Users\typa3\agent_tmp\game_dev\ui_audit\after\01_title.png`～`12_settings.png`，0 編譯錯誤、0 `Game.Unity` 警告、0 重疊、0 裁切）。
+  - **G4 Codex（`gpt-6-luna`, `high`）唯讀審查**：針對 Claude 精修之全部 8 支檔案實際執行 17 次以上原始碼檢查（本機輸出：`C:\Users\typa3\agent_tmp\xreview\claude_codex_ui_g4\codex_review_v2.md`），結果 **`NO FINDINGS`**。
+  - **`.NET` 全量回歸**：**635 / 635 通過（0 失敗 / 0 略過）**（含 `UiSource_DoesNotContainUntranslatedCjkLiterals` 零未翻譯中文字面量檢查）。
+  - **Unity 6000.6.5f1 EditMode 安全隔離 11 組（最終複測）**：**128 / 128 通過（0 失敗 / 0 略過）**（XML：`C:\Users\typa3\agent_tmp\game_dev\ui_audit\editmode_claude_codex_final.xml`）。
+  - **最新 Windows Standalone 重新封裝**：`BUILD_EXIT_CODE=0`（`Game.Unity.dll` `377,344 bytes`，更新於 `2026-12-02 11:49:44`；`StreamingAssets` **874 / 874 檔 SHA-256 100% 一致，0 不一致**）。
+- **G5 未驗證項**：尚待使用者實機雙擊啟動最新版 `build\Windows\GameClient.exe` 體驗全 12 畫面與 PlayMode 動態微光／脈動／語音表現；未執行 `git commit` 或 `push`。
+- **歸檔報告**：`F:\DOC\game_dev\20261201-playability-closure\REPORT.md` §十（已同步更新 `F:\DOC\game_dev\INDEX.md`）。
+
+
+---
+
+#### 54. 戰鬥節奏調校（全 9 關地圖長度最佳化）、4 倍速快轉與角色前進動態全面升級 (2026-12-02 12:10)
+
+- **觸發原因**：使用者實機遊玩回饋「角色的前進表現過於陽春 且地圖總長度是否過長 快轉速度應該可以有4倍的選項」。
+- **G1 實證數據診斷**：
+  - 舊版 `data/master/stages.json` 關卡長度為 `2400m`（`st_1_01`）～`3400m`（`st_3_03`），搭配角色移速 `8～12/s`，單純走完全場就需 `200～340 秒`；導致 `st_1_01`（三星限時 `within_sec_120`）即使滿等隊伍仍耗時 `207.5s～225.0s` 無法拿滿 3 星，`st_3_03` 更耗時 `344.4s`（近 6 分鐘），且開場無法同時看見敵方主堡。
+  - `ToggleSpeed()` 原本僅在 `1x ↔ 2x` 切換，且角色前進僅為 ±5.5px 單調垂直微跳，呈現平板滑行感。
+- **G2 實作與數值調整**：
+  1. **快轉 4 倍速支援**（[`BattlePageView.cs`](client/Assets/Game/Unity/Battle/BattlePageView.cs)、[`BattlePageViewTests.cs`](client/Assets/Game/Tests/BattlePageViewTests.cs)）：`ToggleSpeed()` 升級為 **`1x → 2x → 4x → 1x`** 三段循環；`_speedButton` 依倍速動態換膚（`1x` 黑曜石、`2x` 戰術青、`4x` 尊榮金光）；PlayMode 角色步態與揚塵動畫時間步同步隨 `Speed` 縮放。
+  2. **全 9 關戰場長度精調**（[`data/master/stages.json`](data/master/stages.json) 同步至 [`StreamingAssets/MasterData/stages.json`](client/Assets/StreamingAssets/MasterData/stages.json) 並重建 `data/stats/character_stats_db.{json,csv,sqlite}`）：
+     - `st_1_01`: `2400 → 1100`（`st_1_02`: `2800 → 1300`、`st_1_03`: `3200 → 1500`）
+     - `st_2_01`: `2600 → 1300`、`st_2_02`: `2800 → 1450`、`st_2_03`: `3000 → 1650`
+     - `st_3_01`: `3000 → 1550`、`st_3_02`: `3200 → 1700`、`st_3_03`: `3400 → 1850`
+     - **實測成效**（`BalanceSimTests`＋`SmokeTests`）：全部 9 關 **100% 2/2 勝率且首次全數達成三星限時門檻**——`st_1_01` 由 `225.03s / 2星` 縮短為 **`115.87s / 3星`**（Lv20 `100.4s`、4x 實時僅約 25 秒，且開場即同框顯示雙方主堡）；`st_3_03` 由 `344.4s` 縮短為 **`203.5s～212.7s`**（落入 `within_sec_240` 三星內）。
+     - 同步更新 `GameCoreTests.cs` `A10_5`（2 星 → 3 星）與 `BattleSimulatorTests.cs` `A7_14`＋`Golden/battle_st_1_01_seed7.json`（`3476 ticks / 115.87s / 15 擊殺 / 50 出擊`）。
+  3. **角色前進演出全面升級（PlayMode 限定，EditMode 維持確定性）**（[`BattlePageView.cs`](client/Assets/Game/Unity/Battle/BattlePageView.cs)）：
+     - **彈性跨步＋前傾衝鋒**：大幅強化跨步彈跳弧線（11.5px）、落地壓縮／騰空伸展（squash & stretch）、前傾衝鋒傾角（`-dir * (4.8° + sin*5.6°)`）與節奏性步幅前推（`strideSurgeX`），徹底打破平移紙片感；空中單位採平滑浮空 8 字軌跡與俯仰側傾。
+     - **動態接觸陰影**：單位腳底 `GroundShadow` 隨離地高度即時縮放與濃淡變化。
+     - **腳步揚塵、疾馳氣流與召喚落地彈跳**：新增物件池 `DustPuffItem`（32 格），地面單位每踏出一步於腳後揚起石板塵霧、高速／攻 Buff 單位追加疾馳殘影氣流，新出擊單位自 `+36px` 落下並帶彈性著陸壓縮。
+- **G3 / G4 全量驗證與封裝**：
+  - **GPU 截圖目視確認**：[04_stage_select.png](file:///C:/Users/typa3/agent_tmp/game_dev/ui_audit/after/04_stage_select.png) 正確顯示 `戰場長度：1100 m`，[05_battle.png](file:///C:/Users/typa3/agent_tmp/game_dev/ui_audit/after/05_battle.png) 第一關開場即同時呈現左右雙方主堡對峙；0 編譯錯誤、0 `Game.Unity` 警告。
+  - **G4 Codex（`gpt-6-luna`, `high`）唯讀審查**：檢核 `BattlePageView.cs`、`BattlePageViewTests.cs`、`stages.json` 雙副本，結果 **`NO FINDINGS`**（本機原始輸出：`C:\Users\typa3\agent_tmp\xreview\battle_pacing_g4\codex_review.md`）。
+  - **`.NET` 全量回歸**：**635 / 635 通過（0 失敗 / 0 略過）**。
+  - **Unity 6000.6.5f1 EditMode 安全隔離 11 組**：**128 / 128 通過（0 失敗 / 0 略過）**（含 `1x → 2x → 4x → 1x` 鍵盤與速度驗證，XML：`C:\Users\typa3\agent_tmp\game_dev\ui_audit\editmode_battle_pacing.xml`）。
+  - **最新 Windows Standalone 重新封裝**：`BUILD_EXIT_CODE=0`（`Game.Unity.dll` `380,416 bytes`，更新於 `2026-12-02 12:00:03`；`StreamingAssets` **874 / 874 檔 SHA-256 100% 一致**，含新版 `stages.json`）。
+- **G5 未驗證項**：PlayMode 實機 4 倍速流暢度、彈性跨步＋揚塵與縮短戰場後的操作節奏，待使用者開啟 `build\Windows\GameClient.exe` 實際試玩驗收；未執行 `git commit` 或 `push`。
+- **歸檔報告**：`F:\DOC\game_dev\20261201-playability-closure\REPORT.md` §十一（已同步更新 `F:\DOC\game_dev\INDEX.md`）。
+
+
+---
+
+#### 55. 關卡選擇介面（StageSelectView）一線戰役星圖全面重新設計與 G4 審查封裝 (2026-12-02 14:00)
+
+- **觸發原因**：使用者明確回饋對舊版 `04_stage_select.png` 介面不滿意（方框套方框、行政後台感過重），要求重新設計。
+- **架構級視覺重新設計**（[`client/Assets/Game/Unity/UI/StageSelectView.cs`](client/Assets/Game/Unity/UI/StageSelectView.cs)）：
+  1. **全滿版動態戰場全景背景**：移除原本把關卡預覽關在右上小框的作法，改由 `BackgroundPanel/StageWorldBackdrop`（`_worldBackdropImage`）以 1920×1080 滿版呈現當前選中關卡實景，搭配柔和頂部／底部／右側電影暗角漸層與 `UiAmbientParticles` 星塵粒子；同時於右側抽屜頂部保留柔化戰場剪影橫幅 `StageDetailPanel/StagePreview`（`_stagePreviewImage`）兼顧氛圍層次與既有測試契約（`DEV13`）。
+  2. **開放式戰役星圖航路畫布（`StageListPanel`）**：徹底捨棄左側三格垂直選單盒，改為橫跨畫面中左區的開放式互動戰術星圖——3 座錯落菱形戰術信標（`01` / `02` / `03`，選中節點具備同心黃金瞄準菱形外框、`UiPulseGlow` 脈動光暈與 `UiAmbientSpinner` 旋轉星盤）以高對比戰術航路線（已解鎖為流金青能量航道、未解鎖為深底星銀虛線軌跡＋中繼菱形光標）貫穿串連，並以垂直導針銜接底部高對比黑曜石浮動名牌。
+  3. **右側全高編輯式作戰簡報抽屜（`StageDetailPanel`）**：消除框中框，將「向量菱形眉標 `MISSION BRIEFING // TACTICAL INTEL` → 關卡標題／敵方主堡與長度 → 敵方主堡特性警示條 → 開放式金條排版三星作戰目標 → 首通獎勵發光條 → 整合式我方主堡強化區（含等級進度條 `_baseLevelFillImage`）→ 尊榮金 `▶ 開始作戰 (SORTIE)` 主按鈕」收斂至單一修長編輯式抽屜。
+  4. **底部開放式可捲動出戰編隊甲板（`TeamRosterPanel`）**：釋放整條左下視野，以淡出金髮絲頂線浮於底部暗幕上，呈現 122×180 滿版切角幹員卡（稀有度頂條、`LV` 晶片、出擊中雙重金框呼吸光暈），並整合水平 `ScrollRect`＋`RectMask2D`（`ContentSizeFitter`）與兄弟層級置於右側抽屜之前，可平滑捲動全 50 位角色且絕不溢出遮擋出擊按鈕。
+- **G3 / G4 審查與實測修正**：
+  - **多輪 GPU 1920×1080 截圖目視調校**：首輪抓出首幀讀取未排版 `RectTransform` 導致航路虛線過短、未解鎖名牌對比度與 `StageDetailPanel/StagePreview` 測試契約缺漏，逐項修正並二次目視確認（最終圖：`C:\Users\typa3\agent_tmp\game_dev\ui_audit\after\04_stage_select.png`）。
+  - **獨立 G4 唯讀代碼審查**（研究子代理 `487bed2f-ec76-4b66-9532-a10bc6cb5bd7`，因本機 `C:\Users\typa3\.codex\config.toml` 第 370 位元組路徑編碼異常導致 Codex CLI 無法啟動、Claude Code CLI 無回應；原始紀錄保存於本機 `C:\Users\typa3\agent_tmp\xreview\stageselect_redesign_g4\subagent_review.md`）：揪出並全數修正 5 項實證缺陷——
+    1. `[High]` 擁有 ≥13 位角色時底部 `RosterGrid` 溢出遮擋 `BtnStartBattle` → 補齊水平 `ScrollRect`＋`RectMask2D`（`padding = (-8,-10,0,-10)` 保護金光不裁切）＋`ContentSizeFitter` 並移至 `StageDetailPanel` 之前。
+    2. `[Medium]` `ThreatAlertBadge` 查詢 `"LeftAccent"` 誤植（實際子節點名為 `"AccentStrip"`）導致特性色條永遠不變色 → 修正為 `"AccentStrip"`。
+    3. `[Medium]` PlayMode `SafeDestroy` 延遲銷毀造成 1 幀重疊與 `SelectChapter` 重複重建頁籤 → 銷毀前先 `SetActive(false)`＋`SetParent(null, false)` 並移除重複呼叫。
+    4. `[Low]` `RefreshCurrencies()` 忽略注入 `_core` → 改用 `_core ?? GameServices.Core`。
+    5. `[Low]` `ShowToast` 非啟用狀態開協程與非 Navigator `Close()` 殘留 `_toastRoot` → 補齊 `isActiveAndEnabled` 守衛與清理邏輯。
+  - **`.NET` 回歸測試**：完整 635/635 通過（改版後）；G4 5 項修正後重跑 `UiLocalizationBindingTests` **19 / 19 通過（0 失敗，零未翻譯 CJK 字面值）**。
+  - **Unity 6000.6.5f1 EditMode 安全隔離 11 組（G4 修正後最終複測）**：**128 / 128 通過（0 失敗 / 0 略過）**（XML：`C:\Users\typa3\agent_tmp\game_dev\ui_audit\editmode_stageselect_postg4.xml`）。
+  - **最新 Windows Standalone 重新封裝**：`BUILD_EXIT_CODE=0`（`Game.Unity.dll` `387,584 bytes`，更新於 `2026-12-02 14:11:30`；`StreamingAssets` **874 / 874 檔 SHA-256 100% 一致，0 不一致**）。
+  - **第二層 Codex（`gpt-6-luna`, `high`）雙輪「視覺＋程式碼」複審（`--ignore-user-config`＋附掛 1920×1080 截圖）**：
+    - Round 1（`C:\Users\typa3\agent_tmp\xreview\stageselect_redesign_g4\codex_layer2_review.md`）：指出 6 項視覺／UX 精修點（虛線粗黑框如編輯器 gizmo、02 名牌與路線重疊、編隊甲板缺捲動提示與待命卡框一致性、右上頁首剪影過暗、戰情報告與星級目標字級偏小、主堡進度條刻度不明）→ 全數實作並二次擷取 GPU 截圖確認（`02` 名牌上置零重疊、細緻柔金／星銀虛線、左深右透頁首、`ROSTER N` 捲動提示與 `StandbyRim`、16pt/18pt 字級、5%＋四分位刻度進度條）。
+    - Round 2（`C:\Users\typa3\agent_tmp\xreview\stageselect_redesign_g4\codex_layer2_round2.md`）：視覺正式放行 **`VISUAL: PASS — READY FOR USER REVIEW`**；程式碼檢出 2 項真實邊界問題（4 關以上自動縮放名牌寬度防重疊、立繪缺失時仍建立停用之 `Portrait` 節點維持 `DEV13` 契約；第 3 項 `??`/`?` 核實為管線轉碼差異，原檔為正確 UTF-8 `★`/`×`）→ 全數修正並重跑 **`.NET` 語系守衛 19/19**、**Unity EditMode 128/128**（`editmode_stageselect_codex_final.xml`）與 **Windows 重新封裝**通過。
+  - **一線 PC／手機商業遊戲架構再進化（2026-12-02 14:24）**：依使用者提醒「目標是一線的 PC/手機遊戲」，進一步拔除所有原始資料庫 ID（`ST_1_01` → 軍事代號 `1-1`/`1-2`/`1-3` 與純淨關卡名）、右側簡報升級為**無框貼邊建築玻璃刀片**（`x: 0.678..1.000, y: 0..0.928`，左緣單條流金光縫、27pt 主標、暖金外光暈出擊刃）、首通獎勵升級為 **64×64 RPG 稀有度道具格（依實際首筆道具動態載圖＋數量角標）**、星圖節點補上 **3D 透視全息地環**＋`BOSS` 紅標＋視覺三星槽與頂部**章節星級進度膠囊（`★ 0 / 9`）**、底部編隊升級為**貼邊玻璃甲板＋10 格視覺編制指示點＋統一皇家金系出擊卡**。
+  - **第三輪 Codex（`gpt-6-luna`, `high`）一線標準審查**（`C:\Users\typa3\agent_tmp\xreview\stageselect_redesign_g4\codex_tier1_review.md`）：視覺正式放行 **`VISUAL：PASS — READY FOR USER REVIEW`**；檢出 2 項程式碼細節（首通獎勵道具格動態依 `FirstClearRewards[0].Item` 對應圖示、捲動提示依實際 `contentWidth > viewportWidth` 判定）已全數修正並複測通過。
+  - **角色棚拍亮底＋右側藍寶石玻璃美感重構（2026-12-02 17:30）**：依使用者回饋「為何角色要黑底？且右邊的介面也不夠美觀」進行雙重點精修——
+    1. **消除角色卡片死黑底**：以 UR（玫粉紫）、SSR（暖夕陽香檳金）、SR（皇室紫羅蘭）、R（晴空冰藍）稀有度棚拍漸層背板＋柔亮頭肩背光取代黑底，待命立繪提亮至清透自然，並放輕底部編隊甲板暗幕保留石板通透感；同步修正 `canScroll` 改採 `CanvasScaler` 基準寬度（`0.676 × 1920`），解決 6 張卡誤顯示捲動箭頭問題。
+    2. **右側簡報卡美感升級**：改為浮動磨砂藍寶石玻璃卡＋大尺寸星盤浮水印、頂部 100% 鮮明畫廊金框關卡主視覺（`STAGE 1-1` 金徽章＋下緣柔漸層托大主標）、晴空冰藍 RPG 寶石獎勵格、左右側排精簡主堡強化列（次要清透細框鍵不搶焦）與單一尊榮金出擊主刃。
+  - **第四輪（最終）Codex（`gpt-6-luna`, `high`）雙料滿分審查**（`C:\Users\typa3\agent_tmp\xreview\stageselect_redesign_g4\codex_beauty_review.md`）：視覺放行 **`VISUAL: PASS — READY FOR USER REVIEW`**，程式碼 G4 審查 **`CODE: NO FINDINGS`**。
+  - **移除右側巨型簡報欄、全寬開放星圖＋每關直觀三星槽定案（2026-12-02 18:00）**：依使用者於截圖標註回饋「這個是多餘的吧？每關下面可以用星星表示目標達成與否」完成最終版構圖重整——
+    1. **徹底移除右側大欄與右側暗角牆**：將 `StageListPanel` 擴展至全寬（`x: 0.02..0.98, y: 0.255..0.800`），`1-1`、`1-2`、`1-3 (BOSS)` 大器橫跨整片陽光城橋、碧海與夕陽塔樓；每關名牌下方直接以 **3 顆實心星級槽（已達成亮金 `★`／未達成暗銀 `★`）**呈現目標完成度。
+    2. **底部全寬統一指揮列**：左側 63.5% 為明亮棚拍卡底之可捲動出戰編隊，右側無縫銜接 `BottomActionBar`（精簡主堡強化卡＋尊榮金 `▶ 開始作戰 (SORTIE)` 主按鈕上下齊平）。
+    3. **右上極簡浮動戰情條**：將 `StageDetailPanel` 收斂為頂部 102px 浮動玻璃條（顯示關卡名、敵堡血量／距離、首通寶石晶片、戰情分析與單行三星條件），保留 `StagePreview`／`ThreatAlertBadge/Text` 測試契約且讓 90% 主場景完整透出。
+  - **第五輪（最終定案）Codex（`gpt-6-luna`, `high`）審查**（`C:\Users\typa3\agent_tmp\xreview\stageselect_redesign_g4\codex_fullwide_review.md`）：視覺放行 **`VISUAL: PASS — READY FOR USER REVIEW`**；程式碼檢出 1 項防呆建議（非 `gem`/`gold`/`stamina` 之未知首通獎勵不應預設回退寶石圖示，改為隱藏圖示）已立即修正並複測。
+  - **徹底移除右上戰情區塊、純淨全景星圖＋20pt 實心三星槽最終版（2026-12-02 18:47）**：依使用者於截圖標註「移除這塊 每關通關3顆星」，進一步將右上浮動戰情條完全自畫面移除（保留 `StageDetailPanel` 之 `CanvasGroup alpha=0 / blocksRaycasts=false` 隱形資料節點以維持 `DEV13`/`OPT3_3` 測試契約）、將星圖畫布向上展開至 `y: 0.258..0.855`（整片夕陽海景與右側城塔 100% 無遮擋），並將每關名牌下方的 3 顆實心星槽放大至 20pt。
+  - **第六輪 Codex（`gpt-6-luna`, `high`）雙料滿分放行**（`C:\Users\typa3\agent_tmp\xreview\stageselect_redesign_g4\codex_clean_review.md`）：視覺 **`VISUAL: PASS — READY FOR USER REVIEW`**、程式碼 **`CODE: NO FINDINGS`**。
+  - **第七輪（有機幾何雕塑重構＋無邊界大氣漸層、徹底消除除角色卡外一切方格，2026-12-02 19:18）**：依使用者於截圖標註回饋「只能用方型的嗎? 我不要總是看到一堆方格 除了卡牌之外」，新增兩支抗鋸齒 SDF 程式化精靈產生器（`GetSmoothPillSprite` 真半圓 9-Slice 膠囊＋`GetCircleMedallionSprite` 3D 凸面高光雕紋圓形紋章），進行全畫面幾何語言大革新：
+    1. **`BtnStartBattle` 出擊主按鈕**：改為 **204×204 雕塑圓形帝金星印紋章**（雙層同心雕紋＋左上月牙高光＋248×248 旋轉星盤花紋外環 `SortieAstralRing`＋276×276 呼吸暖金光暈 `SortieBloom`）。
+    2. **`BastionFortifyPanel` 主堡整備區**：改為**無框開放式 HUD**（44×44 圓形冰藍星紋章 `BastionCrestOrb`＋真半圓膠囊進度條＋真半圓冰藍玻璃膠囊 `強化主堡 (500 G)` 按鈕）。
+    3. **星圖節點與名牌**：`1-1`/`1-2`/`1-3` 捨棄旋轉方塊改為**立體圓形天體星印紋章**（70×70 帝金／60×60 藍寶石／64×64 緋紅 Boss＋真半圓 `BOSS` 膠囊），名牌全面升級為**真半圓浮動膠囊**（32px 圓弧安全內距＋3 顆實心星槽）。
+    4. **頂部／底部零硬邊方框**：`BtnBack`、`ChapterTab_*`、`ChapterStarProgress` 與 3 組資源列全面改為真半圓膠囊；10 格編隊指示點改為圓形光珠；移除 `StyleTopNavBar` 頂部矩形暗條與底部矩形底板／橫切線，改由無邊界大氣霧化漸層（`TopAtmosphereScrim`／`BottomDockScrim`）托底，保留 `TeamRosterPanel` 透明 `Image` 供 `ScrollRect` 拖曳命中。
+  - **第七輪 Codex（`gpt-6-luna`, `high`）雙輪審查**：
+    - 初審（`codex_organic_review.md`）：抓出頂部／底部仍殘留矩形暗條與底板、以及空章節（`count == 0`）提前返回殘留上一章星數之程式碼邊界缺陷 → 全數修正並重擷 GPU 截圖。
+    - 終審（`C:\Users\typa3\agent_tmp\xreview\stageselect_redesign_g4\codex_organic_v2_review.md`）：雙料滿分通過——**`VISUAL: PASS`**（1920×1080 確認除 6 張角色卡外零方形面板）＋ **`CODE: NO FINDINGS`**（確認空章節歸零與 `ScrollRect` 命中層完好）。
+  - **最新最終驗證與封裝（19:18）**：**`.NET` 635/635（最終語系守衛 `UiLocalizationBindingTests` 19/19）**、**Unity EditMode 11 組 128/128**（`C:\Users\typa3\agent_tmp\game_dev\ui_audit\editmode_organic_final.xml`）、**Windows Standalone `BUILD_EXIT_CODE=0`**（`Game.Unity.dll` `393,216 bytes`，更新於 `2026-12-02 19:17:50`；**StreamingAssets 874/874 SHA-256 100% 一致**）。
+- **G5 未驗證項**：1920×1080（16:9）有機雕塑星圖版已通過第一層 GPU 目視與第二層 Codex 雙料滿分（`VISUAL: PASS` ＋ `CODE: NO FINDINGS`），現呈請使用者進行第三層最終審核與實機體驗；手機窄螢幕尺寸尚未截圖實測；未執行 `git commit` 或 `push`。
+- **歸檔報告**：`F:\DOC\game_dev\20261201-playability-closure\REPORT.md` §十二（已同步更新 `F:\DOC\game_dev\INDEX.md`）。
+
+
+---
+
+#### 56. 核心 12 角色表情差分（`face_{expr}`）v4 角色專屬重新設計、全 60 格玩家審查與封裝 (2026-12-02 18:54)
+
+- **觸發原因**：使用者審查 v1（變化不明顯）與 v2（套用共用誇張表情模板，出現貼紙感、厚重紅暈塊、OOC 表情、眼鏡與瀏海變形、色塊接縫）後明確要求：**「表情可以有撫媚 害羞等，且紅暈的部分是不是太過了」「不能用套用的 你要針對每個角色來做設計」**。
+- **技術與美術雙重定案（`face_expr_inpaint_v4_bespoke`）**：
+  1. **畫風鎖定與零接縫合成**：改用 `Illustrious-XL-v1.1.safetensors`（SHA-256 `536863e9...`）搭配 `DPM++ 2M Karras`、`steps=28`、`CFG=5.5`、`denoise=0.57–0.68`（逐角色微調）＋ `Lab` 邊緣色調匹配＋平滑漸變融合，徹底消除 v2 的貼紙感、厚重線條與膚色色差。
+  2. **12 位角色 × 5 表情 = 60 組獨立設計（拒絕共用模板）**：針對每位核心角色原立繪之個性、光影、眼瞳色與基準嘴型分別撰寫專屬正負向設計（如 `char01_claire` 傲嬌大小姐斜視撇嘴與俯視撫媚、`char02_luna` 冷豔殺手微勾淺笑與冷峻眼神、`char03_scarlet` 成熟大姊姊迷離微張紅唇與危險冷視、`char04_elysia` 空靈聖療輕柔害羞與溫柔勸誡、`char08_yuki` 嚴格鎖定紅框長方眼鏡與冰藍瀏海、`char18_sakura_miko` 鎖定原畫柔灰棕眼與瓷白肌、`char26_ayame_ninja` 針對單眼眨眼原立繪強化 `angry`/`surprised` 雙眼張開）。紅暈全數改為輕透自然腮紅，並強化各角色專屬 `seduce`（撫媚）與 `shy`（害羞）。
+  3. **多輪單格逐一精修**：總計審查並針對 4 項瑕疵逐格重繪修正——`char18_sakura_miko` 眼瞳偏橄欖黃（5 格鎖回原畫柔灰棕）、`char05_rin:surprised` 殘留微笑、`char10_mirai:surprised` 嘴角偽影、`char26_ayame_ninja:angry`/`surprised` 單眼未睜開（`s300963`／`s300974` 雙眼精修通過）。
+- **Seed 追蹤與驗證數據**：
+  - **`F:\game\generation\character_seed_db.json`**：60 筆最終定案 v4 紀錄皆為 `status: "generated"`（待使用者驗收後方可轉 `accepted`），全數通過 `#/$defs/generationRecord` schema 校驗；舊版 v2／v3／被精修取代之紀錄共 90 筆已轉為 `rejected` 並以 `parent_record_id` 完整保留歷史。（另備註：同時間他支作業寫入之第 2922 筆 `imagegen_face_crop_edit_affine_v1` 紀錄之 `parameters` 缺填 `null` 必填鍵，本作業未更動他支紀錄，留供整合者正規化。）
+  - **12 角色最終總覽圖**（直接自 `StreamingAssets/Portraits/` 渲染驗證）：
+    - `C:\Users\typa3\agent_tmp\game_dev\face_expr_sheet_1_of_2.png`（`char01`～`char06`）
+    - `C:\Users\typa3\agent_tmp\game_dev\face_expr_sheet_2_of_2.png`（`char07`、`char08`、`char09`、`char10`、`char18`、`char26`）
+  - **已驗證測試與封裝**：
+    - `StreamingAssets/Portraits/*_face_*.png`（60/60 SHA-256 核對一致）及四份 manifest 同步更新。
+    - `.NET`（`LongTermContentExpansionTests` + `AssetCatalogTests`）：**12 / 12 PASS**。
+    - Unity 6000.6.5f1 EditMode（`LongTermContentExpansionTests;AssetCatalogTests`）：**16 / 16 PASS**（`C:\Users\typa3\agent_tmp\game_dev\20261202-editmode-v4-results.xml`）。
+    - Windows Standalone 重編（`Game.Unity.EditorTools.BuildScript.BuildWindows`）：**ExitCode=0**，`StreamingAssets` **874 / 874 SHA-256 100% 一致**。
+- **使用者正式驗收與永久規範落地（2026-12-02 19:01）**：
+  - 使用者已明示「接受」全部 60 張 v4 角色專屬表情圖，`F:\game\generation\character_seed_db.json` 中 60／60 筆定案 v4 紀錄已正式自 `generated` 轉為 **`accepted`**（附使用者驗收時間與總覽圖依據）。
+  - 依使用者裁決「之後針對角色美術圖輸出禁止連續套用多角色，維持獨立設計原則」，已將該強制規範寫入專案根目錄 [`AGENTS.md`](AGENTS.md)（「角色美術獨立設計原則」）與 [`design/18_image_generation_seed_tracking.md`](design/18_image_generation_seed_tracking.md)，供所有 agent（Codex、Claude、Gemini）共同遵守。
+- **未驗證／待辦項**：尚待實機雙擊 `build\Windows\GameClient.exe` 體驗劇情播放切換表情；未執行 `git commit` 或 `push`。
+- **歸檔報告**：`F:\DOC\game_dev\20261202-longterm-content-expansion\REPORT.md` §v4 角色專屬表情重繪更新。
+
+
+---
+
+#### 57. 全遊戲 12 畫面有機幾何雕塑統一重構、全 12 頁雙層審查滿分通過與封裝 (2026-12-03 14:27)
+
+- **觸發原因**：使用者於審視 `04_stage_select.png` 有機雕塑版本後指示：**「審視其他頁面 同樣進行重構」**，要求將除收集式卡牌／明信片外的所有介面全面消除生硬方格與硬切角，統一升級為一線動漫 PC／手機遊戲之有機幾何雕塑視覺語言（圓形天體星印紋章、真半圓膠囊鈕、大圓角磨砂玻璃曲面、無邊界大氣霧化漸層、明亮棚拍頭像圓徽）。
+- **共用視覺設計系統升級（2 檔）**：
+  - `client/Assets/Game/Unity/UI/UiTheme.cs`：新增／升級抗鋸齒 SDF 原語 `GetSmoothPillSprite`、`GetSoftRoundedPanelSprite`、`GetCircleMedallionSprite`（`borderPx` 統一量化至 `borderTenths` 確保快取鍵與像素一致），將 `GetEditorialCardSprite` 改為 `r=22` 柔圓磨砂玻璃並以 `PackColor32(border)` 取代 `GetHashCode()`，將 `GetBladeSprite`（`chamfer >= 9`）升級為絲滑膠囊、`GetStandbySocketSprite` 升級為 `r=20` 柔圓玻璃槽（移除虛線方框），並新增 `FeatherCroppedEdges(Sprite, int)` 搭配無碰撞 `(Texture2D, int)` `FeatheredCache`（於 `ClearCache()` 同步釋放）自動對觸邊裁切立繪左右邊緣施作平滑漸變羽化。
+  - `client/Assets/Game/Unity/UI/UiComponents.cs`：將 `StyleTopNavBar` 升級為無硬邊大氣天幕霧化漸層（移除 `TopNavHairline`），升級 `StyleChamferedCard`／`StyleBlade`（含膠囊內縮 `RectMask2D.padding` 防流光溢出），新增 `StylePill`、`StylePillButton`、`StyleSoftPanel`、`StyleCircleMedallion`。
+- **其餘 11 頁＋存讀檔彈窗全面有機重構（11 檔）**：
+  1. `TitleScreenView.cs`（`01_title.png`）：圓弧版本膠囊、主開始鍵暖金光暈、圓珍珠飾點膠囊選單（拔除豎條）、移除局部 `x=0.62` 底暗角並套用 `UiTheme.FeatherCroppedEdges(heroSp, 30)` 徹底消除克萊兒左下髮絲裁切接縫。
+  2. `LobbyView.cs`（`02_lobby.png`）：`194×194` 圓形帝金出擊紋章＋`236×236` 旋轉星盤外環＋`262×262` 光暈、右側導覽膠囊搭配 `40×40` 圓形圖示紋章、單行寬化設定膠囊（`234px`）、圓弧指揮官／場景／角色名牌／資源膠囊與柔圓對話雲（修正 `SceneNameLabel`/`CharBadge` 垂直內距防裁切）。
+  3. `GachaView.cs`（`03_gacha.png`）：圓形頭像光珠卡池膠囊分頁、無框開放式技能描述＋圓弧保底進度條、圓形跳過動畫鈕、藍寶石與帝金招募膠囊、全寬斜向星光彩帶（`0..1`）與 `FeatherCroppedEdges(sp, 30)` 消除立繪左右裁切硬邊。
+  4. `BattlePageView.cs`（`05_battle.png`）：全滿版戰場（`Board (0,0.220)..(1,1)`）搭配無邊界 `BoardBottomBlendScrim` 自然過渡底部編隊甲板、`52×52` 圓形 `<`/`>` 捲動星印、圓弧血條／雷達／能量槽／頂部機能膠囊與柔圓玻璃空槽。
+  5. `CharacterRosterView.cs`（`06_roster.png`）：無外框左側圓弧角色列表（`56×56` 棚拍亮底圓形頭像徽章＋圓弧稀有度膠囊）、`r=28` 磨砂玻璃開放式數值與技能排版、圓弧素材庫存條與三顆養成膠囊。
+  6. `WardrobeView.cs`（`07_wardrobe.png`）：無外框左側圓弧角色列表（圓形頭像徽章）、全部階段／場景／服裝／時段／套用控制鈕全面統一為 `StylePill`／膠囊（修正舊 `StyleButtonImage` 與暗化覆寫）。
+  7. `StoryHubView.cs`（`08_story_hub.png`）：懸浮金／黑曜石圓弧分類膠囊、圓弧章節膠囊、磨砂玻璃 `分支圖` 與尊榮金 `▶ 開始播放` 膠囊、俐落 `r=8` 電影海報框。
+  8. `StoryPlayerView.cs`（`09_story_player.png`）：右上無底板懸浮 8 顆圓弧機能膠囊、金框圓弧說話者名牌與 `r=32`（`alphaBoost=0.80f`）通透磨砂玻璃對話雲。
+  9. `EncounterView.cs`（`10_encounter.png`）：頂部體力與保底圓弧膠囊、三張直式風景明信片搭配圓弧狀態膠囊、稀有度棚拍亮底角色迷你卡（徹底移除黑底）。
+  10. `AchievementView.cs`（`11_achievement.png`）：頂部完成度圓弧膠囊、3D 圓形金色獎盃紋章、圓弧獎勵／進度／領取膠囊，並保留 `ListContainer` 作為直接子節點維持 `PlayabilityRegressionTests` 路徑契約，透過 `ScrollContentProxy`＋`SyncScrolledRows` 支援全部 14 項成就平滑垂直捲動（第 5 列自然露頭提示可下滑）。
+  11. `SettingsModalView.cs`（`12_settings.png`）與 `SaveLoadModalView.cs`：`r=28` 磨砂玻璃彈窗、圓形金珍珠分區飾點、圓弧音量條／拉桿／百分比膠囊、圓弧語系與槽位膠囊、`AgeBox` 統一改用 `StyleSoftPanel`。
+- **第一層／第二層審查、全量驗證與封裝**：
+  - **第一層 GPU 1920×1080 全 12 頁截圖審核**：`CAPTURE_EXIT_CODE=0`（`C:\Users\typa3\agent_tmp\game_dev\ui_audit\capture_all_organic_v5.log`），全 12 張（`01_title.png`～`12_settings.png`）目視 0 接縫、0 文字裁切、0 方格殘留。
+  - **第二層 Codex（`gpt-6-luna`, `high`）全 12 頁視覺＋G4 程式碼審查**（原始輸出留存本機 `C:\Users\typa3\agent_tmp\xreview\all_screens_organic_g4\`）：
+    - 前輪審查 10/12 頁（`02`, `04`, `05`, `06`, `07`, `08`, `09`, `10`, `11`, `12`）獲 `VISUAL: PASS`；依意見修正 `01_title.png`、`03_gacha.png` 髮絲邊緣接縫與 `UiTheme.cs` 量化／雜湊鍵後，最終複審（`codex_final_signoff.md`）對 `01_title.png`、`03_gacha.png`、`11_achievement.png` 正式放行 **`VISUAL: PASS`**（至此 **12 / 12 頁全部通過**）；本次改動之全部檔案（含 `UiTheme.cs` 新增／修改函式與 `AchievementView.cs`）皆 **0 缺陷**（Codex 提及之 1 筆低嚴重度建議屬未動到的既有 `GetSoftShadowSprite` 陰影量化細節，回源碼核實 `RGBA32` 8-bit 誤差 ≤ 0.5/255 階，依 G2 最小變更原則維持原狀）。
+  - **`.NET` 全量回歸測試**：**635 / 635 通過（0 失敗 / 0 略過）**，含 `UiLocalizationBindingTests` **19 / 19 通過**（4 語系 472 鍵零缺漏）。
+  - **Unity 6000.6.5f1 EditMode 安全隔離 11 組**：**128 / 128 通過（0 失敗 / 0 略過）**（`C:\Users\typa3\agent_tmp\game_dev\ui_audit\editmode_all_organic_final.xml`）。
+  - **最新 Windows Standalone 重新封裝**：`BUILD_EXIT=0`（`C:\Users\typa3\dev\game_dev\build\Windows\GameClient.exe`，`Game.Unity.dll` `402,944 bytes`，更新於 `2026-12-03 14:25:27`，SHA-256 `45521F62C5BB69F3F13B712EAE2F86F33362A899E99F9DFE46D15526A97D427B`；`StreamingAssets` **874 / 874 檔 SHA-256 100% 一致，0 不一致**）。
+- **未驗證／待辦項**：全 12 頁 1920×1080（16:9）均已通過第一層 GPU 截圖與第二層 Codex 審查，現呈請使用者進行第三層最終審核與實機體驗 `build\Windows\GameClient.exe`（含互動點擊／捲動／4 倍速實機手感）；手機寬高比／超寬螢幕尚未截圖實測；未執行 `git commit` 或 `push`。
+- **歸檔報告**：`F:\DOC\game_dev\20261201-playability-closure\REPORT.md` §十三（已同步更新 `F:\DOC\game_dev\INDEX.md`）。
+
+
+---
+
+#### 58. 全介面看板娘與預設主視覺由 `char01_claire` 替換為 `char04_elysia`（愛麗西亞）＋雙層審查與封裝 (2026-12-03 15:01)
+
+- **觸發原因**：使用者審查截圖後明確回饋「我不喜歡角色01 請換掉」，並透過選擇確認：「**更換為 04 號角色 — `char04_elysia` 愛麗西亞（粉髮溫柔大姐姐）**」。
+- **全面替換與視覺精修內容**：
+  1. **各頁主視覺與預設回退全面切換為 `char04_elysia`**（保留全 50 角色資料庫、抽卡池與劇本契約不破壞既有測試）：
+     - `TitleScreenView.cs`（`01_title.png`）：看板立繪改載 `Portraits/char04_elysia_s1.png`（`1024×1536`）並自動依寬度比例柔化左右觸邊像素。
+     - `LobbyView.cs`（`02_lobby.png`）＆ `Presenters.cs`：預設看板娘回退改優先 `char04_elysia`（頭像 `char04_elysia_bust`）；立繪底部貼齊螢幕下緣（`y=0, h=1020`）讓白花裙擺自然延展於名牌後方並啟用觸邊羽化。
+     - `GachaView.cs`（`03_gacha.png`）：常駐卡池（`banner_std`）與全階進階（`banner_ur`）分頁圓徽與主打展示全面切換為愛麗西亞（`★ 精選夥伴 // FEATURED ★`、`愛麗西亞 // ELYSIA`、`聖靈花冠・溫柔守護者`、`聖靈之祈`）；保留 `BannerBackdrop` 貼圖契約（通過 `DEV13`）但於常駐／UR 卡池設為透明以徹底消除舊版克萊兒背景殘影；其他特選卡池改為動態顯示各自實際主打角色。
+     - `CharacterRosterView.cs`（`06_roster.png`）＆ `WardrobeView.cs`（`07_wardrobe.png`）：預設回退改為 `char04_elysia`，立繪改用 `UiTheme.FeatherCroppedEdges(sp, 0, featherBottom: true)` 同步柔化左右與底部硬切邊。
+     - `StoryHubView.cs`（`08_story_hub.png`）：序章海報主視覺切換為 `char04_elysia_s1.png`（含柔邊羽化），備援劇本說話者改為 `Elysia`。
+     - `UiTheme.cs`：`FeatherCroppedEdges(Sprite, int featherPx = 0, bool featherBottom = false)` 改採解析度自適應羽化寬度（`w * 5.5%`，上限 `96px`）並新增 `featherBottom`（底部 `11%` 平滑淡出）同步納入 `FeatheredCache` 複合鍵與 `ClearCache()` 清理。
+     - `AllScreensScreenshotCapture.cs`：12 頁展示帳號改以 `char04_elysia` 為首發與大廳／名冊／更衣室預設展示，劇情播放截圖改載 `route_char04_ch1.txt`。
+  2. **四語系在地化與數值庫同步**：於 `data/loc/{zh-TW,zh-CN,en,ja}/strings.json`（並逐位元組同步 `StreamingAssets/Loc/`）更新 `ui.gacha.standard_sub` 與新增 7 個愛麗西亞抽卡展示鍵（`en` `ui.gacha.elysia_title` 控制於 27 字元內符合 40 字元上限，各語系總鍵數 **3,804**）；重建 `data/stats/character_stats_db.{json,csv,sqlite}`；同步更新 `PresenterAndServiceTests.OPT1_LobbyPresenter_DefaultFallback_UsesCorrectIdAndScene` 預期值為 `char04_elysia`。
+- **第一層／第二層審查、全量驗證與封裝**：
+  - **第一層 1920×1080 GPU 全 12 頁截圖目視通過**：`CAPTURE_EXIT_CODE=0`（`C:\Users\typa3\agent_tmp\game_dev\ui_audit\capture_char04_swap_v2.log`），確認 `01`～`10` 皆無克萊兒殘影、無徽章換行、無中景立繪硬切邊。
+  - **第二層 Codex（`gpt-6-luna`, `high`）視覺＋G4 審查**（`C:\Users\typa3\agent_tmp\xreview\char04_swap_g4\codex_review.md`）：6 張主要受影響畫面全數放行 **`VISUAL: PASS`**；本次替換與 `FeatherCroppedEdges` 改動 **0 缺陷**（1 筆低優先度備註屬先前即存在之裝飾性英文眉標 `◆ COSTUME · TIME OF DAY`／`◆ MAIN STORY // CH.00`，非本次變更引入）。
+  - **`.NET` 驗證**：全套 635 測試跑完 634/635 僅餘舊預設看板娘測試 `OPT1_LobbyPresenter_DefaultFallback_UsesCorrectIdAndScene`，更新預期為 `char04_elysia` 後複測 `PresenterAndServiceTests` **8/8 通過**；另 `CharacterStatsDbTests`＋`DiagnosticsAndReleaseAuditTests`＋`UiLocalizationBindingTests`（含 4 語系 472 鍵與發行稽核）**25/25 通過**。
+  - **Unity 6000.6.5f1 EditMode 安全隔離 11 組**：**128 / 128 通過（0 失敗 / 0 略過）**（`C:\Users\typa3\agent_tmp\game_dev\ui_audit\editmode_char04_swap_final.xml`）。
+  - **最新 Windows Standalone 重新封裝**：`BUILD_EXIT=0`（`C:\Users\typa3\dev\game_dev\build\Windows\GameClient.exe`，`Game.Unity.dll` `403,456 bytes`，更新於 `2026-12-03 14:57:26`，SHA-256 `44760BC791521705858791A5E30F97A32F35B8019126433DA47A1B981E75F0BB`；`StreamingAssets` **874 / 874 檔 SHA-256 100% 一致，0 不一致**）。
+- **未驗證／待辦項**：尚待使用者進行第三層最終審核與實機開啟 `build\Windows\GameClient.exe` 體驗；若希望連同角色資料庫中把 `char01_claire` 完全下架或整組重畫（目前僅於名冊未持有清單／抽卡池內保留以維持 50 角色測試契約），待使用者進一步指示；未執行 `git commit` 或 `push`。
+- **歸檔報告**：`F:\DOC\game_dev\20261201-playability-closure\REPORT.md` §十四（已同步更新 `F:\DOC\game_dev\INDEX.md`）。
+
+
+---
+
+#### 59. 【中斷存檔點】`01_title`／`02_lobby`／`07_wardrobe` 一線重構已完成實作與初版截圖，待 token 重置後接續第二層審查與封裝 (2026-12-03 15:11)
+
+- **觸發原因**：使用者針對三張截圖標註回饋——`01_title.png`（「多於設計」）、`02_lobby.png`（「可以更好」）、`07_wardrobe.png`（「這介面很醜 無法忍受」）；於初版截圖審核並完成 `WardrobeView` 卡片圓角與鎖定對比微調後，使用者指示「停下工作 等待token重置後接續」。
+- **已完成且已落盤之改動**：
+  1. `client/Assets/Game/Unity/UI/TitleScreenView.cs`：拔除版本號膠囊盒（改左下淡字 `版本 1.0`）與三顆厚重次要色塊膠囊，改為單一帝金儀式主鍵 `▶ 開始作戰`＋三行無框編輯式浮動導覽文字（`讀取紀錄`／`系統設定`／`結束遊戲`＋淡出髮絲底線）。
+  2. `client/Assets/Game/Unity/UI/LobbyView.cs`：打破右側 6 條呆板堆疊膠囊，重構為三層非對稱星盤停靠區（上方寬幅流金紫羅蘭 `契約召喚` 旗艦卡＋中段 2×2 輕透圖示玻璃磚 `故事劇情`/`巧遇出遊`/`角色養成`/`更衣室`＋左下成就膠囊緊鄰圓形帝金出擊星印，紅點整合至獎盃圓徽上緣）；頂部 `系統設定` 精簡為 `148px`。
+  3. `client/Assets/Game/Unity/UI/WardrobeView.cs`：徹底移除醜陋巨型表單箱與藍紫長條，改為即時場景＋晨晝夕夜光影實景背景＋無框右側精品鑑賞欄（水平立繪階段實圖預覽卡＋服裝縮圖精品卡＋天文台／咖啡館實景明信片雙卡＋4 顆圓形天體時段光球＋帝金秘書官主鍵）；已完成 `r=8` 卡片邊框貼合 `RectMask2D` 與未解鎖暗曜石底微調（待重拍 `07_wardrobe.png` 確認）。
+  4. **四語系與數值庫同步**：更新 `data/loc/{zh-TW,zh-CN,en,ja}/strings.json` 並同步 `StreamingAssets/Loc/`（各 3,806 鍵，清除冗餘 `(START)`/`(Observatory)`/`(APPLY SECRETARY)`／emoji 並新增 `ui.wardrobe.costumes`、`ui.wardrobe.time_of_day`），重建 `data/stats/character_stats_db.{json,csv,sqlite}`；目標 `.NET` 測試（`CharacterStatsDbTests`＋`DiagnosticsAndReleaseAuditTests`＋`UiLocalizationBindingTests`）**25 / 25 通過**。
+  5. **初版 GPU 截圖（`capture_tier1_trio_v1.log`）**：`CAPTURE_EXIT_CODE=0`，`01_title.png` 與 `02_lobby.png` 目視達標，`07_wardrobe.png` 完成上述圓角貼合微調但尚未重拍。
+- **重置後接續步驟（Resume Checklist）**：
+  1. 執行 `AllScreensScreenshotCapture.CaptureAfter` 重拍最新 `07_wardrobe.png`（確認 `r=8` 實圖卡邊角貼合與未解鎖對比）。
+  2. 送交 **第二層 Codex (`gpt-6-luna`, `high`)** 審查 `01_title.png`、`02_lobby.png`、`07_wardrobe.png` 與三份 C# diff（預期 `VISUAL: PASS`＋`CODE: NO FINDINGS`）。
+  3. 執行 **Unity EditMode 安全隔離 11 組（128/128）**＋**`.NET` 全量回歸（635/635）**＋**Windows Standalone 封裝（`BuildWindows`＋874/874 StreamingAssets SHA-256）**。
+  4. 寫入 `SESSION.md`、`CONTINUE.md`、`F:\DOC\game_dev\20261201-playability-closure\REPORT.md` 與 `INDEX.md`，並將 3 張新截圖與 `GameClient.exe` 呈請使用者第三層審核。
+
+- 隔離工作區新增 serve_preview.py。只掛載單一 Web 產物根目錄，綁定單一 IPv4，限制同子網與隨機路徑。待回讀 HTTP 與瀏覽器啟動。
+
+- 隔離工作區新增 smoke_browser.py，用 Chromium DevTools 擷取實際 Web Player 啟動訊息與 canvas 尺寸，待執行紅綠對照。
+
+## 2026-12-11 iPhone 區網 Web 驗證
+
+- 使用者詢問 iPhone 快速部署。隔離副本新增 `IPhonePreviewBuild.cs`，以 Unity 6000.6.5f1 建置既有 Boot 場景，同步主資料、啟用 Gzip 解壓回退、停用 Web 執行緒。主程式尚未修改。待驗證原始 Web 開機是否重現問題。
+- G1：`GameBootstrap.Boot` 以 `MasterDataLoader.LoadFromDirectory` 讀取 `Application.streamingAssetsPath`；Unity Web 文件指出此路徑是 URL。成功條件為 Web 產物進入 Boot UI 並記錄 `[Boot] 完成`，再以瀏覽器操作確認遊戲路徑。
+
+- 2026-12-10 Windows 建置紀錄確認目前主程式在 C:/Users/typa3/dev/game_dev。中止 F:/game_dev 舊快照的 Web 建置，後續依現行專案判定。

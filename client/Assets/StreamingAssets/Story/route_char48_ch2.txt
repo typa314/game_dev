@@ -1,0 +1,32 @@
+[node Start]
+command bg scene_cafe
+command show char48_rinne_reaper
+command bgm bgm/cafe
+command expr char48_rinne_reaper smile
+line route_char48_ch2_l01 Rinne story.route_char48_ch2.01
+line route_char48_ch2_l02 Rinne story.route_char48_ch2.02
+line route_char48_ch2_l03 Rinne story.route_char48_ch2.03
+command expr char48_rinne_reaper shy
+line route_char48_ch2_l04 Rinne story.route_char48_ch2.04
+line route_char48_ch2_l05 Rinne story.route_char48_ch2.05
+line route_char48_ch2_l06 Rinne story.route_char48_ch2.06
+option story.route_char48_ch2.opt_a -> route_char48_ch2_A
+option story.route_char48_ch2.opt_b -> route_char48_ch2_B
+
+[node route_char48_ch2_A]
+set route_char48_ch2_choice = 1
+command expr char48_rinne_reaper smile
+command se se/ui_confirm
+line route_char48_ch2_a1 Rinne story.route_char48_ch2.a1
+line route_char48_ch2_a2 Rinne story.route_char48_ch2.a2
+command affection char48_rinne_reaper 25
+end
+
+[node route_char48_ch2_B]
+set route_char48_ch2_choice = 2
+command expr char48_rinne_reaper smile
+command se se/ui_click
+line route_char48_ch2_b1 Rinne story.route_char48_ch2.b1
+line route_char48_ch2_b2 Rinne story.route_char48_ch2.b2
+command affection char48_rinne_reaper 15
+end

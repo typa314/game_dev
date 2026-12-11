@@ -456,5 +456,1482 @@
     "obtainableBy": [
       "gacha"
     ]
+  },
+  {
+    "id": "char11_freya",
+    "name": "loc:char/char11_freya.name",
+    "rarity": "SSR",
+    "role": "tank",
+    "battle": {
+      "cost": 220,
+      "cooldownSec": 3.5,
+      "hp": 2600,
+      "atk": 45,
+      "range": 115,
+      "attackIntervalSec": 1.3,
+      "moveSpeed": 8,
+      "knockbacks": 2,
+      "target": "single",
+      "traits": [],
+      "growthCurve": "curve_tank",
+      "skill": {
+        "id": "skill_freya_aegis",
+        "name": "聖盾誓約",
+        "chargeSec": 16.0,
+        "effectType": "buff_atk",
+        "value": 63,
+        "durationSec": 8.0,
+        "range": 0
+      }
+    },
+    "portraitStages": [
+      "ps_char11_s1",
+      "ps_char11_s2",
+      "ps_char11_s3"
+    ],
+    "defaultCostume": "cos_char11_default",
+    "storyRoute": "route_char11",
+    "obtainableBy": [
+      "gacha"
+    ]
+  },
+  {
+    "id": "char12_noel",
+    "name": "loc:char/char12_noel.name",
+    "rarity": "SR",
+    "role": "area",
+    "battle": {
+      "cost": 340,
+      "cooldownSec": 6.5,
+      "hp": 920,
+      "atk": 120,
+      "range": 240,
+      "attackIntervalSec": 2.2,
+      "moveSpeed": 8,
+      "knockbacks": 3,
+      "target": "area",
+      "traits": [],
+      "growthCurve": "curve_standard",
+      "skill": {
+        "id": "skill_noel_starburst",
+        "name": "星屑緩滯",
+        "chargeSec": 15.0,
+        "effectType": "slow",
+        "value": 50,
+        "durationSec": 7.0,
+        "range": 0
+      }
+    },
+    "portraitStages": [
+      "ps_char12_s1",
+      "ps_char12_s2",
+      "ps_char12_s3"
+    ],
+    "defaultCostume": "cos_char12_default",
+    "storyRoute": "route_char12",
+    "obtainableBy": [
+      "gacha"
+    ]
+  },
+  {
+    "id": "char13_anya",
+    "name": "loc:char/char13_anya.name",
+    "rarity": "R",
+    "role": "ranged",
+    "battle": {
+      "cost": 260,
+      "cooldownSec": 5.5,
+      "hp": 780,
+      "atk": 98,
+      "range": 270,
+      "attackIntervalSec": 1.7,
+      "moveSpeed": 9,
+      "knockbacks": 3,
+      "target": "single",
+      "traits": [
+        "anti_flying"
+      ],
+      "growthCurve": "curve_standard",
+      "skill": {
+        "id": "skill_anya_turret",
+        "name": "超載砲擊",
+        "chargeSec": 15.0,
+        "effectType": "cannon",
+        "value": 323,
+        "durationSec": 0.0,
+        "range": 0
+      }
+    },
+    "portraitStages": [
+      "ps_char13_s1",
+      "ps_char13_s2",
+      "ps_char13_s3"
+    ],
+    "defaultCostume": "cos_char13_default",
+    "storyRoute": "route_char13",
+    "obtainableBy": [
+      "gacha"
+    ]
+  },
+  {
+    "id": "char14_vesper",
+    "name": "loc:char/char14_vesper.name",
+    "rarity": "SSR",
+    "role": "area",
+    "battle": {
+      "cost": 490,
+      "cooldownSec": 8.5,
+      "hp": 1180,
+      "atk": 185,
+      "range": 280,
+      "attackIntervalSec": 2.1,
+      "moveSpeed": 8,
+      "knockbacks": 4,
+      "target": "area",
+      "traits": [],
+      "growthCurve": "curve_standard",
+      "skill": {
+        "id": "skill_vesper_crimson",
+        "name": "血月灼華",
+        "chargeSec": 19.0,
+        "effectType": "burn",
+        "value": 195,
+        "durationSec": 5.0,
+        "range": 0
+      }
+    },
+    "portraitStages": [
+      "ps_char14_s1",
+      "ps_char14_s2",
+      "ps_char14_s3"
+    ],
+    "defaultCostume": "cos_char14_default",
+    "storyRoute": "route_char14",
+    "obtainableBy": [
+      "gacha"
+    ]
+  },
+  {
+    "id": "char15_hina",
+    "name": "loc:char/char15_hina.name",
+    "rarity": "SR",
+    "role": "melee",
+    "battle": {
+      "cost": 135,
+      "cooldownSec": 2.5,
+      "hp": 820,
+      "atk": 95,
+      "range": 115,
+      "attackIntervalSec": 0.9,
+      "moveSpeed": 14,
+      "knockbacks": 2,
+      "target": "single",
+      "traits": [],
+      "growthCurve": "curve_standard",
+      "skill": {
+        "id": "skill_hina_dragonfist",
+        "name": "崩山連擊",
+        "chargeSec": 13.0,
+        "effectType": "stun",
+        "value": 100,
+        "durationSec": 3.0,
+        "range": 0
+      }
+    },
+    "portraitStages": [
+      "ps_char15_s1",
+      "ps_char15_s2",
+      "ps_char15_s3"
+    ],
+    "defaultCostume": "cos_char15_default",
+    "storyRoute": "route_char15",
+    "obtainableBy": [
+      "gacha"
+    ]
+  },
+  {
+    "id": "char16_nanami",
+    "name": "loc:char/char16_nanami.name",
+    "rarity": "R",
+    "role": "ranged",
+    "battle": {
+      "cost": 260,
+      "cooldownSec": 5.5,
+      "hp": 780,
+      "atk": 98,
+      "range": 270,
+      "attackIntervalSec": 1.7,
+      "moveSpeed": 9,
+      "knockbacks": 3,
+      "target": "single",
+      "traits": [
+        "healer"
+      ],
+      "growthCurve": "curve_standard",
+      "skill": {
+        "id": "skill_nanami_cheer",
+        "name": "清風應援",
+        "chargeSec": 15.0,
+        "effectType": "heal",
+        "value": 357,
+        "durationSec": 0.0,
+        "range": 0
+      }
+    },
+    "portraitStages": [
+      "ps_char16_s1",
+      "ps_char16_s2",
+      "ps_char16_s3"
+    ],
+    "defaultCostume": "cos_char16_default",
+    "storyRoute": "route_char16",
+    "obtainableBy": [
+      "gacha"
+    ]
+  },
+  {
+    "id": "char17_shiori",
+    "name": "loc:char/char17_shiori.name",
+    "rarity": "SR",
+    "role": "ranged",
+    "battle": {
+      "cost": 320,
+      "cooldownSec": 6.0,
+      "hp": 860,
+      "atk": 135,
+      "range": 300,
+      "attackIntervalSec": 1.6,
+      "moveSpeed": 9,
+      "knockbacks": 3,
+      "target": "single",
+      "traits": [
+        "healer"
+      ],
+      "growthCurve": "curve_standard",
+      "skill": {
+        "id": "skill_shiori_lullaby",
+        "name": "月光祈願",
+        "chargeSec": 15.0,
+        "effectType": "heal",
+        "value": 420,
+        "durationSec": 0.0,
+        "range": 0
+      }
+    },
+    "portraitStages": [
+      "ps_char17_s1",
+      "ps_char17_s2",
+      "ps_char17_s3"
+    ],
+    "defaultCostume": "cos_char17_default",
+    "storyRoute": "route_char17",
+    "obtainableBy": [
+      "gacha"
+    ]
+  },
+  {
+    "id": "char19_reiko_gyaru",
+    "name": "loc:char/char19_reiko_gyaru.name",
+    "rarity": "R",
+    "role": "melee",
+    "battle": {
+      "cost": 95,
+      "cooldownSec": 2.0,
+      "hp": 620,
+      "atk": 78,
+      "range": 100,
+      "attackIntervalSec": 0.85,
+      "moveSpeed": 15,
+      "knockbacks": 1,
+      "target": "single",
+      "traits": [],
+      "growthCurve": "curve_standard",
+      "skill": {
+        "id": "skill_reiko_flash",
+        "name": "閃耀星芒",
+        "chargeSec": 12.0,
+        "effectType": "stun",
+        "value": 85,
+        "durationSec": 3.0,
+        "range": 0
+      }
+    },
+    "portraitStages": [
+      "ps_char19_s1",
+      "ps_char19_s2",
+      "ps_char19_s3"
+    ],
+    "defaultCostume": "cos_char19_default",
+    "storyRoute": "route_char19",
+    "obtainableBy": [
+      "gacha"
+    ]
+  },
+  {
+    "id": "char20_karin_tsundere_drill",
+    "name": "loc:char/char20_karin_tsundere_drill.name",
+    "rarity": "SR",
+    "role": "ranged",
+    "battle": {
+      "cost": 320,
+      "cooldownSec": 6.0,
+      "hp": 860,
+      "atk": 135,
+      "range": 300,
+      "attackIntervalSec": 1.6,
+      "moveSpeed": 9,
+      "knockbacks": 3,
+      "target": "single",
+      "traits": [
+        "anti_flying"
+      ],
+      "growthCurve": "curve_standard",
+      "skill": {
+        "id": "skill_karin_lance",
+        "name": "貴族突貫",
+        "chargeSec": 15.0,
+        "effectType": "cannon",
+        "value": 380,
+        "durationSec": 0.0,
+        "range": 0
+      }
+    },
+    "portraitStages": [
+      "ps_char20_s1",
+      "ps_char20_s2",
+      "ps_char20_s3"
+    ],
+    "defaultCostume": "cos_char20_default",
+    "storyRoute": "route_char20",
+    "obtainableBy": [
+      "gacha"
+    ]
+  },
+  {
+    "id": "char21_shizuka_yamato",
+    "name": "loc:char/char21_shizuka_yamato.name",
+    "rarity": "SR",
+    "role": "tank",
+    "battle": {
+      "cost": 165,
+      "cooldownSec": 2.5,
+      "hp": 2100,
+      "atk": 30,
+      "range": 110,
+      "attackIntervalSec": 1.2,
+      "moveSpeed": 8,
+      "knockbacks": 2,
+      "target": "single",
+      "traits": [
+        "healer"
+      ],
+      "growthCurve": "curve_tank",
+      "skill": {
+        "id": "skill_shizuka_ward",
+        "name": "撫子護佑",
+        "chargeSec": 15.0,
+        "effectType": "heal",
+        "value": 420,
+        "durationSec": 0.0,
+        "range": 0
+      }
+    },
+    "portraitStages": [
+      "ps_char21_s1",
+      "ps_char21_s2",
+      "ps_char21_s3"
+    ],
+    "defaultCostume": "cos_char21_default",
+    "storyRoute": "route_char21",
+    "obtainableBy": [
+      "gacha"
+    ]
+  },
+  {
+    "id": "char22_elena_nun",
+    "name": "loc:char/char22_elena_nun.name",
+    "rarity": "SR",
+    "role": "ranged",
+    "battle": {
+      "cost": 320,
+      "cooldownSec": 6.0,
+      "hp": 860,
+      "atk": 135,
+      "range": 300,
+      "attackIntervalSec": 1.6,
+      "moveSpeed": 9,
+      "knockbacks": 3,
+      "target": "single",
+      "traits": [
+        "healer"
+      ],
+      "growthCurve": "curve_standard",
+      "skill": {
+        "id": "skill_elena_sanctuary",
+        "name": "慈愛聖域",
+        "chargeSec": 15.0,
+        "effectType": "heal",
+        "value": 420,
+        "durationSec": 0.0,
+        "range": 0
+      }
+    },
+    "portraitStages": [
+      "ps_char22_s1",
+      "ps_char22_s2",
+      "ps_char22_s3"
+    ],
+    "defaultCostume": "cos_char22_default",
+    "storyRoute": "route_char22",
+    "obtainableBy": [
+      "gacha"
+    ]
+  },
+  {
+    "id": "char23_maya_dancer",
+    "name": "loc:char/char23_maya_dancer.name",
+    "rarity": "R",
+    "role": "area",
+    "battle": {
+      "cost": 290,
+      "cooldownSec": 6.0,
+      "hp": 860,
+      "atk": 92,
+      "range": 210,
+      "attackIntervalSec": 2.0,
+      "moveSpeed": 9,
+      "knockbacks": 3,
+      "target": "area",
+      "traits": [],
+      "growthCurve": "curve_standard",
+      "skill": {
+        "id": "skill_maya_mirage",
+        "name": "幻沙之舞",
+        "chargeSec": 15.0,
+        "effectType": "slow",
+        "value": 42,
+        "durationSec": 7.0,
+        "range": 0
+      }
+    },
+    "portraitStages": [
+      "ps_char23_s1",
+      "ps_char23_s2",
+      "ps_char23_s3"
+    ],
+    "defaultCostume": "cos_char23_default",
+    "storyRoute": "route_char23",
+    "obtainableBy": [
+      "gacha"
+    ]
+  },
+  {
+    "id": "char24_selena_assassin",
+    "name": "loc:char/char24_selena_assassin.name",
+    "rarity": "SR",
+    "role": "melee",
+    "battle": {
+      "cost": 135,
+      "cooldownSec": 2.5,
+      "hp": 820,
+      "atk": 95,
+      "range": 115,
+      "attackIntervalSec": 0.9,
+      "moveSpeed": 14,
+      "knockbacks": 2,
+      "target": "single",
+      "traits": [],
+      "growthCurve": "curve_standard",
+      "skill": {
+        "id": "skill_selena_venom",
+        "name": "影刃劇毒",
+        "chargeSec": 13.0,
+        "effectType": "poison",
+        "value": 45,
+        "durationSec": 6.0,
+        "range": 0
+      }
+    },
+    "portraitStages": [
+      "ps_char24_s1",
+      "ps_char24_s2",
+      "ps_char24_s3"
+    ],
+    "defaultCostume": "cos_char24_default",
+    "storyRoute": "route_char24",
+    "obtainableBy": [
+      "gacha"
+    ]
+  },
+  {
+    "id": "char25_chiyo_maid",
+    "name": "loc:char/char25_chiyo_maid.name",
+    "rarity": "R",
+    "role": "melee",
+    "battle": {
+      "cost": 95,
+      "cooldownSec": 2.0,
+      "hp": 620,
+      "atk": 78,
+      "range": 100,
+      "attackIntervalSec": 0.85,
+      "moveSpeed": 15,
+      "knockbacks": 1,
+      "target": "single",
+      "traits": [
+        "healer"
+      ],
+      "growthCurve": "curve_standard",
+      "skill": {
+        "id": "skill_chiyo_teatime",
+        "name": "元氣茶點",
+        "chargeSec": 12.0,
+        "effectType": "heal",
+        "value": 357,
+        "durationSec": 0.0,
+        "range": 0
+      }
+    },
+    "portraitStages": [
+      "ps_char25_s1",
+      "ps_char25_s2",
+      "ps_char25_s3"
+    ],
+    "defaultCostume": "cos_char25_default",
+    "storyRoute": "route_char25",
+    "obtainableBy": [
+      "gacha"
+    ]
+  },
+  {
+    "id": "char27_iris_alchemist",
+    "name": "loc:char/char27_iris_alchemist.name",
+    "rarity": "SR",
+    "role": "area",
+    "battle": {
+      "cost": 340,
+      "cooldownSec": 6.5,
+      "hp": 920,
+      "atk": 120,
+      "range": 240,
+      "attackIntervalSec": 2.2,
+      "moveSpeed": 8,
+      "knockbacks": 3,
+      "target": "area",
+      "traits": [],
+      "growthCurve": "curve_standard",
+      "skill": {
+        "id": "skill_iris_elixir",
+        "name": "紅蓮燒瓶",
+        "chargeSec": 15.0,
+        "effectType": "burn",
+        "value": 170,
+        "durationSec": 5.0,
+        "range": 0
+      }
+    },
+    "portraitStages": [
+      "ps_char27_s1",
+      "ps_char27_s2",
+      "ps_char27_s3"
+    ],
+    "defaultCostume": "cos_char27_default",
+    "storyRoute": "route_char27",
+    "obtainableBy": [
+      "gacha"
+    ]
+  },
+  {
+    "id": "char28_beatrice_queen",
+    "name": "loc:char/char28_beatrice_queen.name",
+    "rarity": "SSR",
+    "role": "area",
+    "battle": {
+      "cost": 490,
+      "cooldownSec": 8.5,
+      "hp": 1180,
+      "atk": 185,
+      "range": 280,
+      "attackIntervalSec": 2.1,
+      "moveSpeed": 8,
+      "knockbacks": 4,
+      "target": "area",
+      "traits": [
+        "anti_flying"
+      ],
+      "growthCurve": "curve_standard",
+      "skill": {
+        "id": "skill_beatrice_edict",
+        "name": "帝王勅令",
+        "chargeSec": 19.0,
+        "effectType": "buff_atk",
+        "value": 63,
+        "durationSec": 8.0,
+        "range": 0
+      }
+    },
+    "portraitStages": [
+      "ps_char28_s1",
+      "ps_char28_s2",
+      "ps_char28_s3"
+    ],
+    "defaultCostume": "cos_char28_default",
+    "storyRoute": "route_char28",
+    "obtainableBy": [
+      "gacha"
+    ]
+  },
+  {
+    "id": "char29_koharu_otaku",
+    "name": "loc:char/char29_koharu_otaku.name",
+    "rarity": "R",
+    "role": "ranged",
+    "battle": {
+      "cost": 260,
+      "cooldownSec": 5.5,
+      "hp": 780,
+      "atk": 98,
+      "range": 270,
+      "attackIntervalSec": 1.7,
+      "moveSpeed": 9,
+      "knockbacks": 3,
+      "target": "single",
+      "traits": [],
+      "growthCurve": "curve_standard",
+      "skill": {
+        "id": "skill_koharu_combo",
+        "name": "極限連段",
+        "chargeSec": 15.0,
+        "effectType": "cannon",
+        "value": 323,
+        "durationSec": 0.0,
+        "range": 0
+      }
+    },
+    "portraitStages": [
+      "ps_char29_s1",
+      "ps_char29_s2",
+      "ps_char29_s3"
+    ],
+    "defaultCostume": "cos_char29_default",
+    "storyRoute": "route_char29",
+    "obtainableBy": [
+      "gacha"
+    ]
+  },
+  {
+    "id": "char30_valeria_valkyrie",
+    "name": "loc:char/char30_valeria_valkyrie.name",
+    "rarity": "SSR",
+    "role": "tank",
+    "battle": {
+      "cost": 220,
+      "cooldownSec": 3.5,
+      "hp": 2600,
+      "atk": 45,
+      "range": 115,
+      "attackIntervalSec": 1.3,
+      "moveSpeed": 8,
+      "knockbacks": 2,
+      "target": "single",
+      "traits": [
+        "anti_flying"
+      ],
+      "growthCurve": "curve_tank",
+      "skill": {
+        "id": "skill_valeria_spear",
+        "name": "英靈天槍",
+        "chargeSec": 16.0,
+        "effectType": "stun",
+        "value": 115,
+        "durationSec": 3.0,
+        "range": 0
+      }
+    },
+    "portraitStages": [
+      "ps_char30_s1",
+      "ps_char30_s2",
+      "ps_char30_s3"
+    ],
+    "defaultCostume": "cos_char30_default",
+    "storyRoute": "route_char30",
+    "obtainableBy": [
+      "gacha"
+    ]
+  },
+  {
+    "id": "char31_miyu_idol",
+    "name": "loc:char/char31_miyu_idol.name",
+    "rarity": "SR",
+    "role": "ranged",
+    "battle": {
+      "cost": 320,
+      "cooldownSec": 6.0,
+      "hp": 860,
+      "atk": 135,
+      "range": 300,
+      "attackIntervalSec": 1.6,
+      "moveSpeed": 9,
+      "knockbacks": 3,
+      "target": "single",
+      "traits": [],
+      "growthCurve": "curve_standard",
+      "skill": {
+        "id": "skill_miyu_encore",
+        "name": "閃耀安可",
+        "chargeSec": 15.0,
+        "effectType": "buff_atk",
+        "value": 55,
+        "durationSec": 8.0,
+        "range": 0
+      }
+    },
+    "portraitStages": [
+      "ps_char31_s1",
+      "ps_char31_s2",
+      "ps_char31_s3"
+    ],
+    "defaultCostume": "cos_char31_default",
+    "storyRoute": "route_char31",
+    "obtainableBy": [
+      "gacha"
+    ]
+  },
+  {
+    "id": "char32_tamamo_fox",
+    "name": "loc:char/char32_tamamo_fox.name",
+    "rarity": "SSR",
+    "role": "area",
+    "battle": {
+      "cost": 490,
+      "cooldownSec": 8.5,
+      "hp": 1180,
+      "atk": 185,
+      "range": 280,
+      "attackIntervalSec": 2.1,
+      "moveSpeed": 8,
+      "knockbacks": 4,
+      "target": "area",
+      "traits": [],
+      "growthCurve": "curve_standard",
+      "skill": {
+        "id": "skill_tamamo_foxfire",
+        "name": "九尾狐火",
+        "chargeSec": 19.0,
+        "effectType": "burn",
+        "value": 195,
+        "durationSec": 5.0,
+        "range": 0
+      }
+    },
+    "portraitStages": [
+      "ps_char32_s1",
+      "ps_char32_s2",
+      "ps_char32_s3"
+    ],
+    "defaultCostume": "cos_char32_default",
+    "storyRoute": "route_char32",
+    "obtainableBy": [
+      "gacha"
+    ]
+  },
+  {
+    "id": "char33_lapis_dragon",
+    "name": "loc:char/char33_lapis_dragon.name",
+    "rarity": "SR",
+    "role": "tank",
+    "battle": {
+      "cost": 165,
+      "cooldownSec": 2.5,
+      "hp": 2100,
+      "atk": 30,
+      "range": 110,
+      "attackIntervalSec": 1.2,
+      "moveSpeed": 8,
+      "knockbacks": 2,
+      "target": "single",
+      "traits": [],
+      "growthCurve": "curve_tank",
+      "skill": {
+        "id": "skill_lapis_breath",
+        "name": "蒼龍吐息",
+        "chargeSec": 15.0,
+        "effectType": "cannon",
+        "value": 380,
+        "durationSec": 0.0,
+        "range": 0
+      }
+    },
+    "portraitStages": [
+      "ps_char33_s1",
+      "ps_char33_s2",
+      "ps_char33_s3"
+    ],
+    "defaultCostume": "cos_char33_default",
+    "storyRoute": "route_char33",
+    "obtainableBy": [
+      "gacha"
+    ]
+  },
+  {
+    "id": "char34_shion_teacher",
+    "name": "loc:char/char34_shion_teacher.name",
+    "rarity": "R",
+    "role": "ranged",
+    "battle": {
+      "cost": 260,
+      "cooldownSec": 5.5,
+      "hp": 780,
+      "atk": 98,
+      "range": 270,
+      "attackIntervalSec": 1.7,
+      "moveSpeed": 9,
+      "knockbacks": 3,
+      "target": "single",
+      "traits": [],
+      "growthCurve": "curve_standard",
+      "skill": {
+        "id": "skill_shion_lecture",
+        "name": "戰術解析",
+        "chargeSec": 15.0,
+        "effectType": "slow",
+        "value": 42,
+        "durationSec": 7.0,
+        "range": 0
+      }
+    },
+    "portraitStages": [
+      "ps_char34_s1",
+      "ps_char34_s2",
+      "ps_char34_s3"
+    ],
+    "defaultCostume": "cos_char34_default",
+    "storyRoute": "route_char34",
+    "obtainableBy": [
+      "gacha"
+    ]
+  },
+  {
+    "id": "char35_nana_gal_gamer",
+    "name": "loc:char/char35_nana_gal_gamer.name",
+    "rarity": "R",
+    "role": "ranged",
+    "battle": {
+      "cost": 260,
+      "cooldownSec": 5.5,
+      "hp": 780,
+      "atk": 98,
+      "range": 270,
+      "attackIntervalSec": 1.7,
+      "moveSpeed": 9,
+      "knockbacks": 3,
+      "target": "single",
+      "traits": [],
+      "growthCurve": "curve_standard",
+      "skill": {
+        "id": "skill_nana_overclock",
+        "name": "超頻爆發",
+        "chargeSec": 15.0,
+        "effectType": "buff_atk",
+        "value": 47,
+        "durationSec": 8.0,
+        "range": 0
+      }
+    },
+    "portraitStages": [
+      "ps_char35_s1",
+      "ps_char35_s2",
+      "ps_char35_s3"
+    ],
+    "defaultCostume": "cos_char35_default",
+    "storyRoute": "route_char35",
+    "obtainableBy": [
+      "gacha"
+    ]
+  },
+  {
+    "id": "char36_clara_healer",
+    "name": "loc:char/char36_clara_healer.name",
+    "rarity": "SR",
+    "role": "ranged",
+    "battle": {
+      "cost": 320,
+      "cooldownSec": 6.0,
+      "hp": 860,
+      "atk": 135,
+      "range": 300,
+      "attackIntervalSec": 1.6,
+      "moveSpeed": 9,
+      "knockbacks": 3,
+      "target": "single",
+      "traits": [
+        "healer"
+      ],
+      "growthCurve": "curve_standard",
+      "skill": {
+        "id": "skill_clara_bloom",
+        "name": "聖花綻放",
+        "chargeSec": 15.0,
+        "effectType": "heal",
+        "value": 420,
+        "durationSec": 0.0,
+        "range": 0
+      }
+    },
+    "portraitStages": [
+      "ps_char36_s1",
+      "ps_char36_s2",
+      "ps_char36_s3"
+    ],
+    "defaultCostume": "cos_char36_default",
+    "storyRoute": "route_char36",
+    "obtainableBy": [
+      "gacha"
+    ]
+  },
+  {
+    "id": "char37_tomo_tomboy",
+    "name": "loc:char/char37_tomo_tomboy.name",
+    "rarity": "R",
+    "role": "melee",
+    "battle": {
+      "cost": 95,
+      "cooldownSec": 2.0,
+      "hp": 620,
+      "atk": 78,
+      "range": 100,
+      "attackIntervalSec": 0.85,
+      "moveSpeed": 15,
+      "knockbacks": 1,
+      "target": "single",
+      "traits": [],
+      "growthCurve": "curve_standard",
+      "skill": {
+        "id": "skill_tomo_tackle",
+        "name": "全力突襲",
+        "chargeSec": 12.0,
+        "effectType": "stun",
+        "value": 85,
+        "durationSec": 3.0,
+        "range": 0
+      }
+    },
+    "portraitStages": [
+      "ps_char37_s1",
+      "ps_char37_s2",
+      "ps_char37_s3"
+    ],
+    "defaultCostume": "cos_char37_default",
+    "storyRoute": "route_char37",
+    "obtainableBy": [
+      "gacha"
+    ]
+  },
+  {
+    "id": "char38_kaguya_princess",
+    "name": "loc:char/char38_kaguya_princess.name",
+    "rarity": "SSR",
+    "role": "area",
+    "battle": {
+      "cost": 490,
+      "cooldownSec": 8.5,
+      "hp": 1180,
+      "atk": 185,
+      "range": 280,
+      "attackIntervalSec": 2.1,
+      "moveSpeed": 8,
+      "knockbacks": 4,
+      "target": "area",
+      "traits": [
+        "anti_flying"
+      ],
+      "growthCurve": "curve_standard",
+      "skill": {
+        "id": "skill_kaguya_moonfall",
+        "name": "月輪降臨",
+        "chargeSec": 19.0,
+        "effectType": "slow",
+        "value": 57,
+        "durationSec": 7.0,
+        "range": 0
+      }
+    },
+    "portraitStages": [
+      "ps_char38_s1",
+      "ps_char38_s2",
+      "ps_char38_s3"
+    ],
+    "defaultCostume": "cos_char38_default",
+    "storyRoute": "route_char38",
+    "obtainableBy": [
+      "gacha"
+    ]
+  },
+  {
+    "id": "char39_mercy_doctor",
+    "name": "loc:char/char39_mercy_doctor.name",
+    "rarity": "SR",
+    "role": "ranged",
+    "battle": {
+      "cost": 320,
+      "cooldownSec": 6.0,
+      "hp": 860,
+      "atk": 135,
+      "range": 300,
+      "attackIntervalSec": 1.6,
+      "moveSpeed": 9,
+      "knockbacks": 3,
+      "target": "single",
+      "traits": [
+        "healer"
+      ],
+      "growthCurve": "curve_standard",
+      "skill": {
+        "id": "skill_mercy_triage",
+        "name": "緊急急救",
+        "chargeSec": 15.0,
+        "effectType": "heal",
+        "value": 420,
+        "durationSec": 0.0,
+        "range": 0
+      }
+    },
+    "portraitStages": [
+      "ps_char39_s1",
+      "ps_char39_s2",
+      "ps_char39_s3"
+    ],
+    "defaultCostume": "cos_char39_default",
+    "storyRoute": "route_char39",
+    "obtainableBy": [
+      "gacha"
+    ]
+  },
+  {
+    "id": "char40_sylvia_sniper",
+    "name": "loc:char/char40_sylvia_sniper.name",
+    "rarity": "SR",
+    "role": "ranged",
+    "battle": {
+      "cost": 320,
+      "cooldownSec": 6.0,
+      "hp": 860,
+      "atk": 135,
+      "range": 300,
+      "attackIntervalSec": 1.6,
+      "moveSpeed": 9,
+      "knockbacks": 3,
+      "target": "single",
+      "traits": [
+        "anti_flying"
+      ],
+      "growthCurve": "curve_standard",
+      "skill": {
+        "id": "skill_sylvia_headshot",
+        "name": "零度貫穿彈",
+        "chargeSec": 15.0,
+        "effectType": "cannon",
+        "value": 380,
+        "durationSec": 0.0,
+        "range": 0
+      }
+    },
+    "portraitStages": [
+      "ps_char40_s1",
+      "ps_char40_s2",
+      "ps_char40_s3"
+    ],
+    "defaultCostume": "cos_char40_default",
+    "storyRoute": "route_char40",
+    "obtainableBy": [
+      "gacha"
+    ]
+  },
+  {
+    "id": "char41_minami_lifeguard",
+    "name": "loc:char/char41_minami_lifeguard.name",
+    "rarity": "R",
+    "role": "tank",
+    "battle": {
+      "cost": 110,
+      "cooldownSec": 2.0,
+      "hp": 1450,
+      "atk": 22,
+      "range": 105,
+      "attackIntervalSec": 1.2,
+      "moveSpeed": 9,
+      "knockbacks": 1,
+      "target": "single",
+      "traits": [
+        "healer"
+      ],
+      "growthCurve": "curve_tank",
+      "skill": {
+        "id": "skill_minami_wave",
+        "name": "海風援護",
+        "chargeSec": 14.0,
+        "effectType": "heal",
+        "value": 357,
+        "durationSec": 0.0,
+        "range": 0
+      }
+    },
+    "portraitStages": [
+      "ps_char41_s1",
+      "ps_char41_s2",
+      "ps_char41_s3"
+    ],
+    "defaultCostume": "cos_char41_default",
+    "storyRoute": "route_char41",
+    "obtainableBy": [
+      "gacha"
+    ]
+  },
+  {
+    "id": "char42_roxanne_pirate",
+    "name": "loc:char/char42_roxanne_pirate.name",
+    "rarity": "SR",
+    "role": "melee",
+    "battle": {
+      "cost": 135,
+      "cooldownSec": 2.5,
+      "hp": 820,
+      "atk": 95,
+      "range": 115,
+      "attackIntervalSec": 0.9,
+      "moveSpeed": 14,
+      "knockbacks": 2,
+      "target": "single",
+      "traits": [],
+      "growthCurve": "curve_standard",
+      "skill": {
+        "id": "skill_roxanne_broadside",
+        "name": "黑帆齊射",
+        "chargeSec": 13.0,
+        "effectType": "cannon",
+        "value": 380,
+        "durationSec": 0.0,
+        "range": 0
+      }
+    },
+    "portraitStages": [
+      "ps_char42_s1",
+      "ps_char42_s2",
+      "ps_char42_s3"
+    ],
+    "defaultCostume": "cos_char42_default",
+    "storyRoute": "route_char42",
+    "obtainableBy": [
+      "gacha"
+    ]
+  },
+  {
+    "id": "char43_tsubaki_geisha",
+    "name": "loc:char/char43_tsubaki_geisha.name",
+    "rarity": "SR",
+    "role": "area",
+    "battle": {
+      "cost": 340,
+      "cooldownSec": 6.5,
+      "hp": 920,
+      "atk": 120,
+      "range": 240,
+      "attackIntervalSec": 2.2,
+      "moveSpeed": 8,
+      "knockbacks": 3,
+      "target": "area",
+      "traits": [],
+      "growthCurve": "curve_standard",
+      "skill": {
+        "id": "skill_tsubaki_petal",
+        "name": "落椿魅影",
+        "chargeSec": 15.0,
+        "effectType": "slow",
+        "value": 50,
+        "durationSec": 7.0,
+        "range": 0
+      }
+    },
+    "portraitStages": [
+      "ps_char43_s1",
+      "ps_char43_s2",
+      "ps_char43_s3"
+    ],
+    "defaultCostume": "cos_char43_default",
+    "storyRoute": "route_char43",
+    "obtainableBy": [
+      "gacha"
+    ]
+  },
+  {
+    "id": "char44_fiona_blacksmith",
+    "name": "loc:char/char44_fiona_blacksmith.name",
+    "rarity": "R",
+    "role": "tank",
+    "battle": {
+      "cost": 110,
+      "cooldownSec": 2.0,
+      "hp": 1450,
+      "atk": 22,
+      "range": 105,
+      "attackIntervalSec": 1.2,
+      "moveSpeed": 9,
+      "knockbacks": 1,
+      "target": "single",
+      "traits": [],
+      "growthCurve": "curve_tank",
+      "skill": {
+        "id": "skill_fiona_forge",
+        "name": "熾炎鍛鑄",
+        "chargeSec": 14.0,
+        "effectType": "buff_atk",
+        "value": 47,
+        "durationSec": 8.0,
+        "range": 0
+      }
+    },
+    "portraitStages": [
+      "ps_char44_s1",
+      "ps_char44_s2",
+      "ps_char44_s3"
+    ],
+    "defaultCostume": "cos_char44_default",
+    "storyRoute": "route_char44",
+    "obtainableBy": [
+      "gacha"
+    ]
+  },
+  {
+    "id": "char45_lumi_snow",
+    "name": "loc:char/char45_lumi_snow.name",
+    "rarity": "SR",
+    "role": "area",
+    "battle": {
+      "cost": 340,
+      "cooldownSec": 6.5,
+      "hp": 920,
+      "atk": 120,
+      "range": 240,
+      "attackIntervalSec": 2.2,
+      "moveSpeed": 8,
+      "knockbacks": 3,
+      "target": "area",
+      "traits": [],
+      "growthCurve": "curve_standard",
+      "skill": {
+        "id": "skill_lumi_blizzard",
+        "name": "白銀吹雪",
+        "chargeSec": 15.0,
+        "effectType": "slow",
+        "value": 50,
+        "durationSec": 7.0,
+        "range": 0
+      }
+    },
+    "portraitStages": [
+      "ps_char45_s1",
+      "ps_char45_s2",
+      "ps_char45_s3"
+    ],
+    "defaultCostume": "cos_char45_default",
+    "storyRoute": "route_char45",
+    "obtainableBy": [
+      "gacha"
+    ]
+  },
+  {
+    "id": "char46_amber_adventurer",
+    "name": "loc:char/char46_amber_adventurer.name",
+    "rarity": "R",
+    "role": "melee",
+    "battle": {
+      "cost": 95,
+      "cooldownSec": 2.0,
+      "hp": 620,
+      "atk": 78,
+      "range": 100,
+      "attackIntervalSec": 0.85,
+      "moveSpeed": 15,
+      "knockbacks": 1,
+      "target": "single",
+      "traits": [],
+      "growthCurve": "curve_standard",
+      "skill": {
+        "id": "skill_amber_spark",
+        "name": "勇氣火花",
+        "chargeSec": 12.0,
+        "effectType": "buff_atk",
+        "value": 47,
+        "durationSec": 8.0,
+        "range": 0
+      }
+    },
+    "portraitStages": [
+      "ps_char46_s1",
+      "ps_char46_s2",
+      "ps_char46_s3"
+    ],
+    "defaultCostume": "cos_char46_default",
+    "storyRoute": "route_char46",
+    "obtainableBy": [
+      "gacha"
+    ]
+  },
+  {
+    "id": "char47_penelope_puppeteer",
+    "name": "loc:char/char47_penelope_puppeteer.name",
+    "rarity": "SR",
+    "role": "area",
+    "battle": {
+      "cost": 340,
+      "cooldownSec": 6.5,
+      "hp": 920,
+      "atk": 120,
+      "range": 240,
+      "attackIntervalSec": 2.2,
+      "moveSpeed": 8,
+      "knockbacks": 3,
+      "target": "area",
+      "traits": [],
+      "growthCurve": "curve_standard",
+      "skill": {
+        "id": "skill_penelope_strings",
+        "name": "絲線束縛",
+        "chargeSec": 15.0,
+        "effectType": "poison",
+        "value": 45,
+        "durationSec": 6.0,
+        "range": 0
+      }
+    },
+    "portraitStages": [
+      "ps_char47_s1",
+      "ps_char47_s2",
+      "ps_char47_s3"
+    ],
+    "defaultCostume": "cos_char47_default",
+    "storyRoute": "route_char47",
+    "obtainableBy": [
+      "gacha"
+    ]
+  },
+  {
+    "id": "char48_rinne_reaper",
+    "name": "loc:char/char48_rinne_reaper.name",
+    "rarity": "SR",
+    "role": "melee",
+    "battle": {
+      "cost": 135,
+      "cooldownSec": 2.5,
+      "hp": 820,
+      "atk": 95,
+      "range": 115,
+      "attackIntervalSec": 0.9,
+      "moveSpeed": 14,
+      "knockbacks": 2,
+      "target": "single",
+      "traits": [],
+      "growthCurve": "curve_standard",
+      "skill": {
+        "id": "skill_rinne_scythe",
+        "name": "冥界收割",
+        "chargeSec": 13.0,
+        "effectType": "poison",
+        "value": 45,
+        "durationSec": 6.0,
+        "range": 0
+      }
+    },
+    "portraitStages": [
+      "ps_char48_s1",
+      "ps_char48_s2",
+      "ps_char48_s3"
+    ],
+    "defaultCostume": "cos_char48_default",
+    "storyRoute": "route_char48",
+    "obtainableBy": [
+      "gacha"
+    ]
+  },
+  {
+    "id": "char49_cynthia_astrologer",
+    "name": "loc:char/char49_cynthia_astrologer.name",
+    "rarity": "SR",
+    "role": "ranged",
+    "battle": {
+      "cost": 320,
+      "cooldownSec": 6.0,
+      "hp": 860,
+      "atk": 135,
+      "range": 300,
+      "attackIntervalSec": 1.6,
+      "moveSpeed": 9,
+      "knockbacks": 3,
+      "target": "single",
+      "traits": [
+        "anti_flying"
+      ],
+      "growthCurve": "curve_standard",
+      "skill": {
+        "id": "skill_cynthia_astral",
+        "name": "星辰墜落",
+        "chargeSec": 15.0,
+        "effectType": "stun",
+        "value": 100,
+        "durationSec": 3.0,
+        "range": 0
+      }
+    },
+    "portraitStages": [
+      "ps_char49_s1",
+      "ps_char49_s2",
+      "ps_char49_s3"
+    ],
+    "defaultCostume": "cos_char49_default",
+    "storyRoute": "route_char49",
+    "obtainableBy": [
+      "gacha"
+    ]
+  },
+  {
+    "id": "char50_aurora_goddess",
+    "name": "loc:char/char50_aurora_goddess.name",
+    "rarity": "SSR",
+    "role": "area",
+    "battle": {
+      "cost": 490,
+      "cooldownSec": 8.5,
+      "hp": 1180,
+      "atk": 185,
+      "range": 280,
+      "attackIntervalSec": 2.1,
+      "moveSpeed": 8,
+      "knockbacks": 4,
+      "target": "area",
+      "traits": [
+        "anti_flying",
+        "healer"
+      ],
+      "growthCurve": "curve_standard",
+      "skill": {
+        "id": "skill_aurora_dawn",
+        "name": "極光創世曲",
+        "chargeSec": 19.0,
+        "effectType": "heal",
+        "value": 483,
+        "durationSec": 0.0,
+        "range": 0
+      }
+    },
+    "portraitStages": [
+      "ps_char50_s1",
+      "ps_char50_s2",
+      "ps_char50_s3"
+    ],
+    "defaultCostume": "cos_char50_default",
+    "storyRoute": "route_char50",
+    "obtainableBy": [
+      "gacha"
+    ]
   }
 ]

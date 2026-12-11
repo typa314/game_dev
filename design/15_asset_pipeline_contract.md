@@ -18,22 +18,21 @@ ui/... , bgm/... , se/... , voice/{charId}/{lineId}
 ## 2. Manifest（對接的核心）
 在 `data/asset_manifest.csv` 中，每一列對應一個資產：
 
-| key | source（F:\game 底下的原檔路徑） | rating | status | note |
+| key | source（F:\game 底下的原檔路徑，方案 C 角色優先結構） | rating | status | note |
 |---|---|---|---|---|
-| char/char01_claire/portrait/ps_char01_s1/stand | sample/anime/characters_roster/anime_char01_claire_tsundere_stand_fullbody.png | G | draft | 需要去背 |
-| char/char01_claire/portrait/cos_char01_academy/stand | sample/anime/characters_roster/anime_char01_claire_outfit2_academy_cardigan.png | G | draft | |
-| cg/cg_char01_t3_01 | sample/anime/tier3_climax_poses/anime_tier3_char01_claire_pony.png | R18 | draft | |
+| char/char01_claire/portrait/ps_char01_s1/stand | assets/characters/char01_claire/portraits/char01_claire_portrait_stand_cutout.png | G | draft | S1去背立繪 |
+| char/char01_claire/portrait/cos_char01_academy/stand | assets/characters/char01_claire/ref/char01_claire_ref_outfit2_academy_cardigan.png | G | draft | |
+| cg/cg_char01_t3_01 | assets/characters/char01_claire/cg_r18/char01_claire_cg_t3_sitting_spread_tease_w52_v2_s26120823.png | R18 | final | |
 
 - `status`：`placeholder` → `draft`（可以進遊戲測試）→ `final`（可以發行）。發行建置時，只要還有 `draft` 就跳出警告；有 `placeholder` 就讓建置失敗。
 - **匯入腳本** `tools/import_assets.py`：讀取 manifest → 轉檔（縮放到目標尺寸、PNG 壓縮）→ 依 rating 複製到 `client/Assets/Game/Content/content_{g|r15|r18}/` → 產生 Addressables 的 key 對照表。
-- **分級以 manifest 為準**，而且**匯入腳本會依來源資料夾強制檢查下限**：
+- **分級以 manifest 為準**，而且**匯入腳本與驗證器會依來源資料夾強制檢查下限**：
 
 | 來源資料夾 | 最低 rating |
 |---|---|
-| `tier1_dating/` | G（需人工確認） |
-| `tier2_tease/` | **R18**（內容含露點） |
-| `tier3_climax_poses/`、`tier4_aftermath/` | **R18** |
-| `characters_roster/` | G（需人工確認） |
+| `assets/characters/<char_id>/ref/`、`portraits/`、`battle/`、`cg_g/` | G（需人工確認） |
+| `assets/characters/<char_id>/cg_r18/`（含舊版 `tier2_tease/`、`tier3_climax_poses/`、`tier4_aftermath/`） | **R18**（強制 DLC 隔離） |
+| `assets/shared/` | G（需人工確認） |
 
   如果 manifest 標示的分級低於資料夾的下限，匯入就會失敗。這可以防止 R18 素材被標錯分級，誤放進本體。
 

@@ -26,6 +26,7 @@ namespace Game.Domain.Battle
         private List<BattleCommand> _replay;                 // 回放模式：預先排定的指令（已依 tick 穩定排序）
         private int _replayIndex;
         private readonly List<WaveState> _waves = new List<WaveState>();
+        private readonly bool[] _deployableSlots;
         private readonly int[] _cooldowns;
         private readonly int[] _skillCharges;
         private int _lastAllyBaseHpCrossed;
@@ -60,6 +61,7 @@ namespace Game.Domain.Battle
             _rules = setup.Rules;
             _tps = _rules.TicksPerSecond;
             _lengthMilli = (long)setup.Stage.Length * 1000;
+            _deployableSlots = new bool[setup.Team.Count];
             _cooldowns = new int[setup.Team.Count];
             _skillCharges = new int[setup.Team.Count];
             TickEvents = _tickEvents;
@@ -75,6 +77,14 @@ namespace Game.Domain.Battle
             CannonFullTicks = UnitTemplate.SecToTicks(_rules.CannonChargeSec, _tps);
 
             foreach (WaveDef w in setup.Stage.Waves) _waves.Add(new WaveState(w, _tps));
+            var teamIds = new HashSet<string>(StringComparer.Ordinal);
+            for (int slot = 0; slot < setup.Team.Count; slot++)
+            {
+                UnitTemplate member = setup.Team[slot];
+                if (member == null || !teamIds.Add(member.Id)) continue;
+                _deployableSlots[slot] = true;
+                if (setup.DeployTeamAtStart && Deploys < _rules.MaxUnitsPerSide) DeployAlly(slot, member);
+            }
         }
 
         // ---- 輸入 ----
@@ -87,20 +97,33 @@ namespace Game.Domain.Battle
 
         public bool CanDeploy(int slot)
         {
-            if (slot < 0 || slot >= _setup.Team.Count) return false;
+            if (slot < 0 || slot >= _deployableSlots.Length || !_deployableSlots[slot]) return false;
             UnitTemplate t = _setup.Team[slot];
-            return t != null && _cooldowns[slot] == 0 && EnergyMilli >= (long)t.Cost * 1000 && CountSide(Side.Ally) < _rules.MaxUnitsPerSide;
+            return _cooldowns[slot] == 0 && EnergyMilli >= (long)t.Cost * 1000
+                && !HasAliveUnitInSlot(slot) && CountSide(Side.Ally) < _rules.MaxUnitsPerSide;
         }
 
-        public int CooldownOf(int slot) { return _cooldowns[slot]; }
+        public int CooldownOf(int slot) { return (slot >= 0 && slot < _cooldowns.Length) ? _cooldowns[slot] : 0; }
 
         public int SkillChargeOf(int slot) { return (slot >= 0 && slot < _skillCharges.Length) ? _skillCharges[slot] : 0; }
         public int SkillFullTicksOf(int slot) { return (slot >= 0 && slot < _setup.Team.Count && _setup.Team[slot] != null) ? _setup.Team[slot].SkillChargeTicks : 0; }
+        public bool HasAliveUnitInSlot(int slot)
+        {
+            if (slot < 0 || slot >= _setup.Team.Count) return false;
+            for (int i = 0; i < _units.Count; i++)
+            {
+                BattleUnit u = _units[i];
+                if (u.Alive && u.Side == Side.Ally && u.Slot == slot) return true;
+            }
+            return false;
+        }
         public bool IsSkillReady(int slot)
         {
             if (slot < 0 || slot >= _setup.Team.Count) return false;
             UnitTemplate t = _setup.Team[slot];
-            return t != null && t.Skill != null && _skillCharges[slot] >= t.SkillChargeTicks;
+            return t != null && t.Skill != null && t.SkillChargeTicks > 0
+                && HasAliveUnitInSlot(slot)
+                && _skillCharges[slot] >= t.SkillChargeTicks;
         }
 
         /// <summary>
@@ -129,8 +152,20 @@ namespace Game.Domain.Battle
             SpawnWaves();
             UpdateUnits();
             _units.RemoveAll(u => !u.Alive);
+            ResetDeadSlotSkillCharges();
             CheckOutcome();
             Tick++;
+        }
+
+        private void ResetDeadSlotSkillCharges()
+        {
+            for (int i = 0; i < _skillCharges.Length; i++)
+            {
+                if (_skillCharges[i] > 0 && !HasAliveUnitInSlot(i))
+                {
+                    _skillCharges[i] = 0;
+                }
+            }
         }
 
         /// <summary>回放：從頭跑到結束，回傳結果。</summary>
@@ -194,9 +229,7 @@ namespace Game.Domain.Battle
                     if (!CanDeploy(c.Slot)) return false;
                     UnitTemplate t = _setup.Team[c.Slot];
                     EnergyMilli -= (long)t.Cost * 1000;
-                    _cooldowns[c.Slot] = t.CooldownTicks;
-                    BattleUnit u = Spawn(Side.Ally, t, 0);
-                    Deploys++;
+                    BattleUnit u = DeployAlly(c.Slot, t);
                     Emit(BattleEventType.Deploy, u, c.Slot);
                     return true;
                 }
@@ -243,8 +276,21 @@ namespace Game.Domain.Battle
             if (CannonChargeTicks < CannonFullTicks) CannonChargeTicks++;
             for (int i = 0; i < _skillCharges.Length; i++)
             {
-                if (_setup.Team[i] != null && _skillCharges[i] < _setup.Team[i].SkillChargeTicks)
-                    _skillCharges[i]++;
+                UnitTemplate t = _setup.Team[i];
+                if (t == null || t.Skill == null || t.SkillChargeTicks <= 0)
+                {
+                    _skillCharges[i] = 0;
+                    continue;
+                }
+                if (HasAliveUnitInSlot(i))
+                {
+                    if (_skillCharges[i] < t.SkillChargeTicks)
+                        _skillCharges[i]++;
+                }
+                else
+                {
+                    _skillCharges[i] = 0;
+                }
             }
         }
 
@@ -309,6 +355,7 @@ namespace Game.Domain.Battle
                     if (u.PoisonTicks > 0) dot += Math.Max(1, u.PoisonDmgPerSec / 2);
                     if (u.BurnTicks > 0) dot += Math.Max(1, u.BurnDmgPerSec / 2);
                     if (dot > 0) Damage(u, dot, false);
+                    if (!u.Alive) continue;
                 }
                 if (u.PoisonTicks > 0) u.PoisonTicks--;
                 if (u.BurnTicks > 0) u.BurnTicks--;
@@ -469,11 +516,16 @@ namespace Game.Domain.Battle
 
             int prevHp = targetSide == Side.Enemy ? EnemyBaseHp : AllyBaseHp;
             int maxHp = targetSide == Side.Enemy ? EnemyBaseMaxHp : AllyBaseMaxHp;
+            int dmg = u.T.Atk;
+            if (u.AtkBuffTicks > 0 && u.AtkBuffPct > 0)
+            {
+                dmg = dmg * (100 + u.AtkBuffPct) / 100;
+            }
 
-            if (u.Side == Side.Ally) EnemyBaseHp = Math.Max(0, EnemyBaseHp - u.T.Atk);
-            else AllyBaseHp = Math.Max(0, AllyBaseHp - u.T.Atk);
+            if (u.Side == Side.Ally) EnemyBaseHp = Math.Max(0, EnemyBaseHp - dmg);
+            else AllyBaseHp = Math.Max(0, AllyBaseHp - dmg);
 
-            TickEvents.Add(new BattleEvent { Type = BattleEventType.BaseHit, Uid = u.Uid, Side = u.Side, X = u.X, Value = u.T.Atk });
+            TickEvents.Add(new BattleEvent { Type = BattleEventType.BaseHit, Uid = u.Uid, Side = u.Side, X = u.X, Value = dmg });
 
             // 主堡控場反擊 (Base CC: 每損失 20% 血量爆發一次衝擊波震退敵軍)
             if (traits != null && traits.Count > 0 && maxHp > 0)
@@ -525,7 +577,18 @@ namespace Game.Domain.Battle
             CharacterSkillDef sk = t.Skill;
             if (sk == null) return;
 
-            TickEvents.Add(new BattleEvent { Type = BattleEventType.SkillCast, Side = Side.Ally, Value = slot });
+            long casterX = 0;
+            int casterUid = 0;
+            for (int i = 0; i < _units.Count; i++)
+            {
+                BattleUnit u = _units[i];
+                if (u.Alive && u.Side == Side.Ally && u.Slot == slot && u.X >= casterX)
+                {
+                    casterX = u.X;
+                    casterUid = u.Uid;
+                }
+            }
+            TickEvents.Add(new BattleEvent { Type = BattleEventType.SkillCast, Uid = casterUid, Side = Side.Ally, X = casterX, Value = slot });
 
             switch (sk.EffectType)
             {
@@ -545,11 +608,12 @@ namespace Game.Domain.Battle
                     foreach (BattleUnit a in _units)
                     {
                         if (!a.Alive || a.Side != Side.Ally) continue;
+                        int before = a.Hp;
                         a.Hp = Math.Min(a.T.Hp, a.Hp + sk.Value);
                         a.SlowTicks = 0;
                         a.PoisonTicks = 0;
                         a.BurnTicks = 0;
-                        TickEvents.Add(new BattleEvent { Type = BattleEventType.Heal, Uid = a.Uid, Side = Side.Ally, Value = sk.Value });
+                        TickEvents.Add(new BattleEvent { Type = BattleEventType.Heal, Effect = BattleEffect.Heal, Uid = a.Uid, Side = Side.Ally, X = a.X, Value = a.Hp - before });
                     }
                     break;
                 }
@@ -561,7 +625,7 @@ namespace Game.Domain.Battle
                         if (!a.Alive || a.Side != Side.Ally) continue;
                         a.AtkBuffTicks = durTicks;
                         a.AtkBuffPct = sk.Value;
-                        TickEvents.Add(new BattleEvent { Type = BattleEventType.StatusApply, Uid = a.Uid, Side = Side.Ally, Value = sk.Value });
+                        TickEvents.Add(new BattleEvent { Type = BattleEventType.StatusApply, Effect = BattleEffect.AttackUp, Uid = a.Uid, Side = Side.Ally, X = a.X, Value = sk.Value });
                     }
                     break;
                 }
@@ -574,7 +638,7 @@ namespace Game.Domain.Battle
                         if (!e.Alive || e.Side != Side.Enemy || e.X > reach) continue;
                         e.SlowTicks = durTicks;
                         e.SlowPct = sk.Value > 0 ? sk.Value : 50;
-                        TickEvents.Add(new BattleEvent { Type = BattleEventType.StatusApply, Uid = e.Uid, Side = Side.Enemy, Value = e.SlowPct });
+                        TickEvents.Add(new BattleEvent { Type = BattleEventType.StatusApply, Effect = BattleEffect.Slow, Uid = e.Uid, Side = Side.Enemy, X = e.X, Value = e.SlowPct });
                     }
                     break;
                 }
@@ -587,7 +651,7 @@ namespace Game.Domain.Battle
                         if (!e.Alive || e.Side != Side.Enemy || e.X > reach) continue;
                         e.PoisonTicks = durTicks;
                         e.PoisonDmgPerSec = sk.Value > 0 ? sk.Value : 40;
-                        TickEvents.Add(new BattleEvent { Type = BattleEventType.StatusApply, Uid = e.Uid, Side = Side.Enemy, Value = e.PoisonDmgPerSec });
+                        TickEvents.Add(new BattleEvent { Type = BattleEventType.StatusApply, Effect = BattleEffect.Poison, Uid = e.Uid, Side = Side.Enemy, X = e.X, Value = e.PoisonDmgPerSec });
                     }
                     break;
                 }
@@ -599,9 +663,10 @@ namespace Game.Domain.Battle
                     {
                         if (!e.Alive || e.Side != Side.Enemy || e.X > reach) continue;
                         Damage(e, sk.Value, false);
+                        if (!e.Alive) continue;
                         e.BurnTicks = durTicks;
                         e.BurnDmgPerSec = Math.Max(10, sk.Value / 3);
-                        TickEvents.Add(new BattleEvent { Type = BattleEventType.StatusApply, Uid = e.Uid, Side = Side.Enemy, Value = e.BurnDmgPerSec });
+                        TickEvents.Add(new BattleEvent { Type = BattleEventType.StatusApply, Effect = BattleEffect.Burn, Uid = e.Uid, Side = Side.Enemy, X = e.X, Value = e.BurnDmgPerSec });
                     }
                     break;
                 }
@@ -613,7 +678,7 @@ namespace Game.Domain.Battle
                     {
                         if (!e.Alive || e.Side != Side.Enemy || e.X > reach) continue;
                         e.StunTicks = Math.Max(e.StunTicks, durTicks);
-                        TickEvents.Add(new BattleEvent { Type = BattleEventType.StatusApply, Uid = e.Uid, Side = Side.Enemy, Value = durTicks });
+                        TickEvents.Add(new BattleEvent { Type = BattleEventType.StatusApply, Effect = BattleEffect.Stun, Uid = e.Uid, Side = Side.Enemy, X = e.X, Value = durTicks });
                     }
                     break;
                 }
@@ -679,9 +744,16 @@ namespace Game.Domain.Battle
             }
         }
 
-        private BattleUnit Spawn(Side side, UnitTemplate t, long x)
+        private BattleUnit DeployAlly(int slot, UnitTemplate template)
         {
-            var u = new BattleUnit { Uid = _nextUid++, Side = side, T = t, X = x, Hp = t.Hp, HealTimer = t.AttackIntervalTicks };
+            _cooldowns[slot] = template.CooldownTicks;
+            Deploys++;
+            return Spawn(Side.Ally, template, 0, slot);
+        }
+
+        private BattleUnit Spawn(Side side, UnitTemplate t, long x, int slot = -1)
+        {
+            var u = new BattleUnit { Uid = _nextUid++, Slot = slot, Side = side, T = t, X = x, Hp = t.Hp, HealTimer = t.AttackIntervalTicks };
             _units.Add(u);
             return u;
         }

@@ -1,0 +1,54 @@
+[node Start]
+command bg scene_lobby_default
+command show char01_claire
+command bgm bgm/story_calm
+command expr char01_claire shy
+command voice char01_claire/tap_2
+line route_char01_ch5_l01 Claire story.route_char01_ch5.01
+line route_char01_ch5_l02 Claire story.route_char01_ch5.02
+line route_char01_ch5_l03 Claire story.route_char01_ch5.03
+line route_char01_ch5_l04 Claire story.route_char01_ch5.04
+line route_char01_ch5_l05 Claire story.route_char01_ch5.05
+line route_char01_ch5_l06 Claire story.route_char01_ch5.06
+command expr char01_claire smile
+option story.route_char01_ch5.opt_a -> route_char01_ch5_A
+option story.route_char01_ch5.opt_b -> route_char01_ch5_B
+
+[node route_char01_ch5_A]
+set route_char01_ch5_choice = 1
+command expr char01_claire seduce
+command se se/battle_win
+command cg cg_char01_claire_ssr
+line route_char01_ch5_a1 Claire story.route_char01_ch5.a1
+line route_char01_ch5_a2 Claire story.route_char01_ch5.a2
+command affection char01_claire 25
+command ending route_char01_good
+jump route_char01_ch5_R18
+
+[node route_char01_ch5_B]
+set route_char01_ch5_choice = 2
+command expr char01_claire smile
+command se se/ui_click
+line route_char01_ch5_b1 Claire story.route_char01_ch5.b1
+line route_char01_ch5_b2 Claire story.route_char01_ch5.b2
+command affection char01_claire 15
+command ending route_char01_normal
+end
+
+[node route_char01_ch5_R18 rating:R18 fallback:route_char01_ch5_Mild]
+command expr char01_claire seduce
+command cg cg_char01_t3_01
+command voice char01_claire/tap_1
+line route_char01_ch5_r18_1 Claire story.route_char01_ch5.r18_01
+command expr char01_claire shy
+line route_char01_ch5_r18_2 Claire story.route_char01_ch5.r18_02
+end
+
+[node route_char01_ch5_Mild]
+command expr char01_claire shy
+command cg cg_char01_claire_ssr
+command voice char01_claire/battle_win
+line route_char01_ch5_mild_1 Claire story.route_char01_ch5.mild_01
+command expr char01_claire smile
+line route_char01_ch5_mild_2 Claire story.route_char01_ch5.mild_02
+end

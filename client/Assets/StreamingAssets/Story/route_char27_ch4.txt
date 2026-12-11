@@ -1,0 +1,33 @@
+[node Start]
+command bg scene_lobby_default
+command show char27_iris_alchemist
+command bgm bgm/battle_01
+command expr char27_iris_alchemist angry
+command se se/battle_alert
+line route_char27_ch4_l01 Iris story.route_char27_ch4.01
+line route_char27_ch4_l02 Iris story.route_char27_ch4.02
+line route_char27_ch4_l03 Iris story.route_char27_ch4.03
+command expr char27_iris_alchemist surprised
+line route_char27_ch4_l04 Iris story.route_char27_ch4.04
+line route_char27_ch4_l05 Iris story.route_char27_ch4.05
+line route_char27_ch4_l06 Iris story.route_char27_ch4.06
+option story.route_char27_ch4.opt_a -> route_char27_ch4_A
+option story.route_char27_ch4.opt_b -> route_char27_ch4_B
+
+[node route_char27_ch4_A]
+set route_char27_ch4_choice = 1
+command expr char27_iris_alchemist smile
+command se se/battle_win
+line route_char27_ch4_a1 Iris story.route_char27_ch4.a1
+line route_char27_ch4_a2 Iris story.route_char27_ch4.a2
+command affection char27_iris_alchemist 25
+end
+
+[node route_char27_ch4_B]
+set route_char27_ch4_choice = 2
+command expr char27_iris_alchemist smile
+command se se/ui_click
+line route_char27_ch4_b1 Iris story.route_char27_ch4.b1
+line route_char27_ch4_b2 Iris story.route_char27_ch4.b2
+command affection char27_iris_alchemist 15
+end

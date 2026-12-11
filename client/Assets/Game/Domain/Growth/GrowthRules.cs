@@ -11,6 +11,7 @@ namespace Game.Domain.Growth
     {
         public int Hp;
         public int Atk;
+        public CharacterSkillDef Skill;
     }
 
     /// <summary>養成公式。設計見 design/06_character_growth_portrait.md。</summary>
@@ -91,7 +92,7 @@ namespace Game.Domain.Growth
             return (int)Math.Min(int.MaxValue, cost);
         }
 
-        public ComputedStats ComputeStats(CharacterDef def, CharacterState s, PortraitStageDef selectedStage)
+        public ComputedStats ComputeStats(CharacterDef def, CharacterState s, PortraitStageDef selectedStage, StatBonus costumes = null)
         {
             int perLevel = 0;
             if (def.Battle.GrowthCurve != null) _cfg.StatCurvePerLevelPct.TryGetValue(def.Battle.GrowthCurve, out perLevel);
@@ -101,8 +102,43 @@ namespace Game.Domain.Growth
             int stageHp = selectedStage != null && selectedStage.StatBonus != null ? selectedStage.StatBonus.HpPct : 0;
             return new ComputedStats
             {
-                Hp = (int)(def.Battle.Hp * levelPct / 100 * (100 + awakenPct + stageHp) / 100),
-                Atk = (int)(def.Battle.Atk * levelPct / 100 * (100 + awakenPct + stageAtk) / 100),
+                Hp = ApplyBonus(def.Battle.Hp * levelPct / 100 * (100 + awakenPct + stageHp) / 100, costumes?.HpPct ?? 0),
+                Atk = ApplyBonus(def.Battle.Atk * levelPct / 100 * (100 + awakenPct + stageAtk) / 100, costumes?.AtkPct ?? 0),
+                Skill = ScaleSkill(def.Battle.Skill, s.Level, costumes?.SkillPct ?? 0),
+            };
+        }
+
+        private static int ApplyBonus(long value, long percent)
+        {
+            return (int)Math.Min(int.MaxValue, value * (100 + percent) / 100);
+        }
+
+        private CharacterSkillDef ScaleSkill(CharacterSkillDef skill, int level, int costumePct)
+        {
+            if (skill == null) return null;
+            long percent = (long)Math.Max(0, _cfg.SkillPowerPerLevelPct) * Math.Max(0, level - 1) + costumePct;
+            int value = skill.Value;
+            double duration = skill.DurationSec;
+            if (skill.EffectType == "stun")
+            {
+                if (percent > 0) duration = (duration > 0 ? duration : 3) * (1 + percent / 100.0);
+            }
+            else if (percent > 0)
+            {
+                if (skill.EffectType == "slow" && value <= 0) value = 50;
+                if (skill.EffectType == "poison" && value <= 0) value = 40;
+                value = ApplyBonus(value, percent);
+                if (skill.EffectType == "slow") value = Math.Min(90, value);
+            }
+            return new CharacterSkillDef
+            {
+                Id = skill.Id,
+                Name = skill.Name,
+                ChargeSec = skill.ChargeSec,
+                EffectType = skill.EffectType,
+                Value = value,
+                DurationSec = duration,
+                Range = skill.Range
             };
         }
 

@@ -1,0 +1,31 @@
+[node Start]
+command bg scene_cafe
+command bgm bgm/cafe
+command show char09_chloe
+command expr char09_chloe smile
+command voice char09_chloe/greeting
+line enc_char09_l01 Chloe story.enc_char09.01
+jump EncChoice_char09
+
+[node EncChoice_char09]
+command expr char09_chloe seduce
+line enc_char09_l02 Chloe story.enc_char09.02
+option story.enc_char09.opt_a -> EncOptA_char09
+option story.enc_char09.opt_b -> EncOptB_char09
+
+[node EncOptA_char09]
+command expr char09_chloe shy
+command se se/ui_confirm
+command voice char09_chloe/tap_1
+command cg cg_char09_chloe_r
+line enc_char09_a1 Chloe story.enc_char09.a1
+command affection char09_chloe 35
+end
+
+[node EncOptB_char09]
+command expr char09_chloe smile
+command se se/ui_confirm
+command voice char09_chloe/tap_2
+line enc_char09_b1 Chloe story.enc_char09.b1
+command give exp_m 2
+end

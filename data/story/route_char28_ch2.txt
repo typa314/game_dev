@@ -1,0 +1,32 @@
+[node Start]
+command bg scene_cafe
+command show char28_beatrice_queen
+command bgm bgm/cafe
+command expr char28_beatrice_queen smile
+line route_char28_ch2_l01 Beatrice story.route_char28_ch2.01
+line route_char28_ch2_l02 Beatrice story.route_char28_ch2.02
+line route_char28_ch2_l03 Beatrice story.route_char28_ch2.03
+command expr char28_beatrice_queen shy
+line route_char28_ch2_l04 Beatrice story.route_char28_ch2.04
+line route_char28_ch2_l05 Beatrice story.route_char28_ch2.05
+line route_char28_ch2_l06 Beatrice story.route_char28_ch2.06
+option story.route_char28_ch2.opt_a -> route_char28_ch2_A
+option story.route_char28_ch2.opt_b -> route_char28_ch2_B
+
+[node route_char28_ch2_A]
+set route_char28_ch2_choice = 1
+command expr char28_beatrice_queen smile
+command se se/ui_confirm
+line route_char28_ch2_a1 Beatrice story.route_char28_ch2.a1
+line route_char28_ch2_a2 Beatrice story.route_char28_ch2.a2
+command affection char28_beatrice_queen 25
+end
+
+[node route_char28_ch2_B]
+set route_char28_ch2_choice = 2
+command expr char28_beatrice_queen smile
+command se se/ui_click
+line route_char28_ch2_b1 Beatrice story.route_char28_ch2.b1
+line route_char28_ch2_b2 Beatrice story.route_char28_ch2.b2
+command affection char28_beatrice_queen 15
+end

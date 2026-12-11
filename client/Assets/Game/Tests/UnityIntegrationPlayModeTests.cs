@@ -2,8 +2,10 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Reflection;
 using Game.Core;
 using Game.Core.Persistence;
+using Game.Core.Platform;
 using Game.Core.Story;
 using Game.Core.Story.MiniScript;
 using Game.Core.UI;
@@ -25,19 +27,20 @@ namespace Game.Tests
     {
         private GameObject _holder;
         private GameBootstrap _bootstrap;
+        private string _profileRoot;
 
         [SetUp]
         public void SetUp()
         {
             GameServices.Clear();
-            string saveDir = Path.Combine(Application.persistentDataPath, "saves");
-            if (Directory.Exists(saveDir))
-            {
-                try { Directory.Delete(saveDir, true); } catch { }
-            }
+            _profileRoot = Path.Combine(Path.GetTempPath(), "game-dev-integration-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(_profileRoot);
 
             _holder = new GameObject("TestBootstrapHolder");
+            _holder.SetActive(false);
             _bootstrap = _holder.AddComponent<GameBootstrap>();
+            _bootstrap.ConfigureForTesting(Path.Combine(Application.streamingAssetsPath, "MasterData"),
+                _profileRoot, () => new NullPlatformService());
             _bootstrap.Boot();
         }
 
@@ -49,11 +52,8 @@ namespace Game.Tests
             {
                 UnityEngine.Object.DestroyImmediate(_holder);
             }
-            string saveDir = Path.Combine(Application.persistentDataPath, "saves");
-            if (Directory.Exists(saveDir))
-            {
-                try { Directory.Delete(saveDir, true); } catch { }
-            }
+            if (_profileRoot != null && Directory.Exists(_profileRoot)) Directory.Delete(_profileRoot, true);
+            _profileRoot = null;
         }
 
         // =========================================================================================
@@ -95,12 +95,17 @@ namespace Game.Tests
             var encRes = core.StartEncounter("spot_park");
             Assert.IsTrue(encRes.Ok, "巧遇應成功執行");
 
-            // 5. 存檔落盤：觸發 SaveIfDirty
+            // Start must resolve an initial screen before autosave is enabled.
+            var title = new GameObject("TitleScreenUI");
+            title.transform.SetParent(_holder.transform, false);
+            title.AddComponent<TitleScreenView>();
+            typeof(GameBootstrap).GetMethod("Start", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(_bootstrap, null);
+            Assert.IsTrue(_bootstrap.CanSaveProfile);
             core.Dirty = true;
             _bootstrap.SaveIfDirty();
 
-            string savePath = Path.Combine(Application.persistentDataPath, "saves", GameBootstrap.ProfileFile);
-            Assert.IsTrue(File.Exists(savePath), "存檔 profile.json 應確實出現在 persistentDataPath");
+            string savePath = Path.Combine(_profileRoot, "saves", GameBootstrap.ProfileFile);
+            Assert.IsTrue(File.Exists(savePath), "存檔 profile.json 應確實出現在隔離測試目錄");
             FileInfo fi = new FileInfo(savePath);
             Assert.IsTrue(fi.Length > 0, "存檔大小應大於 0");
 
@@ -138,11 +143,10 @@ namespace Game.Tests
             int tickCount = 0;
             while (battleRunner.IsRunning && tickCount < maxTicks)
             {
-                // 每隔一定間隔自動點擊升級或出兵
                 if (tickCount % 60 == 0)
                 {
-                    battleRunner.Deploy(0);
-                    battleRunner.UpgradeEnergy();
+                    for (int slot = 0; slot < battleRunner.TeamSnapshot.Count; slot++)
+                        battleRunner.TapSlot(slot);
                 }
 
                 // 呼叫 Step 推進 1 個 tick
@@ -462,7 +466,7 @@ end
             core.Dirty = true;
             _bootstrap.SaveIfDirty();
 
-            string savePath = Path.Combine(Application.persistentDataPath, "saves", GameBootstrap.ProfileFile);
+            string savePath = Path.Combine(_profileRoot, "saves", GameBootstrap.ProfileFile);
             Assert.IsTrue(File.Exists(savePath), "存檔檔案應確實存在於 persistentDataPath");
 
             var loadErrors = new List<string>();
@@ -663,7 +667,7 @@ end
 
             var titleGo = new GameObject("M3_TitleScreen");
             var titleView = titleGo.AddComponent<TitleScreenView>();
-            titleView.Initialize(saveLoadModal, settingsModal);
+            titleView.Initialize(settingsModal);
 
             var lobbyGo = new GameObject("M3_Lobby");
             var lobbyView = lobbyGo.AddComponent<LobbyView>();
@@ -722,8 +726,8 @@ end
                           !string.IsNullOrEmpty(core.Player.Achievements["ach_ch3_clear"].UnlockedAtUtc),
                           "通關 st_3_03 應自動解鎖成就 ach_ch3_clear");
 
-            // 驗證第 3 章關聯角色存在於 MasterData (12 位角色)
-            Assert.AreEqual(12, core.Master.Characters.Count, "MasterData 應包含全部 12 位角色");
+            // 驗證全量角色存在於 MasterData (50 位角色)
+            Assert.AreEqual(50, core.Master.Characters.Count, "MasterData 應包含全部 50 位角色");
             Assert.IsTrue(core.Master.Characters.ContainsKey("char07_kagura"), "Master 應包含角色 char07_kagura");
             Assert.IsTrue(core.Master.Characters.ContainsKey("char08_yuki"), "Master 應包含角色 char08_yuki");
             Assert.IsTrue(core.Master.Characters.ContainsKey("char09_chloe"), "Master 應包含角色 char09_chloe");

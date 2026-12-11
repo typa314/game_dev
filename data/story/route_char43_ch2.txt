@@ -1,0 +1,32 @@
+[node Start]
+command bg scene_cafe
+command show char43_tsubaki_geisha
+command bgm bgm/cafe
+command expr char43_tsubaki_geisha smile
+line route_char43_ch2_l01 Tsubaki story.route_char43_ch2.01
+line route_char43_ch2_l02 Tsubaki story.route_char43_ch2.02
+line route_char43_ch2_l03 Tsubaki story.route_char43_ch2.03
+command expr char43_tsubaki_geisha shy
+line route_char43_ch2_l04 Tsubaki story.route_char43_ch2.04
+line route_char43_ch2_l05 Tsubaki story.route_char43_ch2.05
+line route_char43_ch2_l06 Tsubaki story.route_char43_ch2.06
+option story.route_char43_ch2.opt_a -> route_char43_ch2_A
+option story.route_char43_ch2.opt_b -> route_char43_ch2_B
+
+[node route_char43_ch2_A]
+set route_char43_ch2_choice = 1
+command expr char43_tsubaki_geisha smile
+command se se/ui_confirm
+line route_char43_ch2_a1 Tsubaki story.route_char43_ch2.a1
+line route_char43_ch2_a2 Tsubaki story.route_char43_ch2.a2
+command affection char43_tsubaki_geisha 25
+end
+
+[node route_char43_ch2_B]
+set route_char43_ch2_choice = 2
+command expr char43_tsubaki_geisha smile
+command se se/ui_click
+line route_char43_ch2_b1 Tsubaki story.route_char43_ch2.b1
+line route_char43_ch2_b2 Tsubaki story.route_char43_ch2.b2
+command affection char43_tsubaki_geisha 15
+end

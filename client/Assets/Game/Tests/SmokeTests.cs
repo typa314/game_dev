@@ -37,7 +37,7 @@ namespace Game.Tests
             MasterDatabase m = MasterDataLoader.LoadFromDirectory(TestPaths.MasterDataDir());
             List<string> errors = MasterDataValidator.Validate(m);
             Assert.That(errors, Is.Empty, string.Join("\n", errors));
-            Assert.AreEqual(12, m.Characters.Count);
+            Assert.AreEqual(50, m.Characters.Count);
             Assert.AreEqual("route_char04_ch1.txt", Game.Core.Story.RouteScriptNames.FileName("char04_elysia", 1, "route_char04"));
             Assert.AreEqual("route_char18_ch1.txt", Game.Core.Story.RouteScriptNames.FileName("char18_sakura_miko", 1, null));
             Assert.AreNotEqual("route_char01_ch1.txt", Game.Core.Story.RouteScriptNames.FileName("char07_kagura", 1, "route_char07"));

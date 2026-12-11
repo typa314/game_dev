@@ -220,6 +220,27 @@ end
         // C4-4: CG 圖鑑依角色分組，分級不允許的 CG 不會列出
         // -----------------------------------------------------------------------------------------
         [Test]
+        public void Gallery_AlreadyUnlockedRestrictedCg_IsNotReintroducedAsUnknownGEntry()
+        {
+            var secret = new CgDef("cg_isolated_secret", "char01_claire", Rating.R18);
+            var publicCg = new CgDef("cg_isolated_public", "char01_claire", Rating.G);
+            var gallery = new GalleryService(new[] { publicCg, secret });
+            var player = GameCore.NewPlayer(_master, _clock);
+            player.Gallery.Clear();
+            player.Gallery.Add(secret.Id);
+            player.Gallery.Add(publicCg.Id);
+            var broad = gallery.GetGroupedGallery(player, new RatingPolicy(Rating.R18, Rating.R18));
+            Assert.AreEqual(2, broad["char01_claire"].Count, "Positive control: the restricted item is known and already unlocked.");
+            Assert.IsTrue(broad["char01_claire"].Exists(item => ReferenceEquals(item.Def, secret) && item.IsUnlocked));
+            var restricted = gallery.GetGroupedGallery(player, new RatingPolicy(Rating.R18, Rating.G));
+            Assert.AreEqual(1, restricted["char01_claire"].Count);
+            Assert.AreSame(publicCg, restricted["char01_claire"][0].Def);
+            Assert.IsTrue(player.Gallery.Contains(secret.Id), "Display filtering must not delete the saved unlock.");
+            var restored = gallery.GetGroupedGallery(player, new RatingPolicy(Rating.R18, Rating.R18));
+            Assert.IsTrue(restored["char01_claire"].Exists(item => ReferenceEquals(item.Def, secret) && item.IsUnlocked));
+        }
+
+        [Test]
         public void C4_4_GalleryService_GroupsByCharacter_FiltersOutDisallowedRating()
         {
             var cgs = new List<CgDef>

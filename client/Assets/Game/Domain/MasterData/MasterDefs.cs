@@ -72,6 +72,7 @@ namespace Game.Domain.MasterData
     {
         public int AtkPct;
         public int HpPct;
+        public int SkillPct;
     }
 
     public sealed class PortraitStageDef
@@ -94,6 +95,8 @@ namespace Game.Domain.MasterData
         public string RequiresPortraitStage;
         public PortraitArt Art;
         public string BattleSkin;
+        public StatBonus PermanentBonus;
+        public bool CollectionOnly;
     }
 
     public sealed class SceneDef
@@ -262,6 +265,7 @@ namespace Game.Domain.MasterData
     {
         public Dictionary<string, ExpCurve> ExpCurveByRarity = new Dictionary<string, ExpCurve>();
         public Dictionary<string, int> StatCurvePerLevelPct = new Dictionary<string, int>();
+        public int SkillPowerPerLevelPct = 2;
         public List<int> LevelCapByAwaken = new List<int>();
         public List<int> AwakenShardCost = new List<int>();     // index i = 從 ★i 升到 ★(i+1) 的碎片數
         public List<int> AwakenStatBonusPct = new List<int>();  // index = ★
@@ -321,5 +325,7 @@ namespace Game.Domain.MasterData
         public BattleRules Battle = new BattleRules();
         public InitialState Initial = new InitialState();
         public int GachaHistoryLimit = 200;
+        public List<string> FeaturedCostumes = new List<string>();
+        public Dictionary<string, int> CharacterUnlockGemRewardByRarity = new Dictionary<string, int>();
     }
 }

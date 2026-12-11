@@ -1,0 +1,33 @@
+[node Start]
+command bg scene_lobby_default
+command show char26_ayame_ninja
+command bgm bgm/lobby_01
+command expr char26_ayame_ninja smile
+command voice char26_ayame_ninja/greeting
+line route_char26_ch1_l01 Ayame story.route_char26_ch1.01
+line route_char26_ch1_l02 Ayame story.route_char26_ch1.02
+line route_char26_ch1_l03 Ayame story.route_char26_ch1.03
+line route_char26_ch1_l04 Ayame story.route_char26_ch1.04
+line route_char26_ch1_l05 Ayame story.route_char26_ch1.05
+line route_char26_ch1_l06 Ayame story.route_char26_ch1.06
+command expr char26_ayame_ninja surprised
+option story.route_char26_ch1.opt_a -> route_char26_ch1_A
+option story.route_char26_ch1.opt_b -> route_char26_ch1_B
+
+[node route_char26_ch1_A]
+set route_char26_ch1_choice = 1
+command expr char26_ayame_ninja smile
+command se se/ui_confirm
+line route_char26_ch1_a1 Ayame story.route_char26_ch1.a1
+line route_char26_ch1_a2 Ayame story.route_char26_ch1.a2
+command affection char26_ayame_ninja 25
+end
+
+[node route_char26_ch1_B]
+set route_char26_ch1_choice = 2
+command expr char26_ayame_ninja smile
+command se se/ui_click
+line route_char26_ch1_b1 Ayame story.route_char26_ch1.b1
+line route_char26_ch1_b2 Ayame story.route_char26_ch1.b2
+command affection char26_ayame_ninja 15
+end

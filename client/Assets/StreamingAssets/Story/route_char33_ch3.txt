@@ -1,0 +1,32 @@
+[node Start]
+command bg scene_lobby_default
+command show char33_lapis_dragon
+command bgm bgm/story_calm
+command expr char33_lapis_dragon shy
+line route_char33_ch3_l01 Lapis story.route_char33_ch3.01
+line route_char33_ch3_l02 Lapis story.route_char33_ch3.02
+line route_char33_ch3_l03 Lapis story.route_char33_ch3.03
+command expr char33_lapis_dragon smile
+line route_char33_ch3_l04 Lapis story.route_char33_ch3.04
+line route_char33_ch3_l05 Lapis story.route_char33_ch3.05
+line route_char33_ch3_l06 Lapis story.route_char33_ch3.06
+option story.route_char33_ch3.opt_a -> route_char33_ch3_A
+option story.route_char33_ch3.opt_b -> route_char33_ch3_B
+
+[node route_char33_ch3_A]
+set route_char33_ch3_choice = 1
+command expr char33_lapis_dragon seduce
+command se se/ui_confirm
+line route_char33_ch3_a1 Lapis story.route_char33_ch3.a1
+line route_char33_ch3_a2 Lapis story.route_char33_ch3.a2
+command affection char33_lapis_dragon 25
+end
+
+[node route_char33_ch3_B]
+set route_char33_ch3_choice = 2
+command expr char33_lapis_dragon smile
+command se se/ui_click
+line route_char33_ch3_b1 Lapis story.route_char33_ch3.b1
+line route_char33_ch3_b2 Lapis story.route_char33_ch3.b2
+command affection char33_lapis_dragon 15
+end

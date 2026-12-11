@@ -1,0 +1,48 @@
+[node Start]
+command bg scene_cafe
+command show char39_mercy_doctor
+command bgm bgm/story_calm
+command expr char39_mercy_doctor shy
+line route_char39_ch5_l01 Mercy story.route_char39_ch5.01
+line route_char39_ch5_l02 Mercy story.route_char39_ch5.02
+line route_char39_ch5_l03 Mercy story.route_char39_ch5.03
+command expr char39_mercy_doctor seduce
+line route_char39_ch5_l04 Mercy story.route_char39_ch5.04
+line route_char39_ch5_l05 Mercy story.route_char39_ch5.05
+line route_char39_ch5_l06 Mercy story.route_char39_ch5.06
+option story.route_char39_ch5.opt_a -> route_char39_ch5_A
+option story.route_char39_ch5.opt_b -> route_char39_ch5_B
+
+[node route_char39_ch5_A]
+set route_char39_ch5_choice = 1
+command expr char39_mercy_doctor smile
+command se se/battle_win
+line route_char39_ch5_a1 Mercy story.route_char39_ch5.a1
+line route_char39_ch5_a2 Mercy story.route_char39_ch5.a2
+command affection char39_mercy_doctor 35
+command ending route_char39_good
+jump route_char39_ch5_R18
+
+[node route_char39_ch5_B]
+set route_char39_ch5_choice = 2
+command expr char39_mercy_doctor smile
+command se se/ui_click
+line route_char39_ch5_b1 Mercy story.route_char39_ch5.b1
+line route_char39_ch5_b2 Mercy story.route_char39_ch5.b2
+command affection char39_mercy_doctor 20
+command ending route_char39_normal
+end
+
+[node route_char39_ch5_R18 rating:R18 fallback:route_char39_ch5_Mild]
+command expr char39_mercy_doctor seduce
+line route_char39_ch5_r18_1 Mercy story.route_char39_ch5.r18_01
+command expr char39_mercy_doctor shy
+line route_char39_ch5_r18_2 Mercy story.route_char39_ch5.r18_02
+end
+
+[node route_char39_ch5_Mild]
+command expr char39_mercy_doctor shy
+line route_char39_ch5_mild_1 Mercy story.route_char39_ch5.mild_01
+command expr char39_mercy_doctor smile
+line route_char39_ch5_mild_2 Mercy story.route_char39_ch5.mild_02
+end

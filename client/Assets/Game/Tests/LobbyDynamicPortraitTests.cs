@@ -1,7 +1,11 @@
 #if UNITY_2021_1_OR_NEWER
+using System.Collections;
+using Game.Unity;
 using Game.Unity.UI;
 using NUnit.Framework;
+using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.TestTools;
 using UnityEngine.UI;
 
 namespace Game.Tests
@@ -56,64 +60,27 @@ namespace Game.Tests
         public void M1_DynamicPortrait_1_InitializesAndCapturesBaseTransforms()
         {
             Assert.IsNotNull(_portrait);
-            Assert.IsFalse(_portrait.IsBouncing);
-            Assert.AreEqual(0f, _portrait.CurrentLookAtAngle);
-            Assert.AreEqual(Vector2.zero, _portrait.CurrentLookAtOffset);
+            AssertCharacterUnchanged();
         }
 
         [Test]
-        public void M1_DynamicPortrait_2_Breathing_OscillatesScaleYAndVolumeX()
+        public void Idle_PreservesWholeCharacterTransform()
         {
-            // 呼吸週期 3.6s，1/4 週期 = 0.9s 為正弦波最高峰 (sin(π/2) = 1)
-            _portrait.EnableSway = false;
-            _portrait.EnableLookAt = false;
-            _portrait.SimulateTick(0.9f);
-
-            // 吸氣時 Y 軸伸展、X 軸微束 (體積守恆)
-            Assert.Greater(_charRt.localScale.y, 1.0f, "呼吸最高峰 Y 軸應大於基準尺度 1.0");
-            Assert.Less(_charRt.localScale.x, 1.0f, "呼吸最高峰 X 軸應微縮小於 1.0 (體積守恆)");
-            Assert.Greater(_charRt.anchoredPosition.y, -50f, "呼吸吸氣時垂直高度應微幅抬升");
+            for (int frame = 0; frame < 360; frame++)
+            {
+                _portrait.SimulateTick(1f / 60f);
+                AssertCharacterUnchanged();
+            }
         }
 
         [Test]
-        public void M1_DynamicPortrait_3_IdleSway_RotatesZ()
+        public void AmbientEffects_ContinueWithoutMovingCharacter()
         {
-            _portrait.EnableBreathing = false;
-            _portrait.EnableLookAt = false;
-
-            _portrait.SimulateTick(1.2f);
-            Assert.AreNotEqual(0f, _charRt.localEulerAngles.z, "重心微晃應產生非零的 Z 軸旋轉角");
-        }
-
-        [Test]
-        public void M1_DynamicPortrait_4_LookAt_TracksSimulatedPointer()
-        {
-            _portrait.EnableBreathing = false;
-            _portrait.EnableSway = false;
-
-            // 游標在右側偏上方 (1.0, 0.5)
-            _portrait.SetSimulatedPointer(new Vector2(1.0f, 0.5f));
-            _portrait.SimulateTick(0.5f);
-
-            Assert.Greater(_portrait.CurrentLookAtAngle, 0f, "游標在右側時身體應向右傾斜 (Z > 0)");
-            Assert.Greater(_portrait.CurrentLookAtOffset.x, 0f, "游標在右側時身軀應向右平移 (OffsetX > 0)");
-            Assert.Greater(_portrait.CurrentLookAtOffset.y, 0f, "游標在上方時身軀應微幅向上跟隨 (OffsetY > 0)");
-        }
-
-        [Test]
-        public void M1_DynamicPortrait_5_TapReaction_TriggersSquashAndBounce()
-        {
-            _portrait.EnableBreathing = false;
-            _portrait.EnableSway = false;
-            _portrait.EnableLookAt = false;
-
-            _portrait.TriggerTapReaction();
-            Assert.IsTrue(_portrait.IsBouncing, "觸發點擊後應進入彈跳狀態");
-
-            // 推進小段時間驗證彈性阻尼運作
-            _portrait.SimulateTick(0.12f);
-            Assert.IsTrue(_portrait.IsBouncing);
-            Assert.AreNotEqual(-50f, _charRt.anchoredPosition.y, "點擊彈跳應使立繪產生位移");
+            _portrait.SimulateTick(0.3f);
+            Assert.AreNotEqual(new Vector2(170f, 0f), _bubbleRt.anchoredPosition);
+            Assert.AreNotEqual(0f, _pedestalRt.localEulerAngles.z);
+            Assert.AreNotEqual(0.55f, _pedestalImg.color.a);
+            AssertCharacterUnchanged();
         }
 
         [Test]
@@ -131,13 +98,71 @@ namespace Game.Tests
         public void M1_DynamicPortrait_7_ResetToBase_RestoresTransform()
         {
             _portrait.SimulateTick(1.5f);
-            _portrait.TriggerTapReaction();
             _portrait.ResetToBase();
 
+            AssertCharacterUnchanged();
+            Assert.AreEqual(new Vector2(170f, 0f), _bubbleRt.anchoredPosition);
+        }
+
+        private void AssertCharacterUnchanged()
+        {
             Assert.AreEqual(new Vector2(0f, -50f), _charRt.anchoredPosition);
             Assert.AreEqual(Vector3.one, _charRt.localScale);
             Assert.AreEqual(Vector3.zero, _charRt.localEulerAngles);
-            Assert.IsFalse(_portrait.IsBouncing);
+        }
+    }
+
+    public sealed class StaticPortraitMotionRegressionTests
+    {
+        [UnityTest]
+        public IEnumerator ActualFrames_IdleAndRepeatedLobbyClicks_PreservePortraitTransforms()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            yield return new EnterPlayMode();
+            GameServices.Clear();
+            var staticGo = new GameObject("StaticPortrait", typeof(SpriteRenderer));
+            var lobbyGo = new GameObject("LobbyUI");
+            try
+            {
+                staticGo.transform.localScale = new Vector3(1.2f, 0.9f, 1f);
+                staticGo.transform.localPosition = new Vector3(2f, 3f, 0f);
+                staticGo.transform.localRotation = Quaternion.Euler(0f, 0f, 5f);
+                var view = staticGo.AddComponent<StaticPortraitView>();
+                var lobby = lobbyGo.AddComponent<LobbyView>();
+                lobby.EnsureUIHierarchy();
+                var character = lobbyGo.transform.Find("CharacterStandArea").GetComponent<RectTransform>();
+                var scale = character.localScale;
+                var position = character.anchoredPosition;
+                var rotation = character.localRotation;
+                float startTime = Time.time;
+                for (int frame = 0; frame < 30; frame++)
+                {
+                    if (frame % 3 == 0)
+                    {
+                        character.GetComponent<Button>().onClick.Invoke();
+                        view.PlayMotion("tap_head");
+                        view.SetExpression("smile");
+                        view.LookAt(new Vector2(frame * 100f, frame * 50f));
+                    }
+                    yield return null;
+                    Assert.AreEqual(new Vector3(1.2f, 0.9f, 1f), staticGo.transform.localScale);
+                    Assert.AreEqual(new Vector3(2f, 3f, 0f), staticGo.transform.localPosition);
+                    Assert.Less(Quaternion.Angle(Quaternion.Euler(0f, 0f, 5f), staticGo.transform.localRotation), 0.001f);
+                    Assert.AreEqual(scale, character.localScale);
+                    Assert.AreEqual(position, character.anchoredPosition);
+                    Assert.Less(Quaternion.Angle(rotation, character.localRotation), 0.001f);
+                }
+                Assert.Greater(Time.time, startTime, "Actual Update frames must have elapsed.");
+                Assert.IsTrue(lobbyGo.transform.Find("SpeechBubble").gameObject.activeSelf);
+                TestContext.Progress.WriteLine($"frames=30 clicks=10 elapsed={Time.time - startTime:F3}s speechBubble=active transforms=unchanged");
+            }
+            finally
+            {
+                Object.DestroyImmediate(staticGo);
+                Object.DestroyImmediate(lobbyGo);
+                GameServices.Clear();
+            }
+            yield return new ExitPlayMode();
         }
     }
 }

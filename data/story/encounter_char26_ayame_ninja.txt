@@ -1,0 +1,31 @@
+[node Start]
+command bg scene_lobby_default
+command bgm bgm/lobby_01
+command show char26_ayame_ninja
+command expr char26_ayame_ninja smile
+command voice char26_ayame_ninja/greeting
+line enc_char26_l01 Ayame story.enc_char26.01
+jump EncChoice_char26
+
+[node EncChoice_char26]
+command expr char26_ayame_ninja surprised
+line enc_char26_l02 Ayame story.enc_char26.02
+option story.enc_char26.opt_a -> EncOptA_char26
+option story.enc_char26.opt_b -> EncOptB_char26
+
+[node EncOptA_char26]
+command expr char26_ayame_ninja shy
+command se se/ui_confirm
+command voice char26_ayame_ninja/tap_1
+command cg cg_char26_ayame_ninja_r
+line enc_char26_a1 Ayame story.enc_char26.a1
+command affection char26_ayame_ninja 35
+end
+
+[node EncOptB_char26]
+command expr char26_ayame_ninja smile
+command se se/ui_confirm
+command voice char26_ayame_ninja/tap_2
+line enc_char26_b1 Ayame story.enc_char26.b1
+command give exp_m 2
+end

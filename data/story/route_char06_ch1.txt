@@ -1,23 +1,30 @@
 [node Start]
 command bg scene_lobby_default
 command show char06_seraphina
+command bgm bgm/lobby_01
+command voice char06_seraphina/greeting
 command expr char06_seraphina smile
 line l_r06_001 Seraphina route_char06_ch1_start
 jump ChoiceNode
 
 [node ChoiceNode]
+command expr char06_seraphina neutral
 line l_r06_002 Seraphina route_char06_ch1_question
 option opt_stay -> StayBranch
 option opt_walk -> WalkBranch
 
 [node StayBranch]
 set route_char06_ch1_choice = 1
+command expr char06_seraphina smile
+command se se/ui_click
 line l_r06_003 Seraphina route_char06_ch1_stay
 command affection char06_seraphina 25
 end
 
 [node WalkBranch]
 set route_char06_ch1_choice = 2
+command expr char06_seraphina smile
+command se se/ui_click
 line l_r06_004 Seraphina route_char06_ch1_walk
 command affection char06_seraphina 15
 end

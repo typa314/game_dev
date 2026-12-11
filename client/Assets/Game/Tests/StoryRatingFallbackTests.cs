@@ -148,12 +148,16 @@ end
             var runner = new MiniScriptRunner(scriptText, policyG);
             StoryCommandRegistry.Register(runner, coreG, presenter);
 
+            presenter.Cg("previous_allowed_cg");
+            Assert.AreEqual("previous_allowed_cg", presenter.LastCgId, "Positive control: an earlier CG is currently displayed.");
+
             runner.Start("Start");
             runner.Continue(); // executes <<cg cg_char01_r18>> and advances to line l1
 
-            // CG 指令應跳過：未解鎖至 Gallery、未呼叫 presenter
+            // 禁止的 CG 不解鎖；明確清除先前 CG，繼續顯示文字。
             Assert.IsFalse(coreG.Player.Gallery.Contains("cg_char01_r18"));
-            Assert.AreEqual(0, presenter.CgCalls);
+            Assert.AreEqual(2, presenter.CgCalls);
+            Assert.IsNull(presenter.LastCgId);
 
             // 劇情順暢推進
             Assert.IsNotNull(runner.CurrentLine);

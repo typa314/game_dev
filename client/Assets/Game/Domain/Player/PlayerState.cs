@@ -77,6 +77,7 @@ namespace Game.Domain.Player
         public string Scene;
         public string Character;
         public string Costume;
+        public string BackgroundCostume;
     }
 
     public sealed class StageProgress

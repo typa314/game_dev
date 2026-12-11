@@ -132,13 +132,9 @@ namespace Game.Core.Assets
                 }
 
                 // 3. 檢查實體檔案路徑是否來自 R18 資料夾或包含 R18 關鍵字
-                foreach (var folder in R18FolderPatterns)
+                if (HasForbiddenR18PathPattern(path))
                 {
-                    if (path.Contains(folder))
-                    {
-                        report.Errors.Add($"ERR_R18_IN_BASE_CATALOG (ERR_R18_FOLDER_IN_BASE_CATALOG): 本體資產 '{key}' 位於 R18 資料夾或包含 R18 關鍵字: {entry.AssetPath}");
-                        break;
-                    }
+                    report.Errors.Add($"ERR_R18_IN_BASE_CATALOG (ERR_R18_FOLDER_IN_BASE_CATALOG): 本體資產 '{key}' 位於 R18 資料夾或包含 R18 關鍵字: {entry.AssetPath}");
                 }
 
                 // 4. 檢查標籤 (Labels)
@@ -156,6 +152,37 @@ namespace Game.Core.Assets
             }
 
             return report;
+        }
+
+        private static bool HasForbiddenR18PathPattern(string lowerPath)
+        {
+            if (string.IsNullOrEmpty(lowerPath)) return false;
+            foreach (var folder in R18FolderPatterns)
+            {
+                if (string.Equals(folder, "r18_", StringComparison.Ordinal))
+                {
+                    int idx = lowerPath.IndexOf("r18_", StringComparison.Ordinal);
+                    while (idx >= 0)
+                    {
+                        if (idx == 0 || !char.IsLetterOrDigit(lowerPath[idx - 1])) return true;
+                        idx = lowerPath.IndexOf("r18_", idx + 1, StringComparison.Ordinal);
+                    }
+                    continue;
+                }
+                if (string.Equals(folder, "_r18", StringComparison.Ordinal))
+                {
+                    int idx = lowerPath.IndexOf("_r18", StringComparison.Ordinal);
+                    while (idx >= 0)
+                    {
+                        int end = idx + 4;
+                        if (end >= lowerPath.Length || !char.IsLetterOrDigit(lowerPath[end])) return true;
+                        idx = lowerPath.IndexOf("_r18", idx + 1, StringComparison.Ordinal);
+                    }
+                    continue;
+                }
+                if (lowerPath.Contains(folder)) return true;
+            }
+            return false;
         }
 
         /// <summary>

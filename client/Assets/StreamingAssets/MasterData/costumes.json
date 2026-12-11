@@ -12,6 +12,7 @@
     "id": "cos_char01_academy",
     "character": "char01_claire",
     "rating": "G",
+    "permanentBonus": {"hpPct": 14, "atkPct": 24, "skillPct": 20},
     "unlock": {
       "type": "affection_gte",
       "char": "self",
@@ -119,5 +120,1131 @@
     "art": {
       "stand": "char/char26_ayame_ninja/portrait/cos_char26_default/stand"
     }
-  }
+  },
+  {
+    "id": "cos_char02_turtleneck",
+    "character": "char02_luna",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 16, "atkPct": 16, "skillPct": 25},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char02_luna/portrait/cos_char02_turtleneck/stand",
+      "bust": "char/char02_luna/portrait/cos_char02_turtleneck/bust"
+    }
+  },
+  {
+    "id": "cos_char03_knit",
+    "character": "char03_scarlet",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 30, "atkPct": 12, "skillPct": 15},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char03_scarlet/portrait/cos_char03_knit/stand",
+      "bust": "char/char03_scarlet/portrait/cos_char03_knit/bust"
+    }
+  },
+  {
+    "id": "cos_char04_loungewear",
+    "character": "char04_elysia",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 20, "atkPct": 24, "skillPct": 16},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char04_elysia/portrait/cos_char04_loungewear/stand",
+      "bust": "char/char04_elysia/portrait/cos_char04_loungewear/bust"
+    }
+  },
+  {
+    "id": "cos_char05_hoodie",
+    "character": "char05_rin",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 30, "atkPct": 12, "skillPct": 15},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char05_rin/portrait/cos_char05_hoodie/stand",
+      "bust": "char/char05_rin/portrait/cos_char05_hoodie/bust"
+    }
+  },
+  {
+    "id": "cos_char06_sundress",
+    "character": "char06_seraphina",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 14, "atkPct": 24, "skillPct": 20},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char06_seraphina/portrait/cos_char06_sundress/stand",
+      "bust": "char/char06_seraphina/portrait/cos_char06_sundress/bust"
+    }
+  },
+  {
+    "id": "cos_char07_yukata",
+    "character": "char07_kagura",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 20, "atkPct": 24, "skillPct": 16},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char07_kagura/portrait/cos_char07_yukata/stand",
+      "bust": "char/char07_kagura/portrait/cos_char07_yukata/bust"
+    }
+  },
+  {
+    "id": "cos_char08_sweater",
+    "character": "char08_yuki",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 16, "atkPct": 16, "skillPct": 25},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char08_yuki/portrait/cos_char08_sweater/stand",
+      "bust": "char/char08_yuki/portrait/cos_char08_sweater/bust"
+    }
+  },
+  {
+    "id": "cos_char09_slip",
+    "character": "char09_chloe",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 16, "atkPct": 16, "skillPct": 25},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char09_chloe/portrait/cos_char09_slip/stand",
+      "bust": "char/char09_chloe/portrait/cos_char09_slip/bust"
+    }
+  },
+  {
+    "id": "cos_char10_sundress",
+    "character": "char10_mirai",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 14, "atkPct": 24, "skillPct": 20},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char10_mirai/portrait/cos_char10_sundress/stand",
+      "bust": "char/char10_mirai/portrait/cos_char10_sundress/bust"
+    }
+  },
+  {
+    "id": "cos_char18_knit",
+    "character": "char18_sakura_miko",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 14, "atkPct": 24, "skillPct": 20},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char18_sakura_miko/portrait/cos_char18_knit/stand",
+      "bust": "char/char18_sakura_miko/portrait/cos_char18_knit/bust"
+    }
+  },
+  {
+    "id": "cos_char26_hoodie",
+    "character": "char26_ayame_ninja",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 20, "atkPct": 24, "skillPct": 16},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char26_ayame_ninja/portrait/cos_char26_hoodie/stand",
+      "bust": "char/char26_ayame_ninja/portrait/cos_char26_hoodie/bust"
+    }
+  },
+  {
+    "id": "cos_char11_default",
+    "character": "char11_freya",
+    "rating": "G",
+    "unlock": null,
+    "art": {
+      "stand": "char/char11_freya/portrait/cos_char11_default/stand",
+      "bust": "char/char11_freya/portrait/cos_char11_default/bust"
+    }
+  },
+  {
+    "id": "cos_char11_outfit2",
+    "character": "char11_freya",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 30, "atkPct": 12, "skillPct": 15},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char11_freya/portrait/cos_char11_outfit2/stand",
+      "bust": "char/char11_freya/portrait/cos_char11_outfit2/bust"
+    }
+  },
+  {
+    "id": "cos_char12_default",
+    "character": "char12_noel",
+    "rating": "G",
+    "unlock": null,
+    "art": {
+      "stand": "char/char12_noel/portrait/cos_char12_default/stand",
+      "bust": "char/char12_noel/portrait/cos_char12_default/bust"
+    }
+  },
+  {
+    "id": "cos_char12_outfit2",
+    "character": "char12_noel",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 16, "atkPct": 16, "skillPct": 25},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char12_noel/portrait/cos_char12_outfit2/stand",
+      "bust": "char/char12_noel/portrait/cos_char12_outfit2/bust"
+    }
+  },
+  {
+    "id": "cos_char13_default",
+    "character": "char13_anya",
+    "rating": "G",
+    "unlock": null,
+    "art": {
+      "stand": "char/char13_anya/portrait/cos_char13_default/stand",
+      "bust": "char/char13_anya/portrait/cos_char13_default/bust"
+    }
+  },
+  {
+    "id": "cos_char13_outfit2",
+    "character": "char13_anya",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 14, "atkPct": 24, "skillPct": 20},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char13_anya/portrait/cos_char13_outfit2/stand",
+      "bust": "char/char13_anya/portrait/cos_char13_outfit2/bust"
+    }
+  },
+  {
+    "id": "cos_char14_default",
+    "character": "char14_vesper",
+    "rating": "G",
+    "unlock": null,
+    "art": {
+      "stand": "char/char14_vesper/portrait/cos_char14_default/stand",
+      "bust": "char/char14_vesper/portrait/cos_char14_default/bust"
+    }
+  },
+  {
+    "id": "cos_char14_outfit2",
+    "character": "char14_vesper",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 16, "atkPct": 16, "skillPct": 25},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char14_vesper/portrait/cos_char14_outfit2/stand",
+      "bust": "char/char14_vesper/portrait/cos_char14_outfit2/bust"
+    }
+  },
+  {
+    "id": "cos_char15_default",
+    "character": "char15_hina",
+    "rating": "G",
+    "unlock": null,
+    "art": {
+      "stand": "char/char15_hina/portrait/cos_char15_default/stand",
+      "bust": "char/char15_hina/portrait/cos_char15_default/bust"
+    }
+  },
+  {
+    "id": "cos_char15_outfit2",
+    "character": "char15_hina",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 20, "atkPct": 24, "skillPct": 16},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char15_hina/portrait/cos_char15_outfit2/stand",
+      "bust": "char/char15_hina/portrait/cos_char15_outfit2/bust"
+    }
+  },
+  {
+    "id": "cos_char16_default",
+    "character": "char16_nanami",
+    "rating": "G",
+    "unlock": null,
+    "art": {
+      "stand": "char/char16_nanami/portrait/cos_char16_default/stand",
+      "bust": "char/char16_nanami/portrait/cos_char16_default/bust"
+    }
+  },
+  {
+    "id": "cos_char16_outfit2",
+    "character": "char16_nanami",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 14, "atkPct": 24, "skillPct": 20},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char16_nanami/portrait/cos_char16_outfit2/stand",
+      "bust": "char/char16_nanami/portrait/cos_char16_outfit2/bust"
+    }
+  },
+  {
+    "id": "cos_char17_default",
+    "character": "char17_shiori",
+    "rating": "G",
+    "unlock": null,
+    "art": {
+      "stand": "char/char17_shiori/portrait/cos_char17_default/stand",
+      "bust": "char/char17_shiori/portrait/cos_char17_default/bust"
+    }
+  },
+  {
+    "id": "cos_char17_outfit2",
+    "character": "char17_shiori",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 14, "atkPct": 24, "skillPct": 20},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char17_shiori/portrait/cos_char17_outfit2/stand",
+      "bust": "char/char17_shiori/portrait/cos_char17_outfit2/bust"
+    }
+  },
+  {
+    "id": "cos_char19_default",
+    "character": "char19_reiko_gyaru",
+    "rating": "G",
+    "unlock": null,
+    "art": {
+      "stand": "char/char19_reiko_gyaru/portrait/cos_char19_default/stand",
+      "bust": "char/char19_reiko_gyaru/portrait/cos_char19_default/bust"
+    }
+  },
+  {
+    "id": "cos_char19_outfit2",
+    "character": "char19_reiko_gyaru",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 20, "atkPct": 24, "skillPct": 16},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char19_reiko_gyaru/portrait/cos_char19_outfit2/stand",
+      "bust": "char/char19_reiko_gyaru/portrait/cos_char19_outfit2/bust"
+    }
+  },
+  {
+    "id": "cos_char20_default",
+    "character": "char20_karin_tsundere_drill",
+    "rating": "G",
+    "unlock": null,
+    "art": {
+      "stand": "char/char20_karin_tsundere_drill/portrait/cos_char20_default/stand",
+      "bust": "char/char20_karin_tsundere_drill/portrait/cos_char20_default/bust"
+    }
+  },
+  {
+    "id": "cos_char20_outfit2",
+    "character": "char20_karin_tsundere_drill",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 14, "atkPct": 24, "skillPct": 20},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char20_karin_tsundere_drill/portrait/cos_char20_outfit2/stand",
+      "bust": "char/char20_karin_tsundere_drill/portrait/cos_char20_outfit2/bust"
+    }
+  },
+  {
+    "id": "cos_char21_default",
+    "character": "char21_shizuka_yamato",
+    "rating": "G",
+    "unlock": null,
+    "art": {
+      "stand": "char/char21_shizuka_yamato/portrait/cos_char21_default/stand",
+      "bust": "char/char21_shizuka_yamato/portrait/cos_char21_default/bust"
+    }
+  },
+  {
+    "id": "cos_char21_outfit2",
+    "character": "char21_shizuka_yamato",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 30, "atkPct": 12, "skillPct": 15},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char21_shizuka_yamato/portrait/cos_char21_outfit2/stand",
+      "bust": "char/char21_shizuka_yamato/portrait/cos_char21_outfit2/bust"
+    }
+  },
+  {
+    "id": "cos_char22_default",
+    "character": "char22_elena_nun",
+    "rating": "G",
+    "unlock": null,
+    "art": {
+      "stand": "char/char22_elena_nun/portrait/cos_char22_default/stand",
+      "bust": "char/char22_elena_nun/portrait/cos_char22_default/bust"
+    }
+  },
+  {
+    "id": "cos_char22_outfit2",
+    "character": "char22_elena_nun",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 14, "atkPct": 24, "skillPct": 20},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char22_elena_nun/portrait/cos_char22_outfit2/stand",
+      "bust": "char/char22_elena_nun/portrait/cos_char22_outfit2/bust"
+    }
+  },
+  {
+    "id": "cos_char23_default",
+    "character": "char23_maya_dancer",
+    "rating": "G",
+    "unlock": null,
+    "art": {
+      "stand": "char/char23_maya_dancer/portrait/cos_char23_default/stand",
+      "bust": "char/char23_maya_dancer/portrait/cos_char23_default/bust"
+    }
+  },
+  {
+    "id": "cos_char23_outfit2",
+    "character": "char23_maya_dancer",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 16, "atkPct": 16, "skillPct": 25},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char23_maya_dancer/portrait/cos_char23_outfit2/stand",
+      "bust": "char/char23_maya_dancer/portrait/cos_char23_outfit2/bust"
+    }
+  },
+  {
+    "id": "cos_char24_default",
+    "character": "char24_selena_assassin",
+    "rating": "G",
+    "unlock": null,
+    "art": {
+      "stand": "char/char24_selena_assassin/portrait/cos_char24_default/stand",
+      "bust": "char/char24_selena_assassin/portrait/cos_char24_default/bust"
+    }
+  },
+  {
+    "id": "cos_char24_outfit2",
+    "character": "char24_selena_assassin",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 20, "atkPct": 24, "skillPct": 16},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char24_selena_assassin/portrait/cos_char24_outfit2/stand",
+      "bust": "char/char24_selena_assassin/portrait/cos_char24_outfit2/bust"
+    }
+  },
+  {
+    "id": "cos_char25_default",
+    "character": "char25_chiyo_maid",
+    "rating": "G",
+    "unlock": null,
+    "art": {
+      "stand": "char/char25_chiyo_maid/portrait/cos_char25_default/stand",
+      "bust": "char/char25_chiyo_maid/portrait/cos_char25_default/bust"
+    }
+  },
+  {
+    "id": "cos_char25_outfit2",
+    "character": "char25_chiyo_maid",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 20, "atkPct": 24, "skillPct": 16},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char25_chiyo_maid/portrait/cos_char25_outfit2/stand",
+      "bust": "char/char25_chiyo_maid/portrait/cos_char25_outfit2/bust"
+    }
+  },
+  {
+    "id": "cos_char27_default",
+    "character": "char27_iris_alchemist",
+    "rating": "G",
+    "unlock": null,
+    "art": {
+      "stand": "char/char27_iris_alchemist/portrait/cos_char27_default/stand",
+      "bust": "char/char27_iris_alchemist/portrait/cos_char27_default/bust"
+    }
+  },
+  {
+    "id": "cos_char27_outfit2",
+    "character": "char27_iris_alchemist",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 16, "atkPct": 16, "skillPct": 25},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char27_iris_alchemist/portrait/cos_char27_outfit2/stand",
+      "bust": "char/char27_iris_alchemist/portrait/cos_char27_outfit2/bust"
+    }
+  },
+  {
+    "id": "cos_char28_default",
+    "character": "char28_beatrice_queen",
+    "rating": "G",
+    "unlock": null,
+    "art": {
+      "stand": "char/char28_beatrice_queen/portrait/cos_char28_default/stand",
+      "bust": "char/char28_beatrice_queen/portrait/cos_char28_default/bust"
+    }
+  },
+  {
+    "id": "cos_char28_outfit2",
+    "character": "char28_beatrice_queen",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 16, "atkPct": 16, "skillPct": 25},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char28_beatrice_queen/portrait/cos_char28_outfit2/stand",
+      "bust": "char/char28_beatrice_queen/portrait/cos_char28_outfit2/bust"
+    }
+  },
+  {
+    "id": "cos_char29_default",
+    "character": "char29_koharu_otaku",
+    "rating": "G",
+    "unlock": null,
+    "art": {
+      "stand": "char/char29_koharu_otaku/portrait/cos_char29_default/stand",
+      "bust": "char/char29_koharu_otaku/portrait/cos_char29_default/bust"
+    }
+  },
+  {
+    "id": "cos_char29_outfit2",
+    "character": "char29_koharu_otaku",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 14, "atkPct": 24, "skillPct": 20},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char29_koharu_otaku/portrait/cos_char29_outfit2/stand",
+      "bust": "char/char29_koharu_otaku/portrait/cos_char29_outfit2/bust"
+    }
+  },
+  {
+    "id": "cos_char30_default",
+    "character": "char30_valeria_valkyrie",
+    "rating": "G",
+    "unlock": null,
+    "art": {
+      "stand": "char/char30_valeria_valkyrie/portrait/cos_char30_default/stand",
+      "bust": "char/char30_valeria_valkyrie/portrait/cos_char30_default/bust"
+    }
+  },
+  {
+    "id": "cos_char30_outfit2",
+    "character": "char30_valeria_valkyrie",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 30, "atkPct": 12, "skillPct": 15},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char30_valeria_valkyrie/portrait/cos_char30_outfit2/stand",
+      "bust": "char/char30_valeria_valkyrie/portrait/cos_char30_outfit2/bust"
+    }
+  },
+  {
+    "id": "cos_char31_default",
+    "character": "char31_miyu_idol",
+    "rating": "G",
+    "unlock": null,
+    "art": {
+      "stand": "char/char31_miyu_idol/portrait/cos_char31_default/stand",
+      "bust": "char/char31_miyu_idol/portrait/cos_char31_default/bust"
+    }
+  },
+  {
+    "id": "cos_char31_outfit2",
+    "character": "char31_miyu_idol",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 14, "atkPct": 24, "skillPct": 20},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char31_miyu_idol/portrait/cos_char31_outfit2/stand",
+      "bust": "char/char31_miyu_idol/portrait/cos_char31_outfit2/bust"
+    }
+  },
+  {
+    "id": "cos_char32_default",
+    "character": "char32_tamamo_fox",
+    "rating": "G",
+    "unlock": null,
+    "art": {
+      "stand": "char/char32_tamamo_fox/portrait/cos_char32_default/stand",
+      "bust": "char/char32_tamamo_fox/portrait/cos_char32_default/bust"
+    }
+  },
+  {
+    "id": "cos_char32_outfit2",
+    "character": "char32_tamamo_fox",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 16, "atkPct": 16, "skillPct": 25},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char32_tamamo_fox/portrait/cos_char32_outfit2/stand",
+      "bust": "char/char32_tamamo_fox/portrait/cos_char32_outfit2/bust"
+    }
+  },
+  {
+    "id": "cos_char33_default",
+    "character": "char33_lapis_dragon",
+    "rating": "G",
+    "unlock": null,
+    "art": {
+      "stand": "char/char33_lapis_dragon/portrait/cos_char33_default/stand",
+      "bust": "char/char33_lapis_dragon/portrait/cos_char33_default/bust"
+    }
+  },
+  {
+    "id": "cos_char33_outfit2",
+    "character": "char33_lapis_dragon",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 30, "atkPct": 12, "skillPct": 15},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char33_lapis_dragon/portrait/cos_char33_outfit2/stand",
+      "bust": "char/char33_lapis_dragon/portrait/cos_char33_outfit2/bust"
+    }
+  },
+  {
+    "id": "cos_char34_default",
+    "character": "char34_shion_teacher",
+    "rating": "G",
+    "unlock": null,
+    "art": {
+      "stand": "char/char34_shion_teacher/portrait/cos_char34_default/stand",
+      "bust": "char/char34_shion_teacher/portrait/cos_char34_default/bust"
+    }
+  },
+  {
+    "id": "cos_char34_outfit2",
+    "character": "char34_shion_teacher",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 14, "atkPct": 24, "skillPct": 20},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char34_shion_teacher/portrait/cos_char34_outfit2/stand",
+      "bust": "char/char34_shion_teacher/portrait/cos_char34_outfit2/bust"
+    }
+  },
+  {
+    "id": "cos_char35_default",
+    "character": "char35_nana_gal_gamer",
+    "rating": "G",
+    "unlock": null,
+    "art": {
+      "stand": "char/char35_nana_gal_gamer/portrait/cos_char35_default/stand",
+      "bust": "char/char35_nana_gal_gamer/portrait/cos_char35_default/bust"
+    }
+  },
+  {
+    "id": "cos_char35_outfit2",
+    "character": "char35_nana_gal_gamer",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 14, "atkPct": 24, "skillPct": 20},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char35_nana_gal_gamer/portrait/cos_char35_outfit2/stand",
+      "bust": "char/char35_nana_gal_gamer/portrait/cos_char35_outfit2/bust"
+    }
+  },
+  {
+    "id": "cos_char36_default",
+    "character": "char36_clara_healer",
+    "rating": "G",
+    "unlock": null,
+    "art": {
+      "stand": "char/char36_clara_healer/portrait/cos_char36_default/stand",
+      "bust": "char/char36_clara_healer/portrait/cos_char36_default/bust"
+    }
+  },
+  {
+    "id": "cos_char36_outfit2",
+    "character": "char36_clara_healer",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 14, "atkPct": 24, "skillPct": 20},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char36_clara_healer/portrait/cos_char36_outfit2/stand",
+      "bust": "char/char36_clara_healer/portrait/cos_char36_outfit2/bust"
+    }
+  },
+  {
+    "id": "cos_char37_default",
+    "character": "char37_tomo_tomboy",
+    "rating": "G",
+    "unlock": null,
+    "art": {
+      "stand": "char/char37_tomo_tomboy/portrait/cos_char37_default/stand",
+      "bust": "char/char37_tomo_tomboy/portrait/cos_char37_default/bust"
+    }
+  },
+  {
+    "id": "cos_char37_outfit2",
+    "character": "char37_tomo_tomboy",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 20, "atkPct": 24, "skillPct": 16},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char37_tomo_tomboy/portrait/cos_char37_outfit2/stand",
+      "bust": "char/char37_tomo_tomboy/portrait/cos_char37_outfit2/bust"
+    }
+  },
+  {
+    "id": "cos_char38_default",
+    "character": "char38_kaguya_princess",
+    "rating": "G",
+    "unlock": null,
+    "art": {
+      "stand": "char/char38_kaguya_princess/portrait/cos_char38_default/stand",
+      "bust": "char/char38_kaguya_princess/portrait/cos_char38_default/bust"
+    }
+  },
+  {
+    "id": "cos_char38_outfit2",
+    "character": "char38_kaguya_princess",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 16, "atkPct": 16, "skillPct": 25},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char38_kaguya_princess/portrait/cos_char38_outfit2/stand",
+      "bust": "char/char38_kaguya_princess/portrait/cos_char38_outfit2/bust"
+    }
+  },
+  {
+    "id": "cos_char39_default",
+    "character": "char39_mercy_doctor",
+    "rating": "G",
+    "unlock": null,
+    "art": {
+      "stand": "char/char39_mercy_doctor/portrait/cos_char39_default/stand",
+      "bust": "char/char39_mercy_doctor/portrait/cos_char39_default/bust"
+    }
+  },
+  {
+    "id": "cos_char39_outfit2",
+    "character": "char39_mercy_doctor",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 14, "atkPct": 24, "skillPct": 20},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char39_mercy_doctor/portrait/cos_char39_outfit2/stand",
+      "bust": "char/char39_mercy_doctor/portrait/cos_char39_outfit2/bust"
+    }
+  },
+  {
+    "id": "cos_char40_default",
+    "character": "char40_sylvia_sniper",
+    "rating": "G",
+    "unlock": null,
+    "art": {
+      "stand": "char/char40_sylvia_sniper/portrait/cos_char40_default/stand",
+      "bust": "char/char40_sylvia_sniper/portrait/cos_char40_default/bust"
+    }
+  },
+  {
+    "id": "cos_char40_outfit2",
+    "character": "char40_sylvia_sniper",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 14, "atkPct": 24, "skillPct": 20},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char40_sylvia_sniper/portrait/cos_char40_outfit2/stand",
+      "bust": "char/char40_sylvia_sniper/portrait/cos_char40_outfit2/bust"
+    }
+  },
+  {
+    "id": "cos_char41_default",
+    "character": "char41_minami_lifeguard",
+    "rating": "G",
+    "unlock": null,
+    "art": {
+      "stand": "char/char41_minami_lifeguard/portrait/cos_char41_default/stand",
+      "bust": "char/char41_minami_lifeguard/portrait/cos_char41_default/bust"
+    }
+  },
+  {
+    "id": "cos_char41_outfit2",
+    "character": "char41_minami_lifeguard",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 30, "atkPct": 12, "skillPct": 15},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char41_minami_lifeguard/portrait/cos_char41_outfit2/stand",
+      "bust": "char/char41_minami_lifeguard/portrait/cos_char41_outfit2/bust"
+    }
+  },
+  {
+    "id": "cos_char42_default",
+    "character": "char42_roxanne_pirate",
+    "rating": "G",
+    "unlock": null,
+    "art": {
+      "stand": "char/char42_roxanne_pirate/portrait/cos_char42_default/stand",
+      "bust": "char/char42_roxanne_pirate/portrait/cos_char42_default/bust"
+    }
+  },
+  {
+    "id": "cos_char42_outfit2",
+    "character": "char42_roxanne_pirate",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 20, "atkPct": 24, "skillPct": 16},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char42_roxanne_pirate/portrait/cos_char42_outfit2/stand",
+      "bust": "char/char42_roxanne_pirate/portrait/cos_char42_outfit2/bust"
+    }
+  },
+  {
+    "id": "cos_char43_default",
+    "character": "char43_tsubaki_geisha",
+    "rating": "G",
+    "unlock": null,
+    "art": {
+      "stand": "char/char43_tsubaki_geisha/portrait/cos_char43_default/stand",
+      "bust": "char/char43_tsubaki_geisha/portrait/cos_char43_default/bust"
+    }
+  },
+  {
+    "id": "cos_char43_outfit2",
+    "character": "char43_tsubaki_geisha",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 16, "atkPct": 16, "skillPct": 25},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char43_tsubaki_geisha/portrait/cos_char43_outfit2/stand",
+      "bust": "char/char43_tsubaki_geisha/portrait/cos_char43_outfit2/bust"
+    }
+  },
+  {
+    "id": "cos_char44_default",
+    "character": "char44_fiona_blacksmith",
+    "rating": "G",
+    "unlock": null,
+    "art": {
+      "stand": "char/char44_fiona_blacksmith/portrait/cos_char44_default/stand",
+      "bust": "char/char44_fiona_blacksmith/portrait/cos_char44_default/bust"
+    }
+  },
+  {
+    "id": "cos_char44_outfit2",
+    "character": "char44_fiona_blacksmith",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 30, "atkPct": 12, "skillPct": 15},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char44_fiona_blacksmith/portrait/cos_char44_outfit2/stand",
+      "bust": "char/char44_fiona_blacksmith/portrait/cos_char44_outfit2/bust"
+    }
+  },
+  {
+    "id": "cos_char45_default",
+    "character": "char45_lumi_snow",
+    "rating": "G",
+    "unlock": null,
+    "art": {
+      "stand": "char/char45_lumi_snow/portrait/cos_char45_default/stand",
+      "bust": "char/char45_lumi_snow/portrait/cos_char45_default/bust"
+    }
+  },
+  {
+    "id": "cos_char45_outfit2",
+    "character": "char45_lumi_snow",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 16, "atkPct": 16, "skillPct": 25},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char45_lumi_snow/portrait/cos_char45_outfit2/stand",
+      "bust": "char/char45_lumi_snow/portrait/cos_char45_outfit2/bust"
+    }
+  },
+  {
+    "id": "cos_char46_default",
+    "character": "char46_amber_adventurer",
+    "rating": "G",
+    "unlock": null,
+    "art": {
+      "stand": "char/char46_amber_adventurer/portrait/cos_char46_default/stand",
+      "bust": "char/char46_amber_adventurer/portrait/cos_char46_default/bust"
+    }
+  },
+  {
+    "id": "cos_char46_outfit2",
+    "character": "char46_amber_adventurer",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 20, "atkPct": 24, "skillPct": 16},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char46_amber_adventurer/portrait/cos_char46_outfit2/stand",
+      "bust": "char/char46_amber_adventurer/portrait/cos_char46_outfit2/bust"
+    }
+  },
+  {
+    "id": "cos_char47_default",
+    "character": "char47_penelope_puppeteer",
+    "rating": "G",
+    "unlock": null,
+    "art": {
+      "stand": "char/char47_penelope_puppeteer/portrait/cos_char47_default/stand",
+      "bust": "char/char47_penelope_puppeteer/portrait/cos_char47_default/bust"
+    }
+  },
+  {
+    "id": "cos_char47_outfit2",
+    "character": "char47_penelope_puppeteer",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 16, "atkPct": 16, "skillPct": 25},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char47_penelope_puppeteer/portrait/cos_char47_outfit2/stand",
+      "bust": "char/char47_penelope_puppeteer/portrait/cos_char47_outfit2/bust"
+    }
+  },
+  {
+    "id": "cos_char48_default",
+    "character": "char48_rinne_reaper",
+    "rating": "G",
+    "unlock": null,
+    "art": {
+      "stand": "char/char48_rinne_reaper/portrait/cos_char48_default/stand",
+      "bust": "char/char48_rinne_reaper/portrait/cos_char48_default/bust"
+    }
+  },
+  {
+    "id": "cos_char48_outfit2",
+    "character": "char48_rinne_reaper",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 20, "atkPct": 24, "skillPct": 16},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char48_rinne_reaper/portrait/cos_char48_outfit2/stand",
+      "bust": "char/char48_rinne_reaper/portrait/cos_char48_outfit2/bust"
+    }
+  },
+  {
+    "id": "cos_char49_default",
+    "character": "char49_cynthia_astrologer",
+    "rating": "G",
+    "unlock": null,
+    "art": {
+      "stand": "char/char49_cynthia_astrologer/portrait/cos_char49_default/stand",
+      "bust": "char/char49_cynthia_astrologer/portrait/cos_char49_default/bust"
+    }
+  },
+  {
+    "id": "cos_char49_outfit2",
+    "character": "char49_cynthia_astrologer",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 14, "atkPct": 24, "skillPct": 20},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char49_cynthia_astrologer/portrait/cos_char49_outfit2/stand",
+      "bust": "char/char49_cynthia_astrologer/portrait/cos_char49_outfit2/bust"
+    }
+  },
+  {
+    "id": "cos_char50_default",
+    "character": "char50_aurora_goddess",
+    "rating": "G",
+    "unlock": null,
+    "art": {
+      "stand": "char/char50_aurora_goddess/portrait/cos_char50_default/stand",
+      "bust": "char/char50_aurora_goddess/portrait/cos_char50_default/bust"
+    }
+  },
+  {
+    "id": "cos_char50_outfit2",
+    "character": "char50_aurora_goddess",
+    "rating": "G",
+    "permanentBonus": {"hpPct": 16, "atkPct": 16, "skillPct": 25},
+    "unlock": {
+      "type": "affection_gte",
+      "char": "self",
+      "value": 300
+    },
+    "art": {
+      "stand": "char/char50_aurora_goddess/portrait/cos_char50_outfit2/stand",
+      "bust": "char/char50_aurora_goddess/portrait/cos_char50_outfit2/bust"
+    }
+  },
+  {"id": "cos_char02_christmas", "character": "char02_luna", "rating": "G", "permanentBonus": {"hpPct": 15, "atkPct": 18, "skillPct": 30}, "unlock": {"type": "affection_gte", "char": "self", "value": 600}, "art": {"stand": "char/char02_luna/portrait/cos_char02_christmas/stand"}},
+  {"id": "cos_char04_christmas", "character": "char04_elysia", "rating": "G", "permanentBonus": {"hpPct": 24, "atkPct": 16, "skillPct": 26}, "unlock": {"type": "affection_gte", "char": "self", "value": 600}, "art": {"stand": "char/char04_elysia/portrait/cos_char04_christmas/stand"}},
+  {"id": "cos_char06_christmas", "character": "char06_seraphina", "rating": "G", "permanentBonus": {"hpPct": 15, "atkPct": 28, "skillPct": 20}, "unlock": {"type": "affection_gte", "char": "self", "value": 600}, "art": {"stand": "char/char06_seraphina/portrait/cos_char06_christmas/stand"}},
+  {"id": "cos_char08_christmas", "character": "char08_yuki", "rating": "G", "permanentBonus": {"hpPct": 28, "atkPct": 14, "skillPct": 24}, "unlock": {"type": "affection_gte", "char": "self", "value": 600}, "art": {"stand": "char/char08_yuki/portrait/cos_char08_christmas/stand"}},
+  {"id": "cos_char18_christmas", "character": "char18_sakura_miko", "rating": "G", "permanentBonus": {"hpPct": 14, "atkPct": 30, "skillPct": 21}, "unlock": {"type": "affection_gte", "char": "self", "value": 600}, "art": {"stand": "char/char18_sakura_miko/portrait/cos_char18_christmas/stand"}},
+  {"id": "cos_char26_christmas", "character": "char26_ayame_ninja", "rating": "G", "permanentBonus": {"hpPct": 20, "atkPct": 26, "skillPct": 21}, "unlock": {"type": "affection_gte", "char": "self", "value": 600}, "art": {"stand": "char/char26_ayame_ninja/portrait/cos_char26_christmas/stand"}},
+  {"id": "cos_char01_silk_robe", "character": "char01_claire", "rating": "G", "unlock": {"type": "affection_gte", "char": "self", "value": 400}, "permanentBonus": {"hpPct": 28, "atkPct": 12, "skillPct": 20}, "collectionOnly": true},
+  {"id": "cos_char02_leather_combat", "character": "char02_luna", "rating": "G", "unlock": {"type": "affection_gte", "char": "self", "value": 450}, "permanentBonus": {"hpPct": 18, "atkPct": 30, "skillPct": 18}, "collectionOnly": true},
+  {"id": "cos_char06_white_gold_ceremony", "character": "char06_seraphina", "rating": "G", "unlock": {"type": "affection_gte", "char": "self", "value": 500}, "permanentBonus": {"hpPct": 16, "atkPct": 20, "skillPct": 30}, "art": {"stand": "char/char06_seraphina/portrait/cos_char06_white_gold_ceremony/stand"}},
+  {"id": "cos_char18_shrine_ceremony", "character": "char18_sakura_miko", "rating": "G", "unlock": {"type": "affection_gte", "char": "self", "value": 550}, "permanentBonus": {"hpPct": 24, "atkPct": 14, "skillPct": 28}, "art": {"stand": "char/char18_sakura_miko/portrait/cos_char18_shrine_ceremony/stand"}},
+  {"id": "cos_char26_plum_shinobi", "character": "char26_ayame_ninja", "rating": "G", "unlock": {"type": "affection_gte", "char": "self", "value": 650}, "permanentBonus": {"hpPct": 22, "atkPct": 28, "skillPct": 16}, "collectionOnly": true}
 ]

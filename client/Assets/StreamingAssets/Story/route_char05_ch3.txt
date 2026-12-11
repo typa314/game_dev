@@ -1,0 +1,34 @@
+[node Start]
+command bg scene_lobby_default
+command show char05_rin
+command bgm bgm/story_calm
+command expr char05_rin surprised
+command voice char05_rin/tap_1
+line route_char05_ch3_l01 Rin story.route_char05_ch3.01
+line route_char05_ch3_l02 Rin story.route_char05_ch3.02
+line route_char05_ch3_l03 Rin story.route_char05_ch3.03
+line route_char05_ch3_l04 Rin story.route_char05_ch3.04
+line route_char05_ch3_l05 Rin story.route_char05_ch3.05
+line route_char05_ch3_l06 Rin story.route_char05_ch3.06
+command expr char05_rin shy
+option story.route_char05_ch3.opt_a -> route_char05_ch3_A
+option story.route_char05_ch3.opt_b -> route_char05_ch3_B
+
+[node route_char05_ch3_A]
+set route_char05_ch3_choice = 1
+command expr char05_rin smile
+command se se/ui_confirm
+command cg cg_char05_rin_r
+line route_char05_ch3_a1 Rin story.route_char05_ch3.a1
+line route_char05_ch3_a2 Rin story.route_char05_ch3.a2
+command affection char05_rin 25
+end
+
+[node route_char05_ch3_B]
+set route_char05_ch3_choice = 2
+command expr char05_rin smile
+command se se/ui_click
+line route_char05_ch3_b1 Rin story.route_char05_ch3.b1
+line route_char05_ch3_b2 Rin story.route_char05_ch3.b2
+command affection char05_rin 15
+end

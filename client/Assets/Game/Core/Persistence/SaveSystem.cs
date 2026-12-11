@@ -171,6 +171,8 @@ namespace Game.Core.Persistence
         public string SavedAtUtc;
         public int MasterDataVersion;
         public string ScriptVersion;
+        public string ScriptId;
+        public Game.Core.Story.StorySnapshot Snapshot;
         public string Node;
         public string LineId;
         public string ChapterStartNode;
@@ -186,7 +188,31 @@ namespace Game.Core.Persistence
         public string Background;
         public string BackgroundVariant;
         public string Bgm;
+        public string Cg;
+        public string LastSpeaker;
+        public string LastText;
         public List<StagedCharacter> Characters = new List<StagedCharacter>();
+        public List<StagedBacklogEntry> Backlog = new List<StagedBacklogEntry>();
+
+        public StoryStaging Copy()
+        {
+            var copy = new StoryStaging
+            {
+                Background = Background,
+                BackgroundVariant = BackgroundVariant,
+                Bgm = Bgm,
+                Cg = Cg,
+                LastSpeaker = LastSpeaker,
+                LastText = LastText
+            };
+            if (Characters != null)
+                foreach (var character in Characters)
+                    if (character != null) copy.Characters.Add(character.Copy());
+            if (Backlog != null)
+                foreach (var entry in Backlog)
+                    if (entry != null) copy.Backlog.Add(entry.Copy());
+            return copy;
+        }
     }
 
     public sealed class StagedCharacter
@@ -195,6 +221,38 @@ namespace Game.Core.Persistence
         public string Position;
         public string Expression;
         public string ForcedCostume;
+        public string Pose;
+        public string Motion;
+
+        public StagedCharacter Copy()
+        {
+            return new StagedCharacter
+            {
+                Char = Char,
+                Position = Position,
+                Expression = Expression,
+                ForcedCostume = ForcedCostume,
+                Pose = Pose,
+                Motion = Motion
+            };
+        }
+    }
+
+    public sealed class StagedBacklogEntry
+    {
+        public string Speaker;
+        public string TextKey;
+        public string VoiceId;
+
+        public StagedBacklogEntry Copy()
+        {
+            return new StagedBacklogEntry
+            {
+                Speaker = Speaker,
+                TextKey = TextKey,
+                VoiceId = VoiceId
+            };
+        }
     }
 
     /// <summary>

@@ -1,0 +1,32 @@
+[node Start]
+command bg scene_lobby_default
+command show char16_nanami
+command bgm bgm/lobby_01
+command expr char16_nanami neutral
+line route_char16_ch1_l01 Nanami story.route_char16_ch1.01
+line route_char16_ch1_l02 Nanami story.route_char16_ch1.02
+line route_char16_ch1_l03 Nanami story.route_char16_ch1.03
+command expr char16_nanami smile
+line route_char16_ch1_l04 Nanami story.route_char16_ch1.04
+line route_char16_ch1_l05 Nanami story.route_char16_ch1.05
+line route_char16_ch1_l06 Nanami story.route_char16_ch1.06
+option story.route_char16_ch1.opt_a -> route_char16_ch1_A
+option story.route_char16_ch1.opt_b -> route_char16_ch1_B
+
+[node route_char16_ch1_A]
+set route_char16_ch1_choice = 1
+command expr char16_nanami shy
+command se se/ui_confirm
+line route_char16_ch1_a1 Nanami story.route_char16_ch1.a1
+line route_char16_ch1_a2 Nanami story.route_char16_ch1.a2
+command affection char16_nanami 25
+end
+
+[node route_char16_ch1_B]
+set route_char16_ch1_choice = 2
+command expr char16_nanami smile
+command se se/ui_click
+line route_char16_ch1_b1 Nanami story.route_char16_ch1.b1
+line route_char16_ch1_b2 Nanami story.route_char16_ch1.b2
+command affection char16_nanami 15
+end

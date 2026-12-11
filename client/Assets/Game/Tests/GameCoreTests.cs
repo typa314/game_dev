@@ -55,6 +55,68 @@ namespace Game.Tests
             Assert.AreEqual(before, after, $"失敗碼 {expectedErrorCode} 執行後狀態必須完全無副作用 (原子性)");
         }
 
+        [Test]
+        public void BattleGrowth_LevelAndOwnedCostumeImproveTheActualTemplate()
+        {
+            var master = LoadCleanMaster();
+            var core = CreateCore(master);
+            const string id = "char04_elysia";
+            const string costume = "cos_char04_loungewear";
+            UnitTemplate Template() => core.BuildSetup(master.Stages["st_1_01"], new List<string> { id }, 7).Team.Single();
+
+            var initial = Template();
+            var character = core.Player.Char(id);
+            character.Level++;
+            var leveled = Template();
+            Assert.Greater(leveled.Hp, initial.Hp, "Positive control: level growth reached the battle template.");
+            Assert.Greater(leveled.Skill.Value, initial.Skill.Value);
+            Assert.AreEqual(master.Characters[id].Battle.Skill.Value, initial.Skill.Value);
+            Assert.IsFalse(core.Player.Costumes.Contains(costume));
+
+            core.AddAffection(id, 300);
+            Assert.Contains(costume, core.RefreshUnlocks().Concat(core.Player.Costumes).ToArray());
+            var boosted = Template();
+            Assert.GreaterOrEqual(boosted.Hp, leveled.Hp * 1.1);
+            Assert.Greater(boosted.Atk, leveled.Atk);
+            Assert.Greater(boosted.Skill.Value, leveled.Skill.Value);
+            Assert.IsTrue(core.EquipCostume(id, costume).Ok);
+            Assert.IsTrue(core.EquipCostume(id, null).Ok);
+            Assert.AreEqual(boosted.Hp, Template().Hp);
+            Assert.AreEqual(boosted.Skill.Value, Template().Skill.Value);
+        }
+
+        [TestCase("cg_char01_t3_01")]
+        [TestCase("cg_elysia_intimate_r18")]
+        [TestCase("cg/char04_elysia_t4_afterglow")]
+        [TestCase(" cg\\cg_elysia_intimate_r18.png ")]
+        [TestCase("cg/t4/char04_elysia.png")]
+        [TestCase("cg/tier4/char04_elysia.png")]
+        public void PaidArtwork_CannotBeUnlockedByGameProgressOrReadFromLegacyGallery(string cgId)
+        {
+            var core = CreateCore(LoadCleanMaster());
+            core.UnlockCg(cgId);
+            Assert.IsFalse(core.Player.Gallery.Contains(cgId));
+            core.UnlockCg("cg_char01_t3safe_01");
+            Assert.IsTrue(core.Player.Gallery.Contains("cg_char01_t3safe_01"));
+
+            core.Player.Gallery.Add(cgId);
+            var gallery = new Game.Core.Gallery.GalleryService();
+            Assert.IsFalse(gallery.GetGroupedGallery(core.Player, core.Rating).Values
+                .SelectMany(items => items).Any(item => item.Def.Id == cgId));
+        }
+
+        [Test]
+        public void PaidArtwork_CatalogAliasCannotResolveToTierArtwork()
+        {
+            var catalog = new Game.Core.Assets.AssetCatalog();
+            catalog.LoadFromCsv("key,source,rating,status,note\n" +
+                "cg/alias,assets/characters/char01/cg_r18/char01_cg_t4_scene.png,R18,final,\n");
+            var rating = new RatingPolicy(Rating.R18, Rating.R18);
+            var resolved = Game.Core.Story.StoryVisualAssetResolver.Cg(catalog, rating, "alias");
+            Assert.IsFalse(resolved.Allowed);
+            Assert.AreEqual("PurchaseRequired", resolved.Reason);
+        }
+
         private static void AssertCommandFailsWithRollback(GameCore core, Func<Result> act, string expectedErrorCode)
         {
             string before = JsonConvert.SerializeObject(core.Player);
@@ -404,7 +466,7 @@ namespace Game.Tests
             while (sim.Outcome == BattleOutcome.Ongoing)
             {
                 for (int slot = 0; slot < setup.Team.Count; slot++)
-                    if (sim.CanDeploy(slot)) sim.Enqueue(CommandType.Deploy, slot);
+                    if (sim.CanDeploy(slot) || sim.IsSkillReady(slot)) sim.TapSlot(slot);
                 sim.Step();
             }
 
@@ -431,7 +493,7 @@ namespace Game.Tests
             Assert.IsTrue(core.Player.Stages["st_1_02"].Unlocked);
             Assert.IsTrue(elysia.Exp > expBefore, "出戰角色應獲得隊伍經驗");
             Assert.IsTrue(elysia.Affection > affBefore, "出戰角色應獲得好感度");
-            Assert.AreEqual(2, core.Player.Stages[stageId].Stars);
+            Assert.AreEqual(3, core.Player.Stages[stageId].Stars);
 
             // 第二次通關：FirstClear 不應再次給予，星數保留最高值
             long gemAfterFirst = core.Player.ItemCount("gem");
@@ -441,7 +503,7 @@ namespace Game.Tests
             Assert.IsFalse(r2.FirstClear, "第二次通關 FirstClear 應為 false");
             // 首通獎勵不重複發放
             Assert.IsFalse(r2.Items.Any(it => it.Item == "gem"), "非首次通關不得重複給予 FirstClear 寶石獎勵");
-            Assert.AreEqual(2, core.Player.Stages[stageId].Stars, "星數應維持最高評價 2 星");
+            Assert.AreEqual(3, core.Player.Stages[stageId].Stars, "星數應維持最高評價 3 星");
         }
 
         // =============================================================

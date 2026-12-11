@@ -2,6 +2,8 @@
 using System;
 using System.Collections.Generic;
 using Game.Core;
+using Game.Core.Assets;
+using Game.Core.Audio;
 using Game.Core.Gallery;
 using Game.Core.Persistence;
 using Game.Core.Platform;
@@ -26,6 +28,21 @@ namespace Game.Tests
         private MasterDatabase _master;
         private GameCore _core;
         private ScreenNavigator _nav;
+
+        private sealed class RecordingStoryAudioDriver : IAudioDriver
+        {
+            public readonly List<string> Keys = new List<string>();
+            public readonly List<float> Volumes = new List<float>();
+            public bool BgmLoop;
+            public int BgmStops;
+            public int VoiceStops;
+            public void PlayBgm(string key, float volume, bool loop) { Keys.Add(key); Volumes.Add(volume); BgmLoop = loop; }
+            public void PlaySe(string key, float volume) { Keys.Add(key); Volumes.Add(volume); }
+            public void PlayVoice(string key, float volume) { Keys.Add(key); Volumes.Add(volume); }
+            public void StopBgm() { BgmStops++; }
+            public void SetBgmVolume(float volume) { }
+            public void StopVoice() { VoiceStops++; }
+        }
 
         private sealed class SystemClock : IClock
         {
@@ -100,6 +117,329 @@ line 4 Claire 深淵之中潛藏著無盡奧秘...
 command ending ending_dark
 end
 ";
+
+        [TestCase(false, false)]
+        [TestCase(true, false)]
+        [TestCase(false, true)]
+        [TestCase(true, true)]
+        public void StoryStaging_QuickAndModalRestore_ExactPositionAndIndependentVisualState(bool useModal, bool atChoice)
+        {
+            var driver = new RecordingStoryAudioDriver();
+            var saves = new StorySaveService();
+            GameServices.Install(_core, null, null, null, audio: new AudioService(driver), storySaves: saves);
+            var script = MiniScript.Parse(@"[node Start]
+command bg scene_cafe night
+command show char01_claire at=left expr=smile costume=cos_char01_academy
+command bgm bgm/cafe
+command give gold 17
+line staging_first Claire First
+line staging_second Claire Second
+option Continue -> Finish
+[node Finish]
+line staging_final Claire Final
+end");
+            long initialGold = _core.Player.ItemCount("gold");
+            var view = Track(new GameObject("StagingPlayer")).AddComponent<StoryPlayerView>();
+            Assert.IsTrue(view.LoadAndPlay("isolated_staging", script, _core, false));
+            Assert.AreEqual(initialGold + 17, _core.Player.ItemCount("gold"), "Positive control: the real reward command executes on first play.");
+            view.Advance();
+            if (atChoice) view.Advance();
+            var modal = Track(new GameObject("StagingModal")).AddComponent<SaveLoadModalView>();
+            if (useModal)
+            {
+                modal.Open(SaveLoadModalView.ModalMode.Save, view, saves, script);
+                Assert.IsTrue(modal.SaveToSlot("staging_slot"), modal.LastError);
+                modal.Close();
+            }
+            else Assert.IsNotNull(view.SaveSlot("staging_slot"));
+            var saved = saves.Load("staging_slot");
+            Assert.AreEqual("scene_cafe", saved.Staging.Background);
+            Assert.AreEqual("night", saved.Staging.BackgroundVariant);
+            Assert.AreEqual("bgm/cafe", saved.Staging.Bgm);
+            Assert.AreEqual("left", saved.Staging.Characters[0].Position);
+            Assert.AreEqual("cos_char01_academy", saved.Staging.Characters[0].ForcedCostume);
+            var roundtrip = SaveCodec.DecodeStorySlot(SaveCodec.EncodeStorySlot(saved));
+            var captured = view.CaptureStaging();
+            captured.Characters[0].Expression = "mutated capture";
+            Assert.AreEqual("smile", view.CaptureStaging().Characters[0].Expression);
+            view.SetBackground("scene_other", "day");
+            view.SetCharacterOptions("char01_claire", new[] { "at=right", "expr=angry" });
+            view.SetCharacterVisible("char02_luna", true);
+            view.SetCg("cg_after_save");
+            view.PlayBgm("bgm/other");
+            var now = new DateTime(2026, 11, 16, 0, 0, 0, DateTimeKind.Utc);
+            _core.Dirty = false;
+            string profileBefore = SaveCodec.Encode(_core.Player, "isolated", now);
+            int audioCallsBefore = driver.Keys.Count;
+            if (useModal)
+            {
+                modal.Open(SaveLoadModalView.ModalMode.Load, view, saves, script);
+                Assert.IsTrue(modal.LoadFromSlot("staging_slot"), modal.LastError);
+            }
+            else Assert.IsTrue(view.LoadSlot("staging_slot", script));
+            Assert.AreEqual(profileBefore, SaveCodec.Encode(_core.Player, "isolated", now), "Loading only story presentation must leave the entire Profile unchanged.");
+            Assert.IsFalse(_core.Dirty);
+            Assert.AreEqual(saved.Snapshot.InstructionIndex, view.Presenter.Runner.Snapshot().InstructionIndex);
+            Assert.AreEqual(atChoice, view.IsOptionsVisible);
+            Assert.AreEqual(atChoice ? null : "staging_second", view.Presenter.Runner.CurrentLine?.LineId);
+            var restored = view.CaptureStaging();
+            Assert.AreEqual("scene_cafe", restored.Background);
+            Assert.AreEqual("night", restored.BackgroundVariant);
+            Assert.AreEqual("bgm/cafe", restored.Bgm);
+            Assert.AreEqual(1, restored.Characters.Count);
+            Assert.AreEqual("smile", restored.Characters[0].Expression);
+            Assert.AreEqual("cos_char01_academy", restored.Characters[0].ForcedCostume);
+            Assert.IsNull(view.CurrentCg, "Transient CG from the previous presentation must not cover the restored scene.");
+            Assert.IsFalse(view.transform.Find("CharContainer/Char_char02_luna").gameObject.activeSelf);
+            Assert.AreEqual(0f, view.transform.Find("CharContainer/Char_char01_claire").GetComponent<RectTransform>().anchorMin.x);
+            Assert.AreEqual(audioCallsBefore + 1, driver.Keys.Count, "Only the saved BGM is requested; earlier SE/voice commands are not replayed.");
+            var freshView = Track(new GameObject("FreshStagingPlayer")).AddComponent<StoryPlayerView>();
+            Assert.IsTrue(freshView.LoadAndPlay("isolated_staging", script, _core, false, resumeSlot: roundtrip, navigate: false));
+            Assert.AreEqual(profileBefore, SaveCodec.Encode(_core.Player, "isolated", now));
+            Assert.AreEqual("night", freshView.CurrentBackgroundVariant);
+            Assert.AreEqual("smile", freshView.CaptureStaging().Characters[0].Expression);
+            Assert.AreEqual(atChoice, freshView.IsOptionsVisible);
+            roundtrip.Staging.Characters[0].Expression = "mutated slot";
+            saved.Staging.Characters.Clear();
+            Assert.AreEqual("smile", view.CaptureStaging().Characters[0].Expression);
+            Assert.AreEqual("smile", freshView.CaptureStaging().Characters[0].Expression);
+            int stopsBefore = driver.BgmStops;
+            view.ApplyStaging(new StoryStaging { Characters = null });
+            Assert.IsEmpty(view.CaptureStaging().Characters);
+            Assert.IsNull(view.CaptureStaging().Bgm);
+            Assert.AreEqual(stopsBefore + 1, driver.BgmStops);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void LegacyStorySlot_FallbackInitialization_SuppressesProfileWrites_ButLaterCommandsWork(bool missingNode)
+        {
+            var script = MiniScript.Parse(@"[node Start]
+command bg scene_cafe night
+command show char01_claire at=left expr=smile
+command give gold 17
+command affection char01_claire 3
+command ending isolated_staging_ending
+command cg cg_isolated_staging
+line legacy_first Claire First
+command give gold 5
+line legacy_second Claire Second
+end");
+            var runner = new MiniScriptRunner(script);
+            var presenter = new StoryPresenter(new StoryPlaybackController(runner, _core));
+            StoryCommandRegistry.Register(runner, _core, presenter);
+            var view = Track(new GameObject("LegacyStagingPlayer")).AddComponent<StoryPlayerView>();
+            var saves = new StorySaveService();
+            view.Initialize(presenter, saves, _core);
+            var slot = new StorySlot { Node = missingNode ? "Removed" : "Start", ChapterStartNode = "Start", Staging = null };
+            if (missingNode)
+            {
+                slot.Staging = new StoryStaging { Background = "removed_scene", Bgm = "bgm/removed_scene" };
+                slot.Staging.Characters.Add(new StagedCharacter { Char = "char02_luna" });
+            }
+            var now = new DateTime(2026, 11, 16, 0, 0, 0, DateTimeKind.Utc);
+            _core.Dirty = false;
+            string before = SaveCodec.Encode(_core.Player, "isolated", now);
+            long initialGold = _core.Player.ItemCount("gold");
+            Assert.IsTrue(view.RestoreSlot(slot, script));
+            Assert.AreEqual("legacy_first", runner.CurrentLine.LineId);
+            Assert.AreEqual("night", view.CurrentBackgroundVariant);
+            Assert.AreEqual(1, view.CaptureStaging().Characters.Count, "Fallback must not retain a character from the removed node's staging.");
+            Assert.AreEqual("char01_claire", view.CaptureStaging().Characters[0].Char);
+            Assert.AreEqual(before, SaveCodec.Encode(_core.Player, "isolated", now));
+            Assert.IsFalse(_core.Dirty);
+            Assert.IsFalse(presenter.Controller.IsRecallMode, "Restoring must not leave the controller in recall mode.");
+            view.Advance();
+            Assert.AreEqual("legacy_second", runner.CurrentLine.LineId);
+            Assert.AreEqual(initialGold + 5, _core.Player.ItemCount("gold"), "Positive control: a new command after the restored yield still executes normally.");
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void RestoreInitialization_Exception_RestoresPreviousRecallMode(bool recallMode)
+        {
+            var runner = new MiniScriptRunner("[node Start]\ncommand fail\nline first Narrator First\nend");
+            runner.RegisterCommand("fail", _ => throw new InvalidOperationException("Isolated restore failure"));
+            runner.Start("Start");
+            var controller = new StoryPlaybackController(runner, _core, isRecallMode: recallMode);
+            var presenter = new StoryPresenter(controller);
+            Assert.Throws<InvalidOperationException>(() => presenter.InitializeFromSave());
+            Assert.AreEqual(recallMode, controller.IsRecallMode);
+        }
+
+        [Test]
+        public void EndedStorySlot_DoesNotInvokeCompletionCallbackAgain()
+        {
+            var saves = new StorySaveService();
+            GameServices.Install(_core, null, null, null, storySaves: saves);
+            var script = MiniScript.Parse("[node Start]\nline first Narrator First\nend");
+            var view = Track(new GameObject("EndedStagingPlayer")).AddComponent<StoryPlayerView>();
+            int completions = 0;
+            Assert.IsTrue(view.LoadAndPlay("isolated_ended", script, _core, false, () => completions++));
+            view.Advance();
+            Assert.AreEqual(1, completions, "Positive control: the original story completes normally.");
+            var slot = SaveCodec.DecodeStorySlot(SaveCodec.EncodeStorySlot(view.SaveSlot("ended")));
+            Assert.IsTrue(slot.Snapshot.IsEnded);
+            Assert.IsTrue(view.LoadAndPlay("isolated_ended", script, _core, false, () => completions++, resumeSlot: slot));
+            Assert.AreEqual(1, completions);
+            view.Advance();
+            Assert.AreEqual(1, completions, "Loading an ended slot must not replay a completion reward.");
+        }
+
+        [Test]
+        public void StoryVisuals_ReplaceOldSprites_WithExistingPlaceholder_AndClearOnDeniedOrEmptyRequests()
+        {
+            string suffix = Guid.NewGuid().ToString("N");
+            string sceneId = "isolated_scene_" + suffix;
+            string sceneKey = "scene/isolated_" + suffix + "/day";
+            string cgId = "cg_isolated_" + suffix;
+            _master.Scenes[sceneId] = new SceneDef { Id = sceneId, Rating = Rating.G, Variants = new Dictionary<string, string> { ["day"] = sceneKey } };
+            var catalog = new AssetCatalog();
+            catalog.LoadFromCsv("key,source,rating,status,note\n" + sceneKey + ",isolated/missing.png,G,draft,\ncg/" + cgId + ",isolated/missing-cg.png,G,draft,\n");
+            var assets = new AssetService(_core.Rating, catalog);
+            GameServices.Install(_core, null, assets, _core.Rating);
+            var view = Track(new GameObject("StoryVisualImageState")).AddComponent<StoryPlayerView>();
+            view.SetCoreForTesting(_core);
+            var background = view.transform.Find("Background").GetComponent<Image>();
+            var cg = view.transform.Find("CgLayer").GetComponent<Image>();
+            var texture = new Texture2D(2, 2);
+            var previous = Sprite.Create(texture, new Rect(0f, 0f, 2f, 2f), new Vector2(.5f, .5f));
+            try
+            {
+                background.sprite = previous;
+                background.color = Color.black;
+                Assert.AreSame(previous, background.sprite, "Positive control: a previous image is visible before replacement.");
+                view.SetBackground(sceneId, null);
+                Assert.AreEqual(sceneKey, view.BackgroundAssetKey);
+                Assert.AreEqual("day", view.CaptureStaging().BackgroundVariant);
+                Assert.AreSame(assets.Placeholder, background.sprite);
+                Assert.AreEqual(Color.white, background.color);
+                Assert.AreEqual("SpriteUnavailable", view.LastBackgroundAssetError);
+                var saved = SaveCodec.DecodeStorySlot(SaveCodec.EncodeStorySlot(new StorySlot { Staging = view.CaptureStaging() }));
+                view.SetBackground(sceneId, "missing");
+                Assert.IsNull(view.BackgroundAssetKey);
+                Assert.AreEqual("MissingSceneVariant", view.LastBackgroundAssetError);
+                Assert.AreSame(assets.Placeholder, background.sprite);
+                view.ApplyStaging(saved.Staging);
+                Assert.AreEqual(sceneKey, view.BackgroundAssetKey);
+                view.SetBackground(null, null);
+                Assert.IsNull(background.sprite);
+                Assert.IsFalse(background.gameObject.activeSelf);
+
+                cg.sprite = previous;
+                cg.gameObject.SetActive(true);
+                view.SetCg(cgId);
+                Assert.AreSame(assets.Placeholder, cg.sprite);
+                Assert.IsTrue(cg.gameObject.activeSelf);
+                view.SetCg("undeclared_" + suffix);
+                Assert.IsNull(cg.sprite);
+                Assert.IsFalse(cg.gameObject.activeSelf);
+                Assert.AreEqual("NotFoundInManifest", view.LastCgAssetError);
+                view.SetCg(null);
+                Assert.IsNull(cg.sprite);
+            }
+            finally
+            {
+                background.sprite = null;
+                cg.sprite = null;
+                GameServices.Clear();
+                UnityEngine.Object.DestroyImmediate(previous);
+                UnityEngine.Object.DestroyImmediate(texture);
+            }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void StoryCgCommands_UseAuthoritativeAdmission_BeforeGalleryUnlock_AndClearPreviousCg(bool stricterAssetPolicy)
+        {
+            var catalog = new AssetCatalog();
+            catalog.LoadFromCsv(@"key,source,rating,status,note
+cg/cg_isolated_public,isolated/public.png,G,placeholder,
+cg/cg_isolated_unlabelled,isolated/secret.png,R18,draft,
+cg/cg_isolated_public_r18,isolated/public-tagged.png,G,placeholder,
+");
+            if (stricterAssetPolicy)
+            {
+                _core.Rating.BuildMax = Rating.R18;
+                _core.Rating.PlayerMax = Rating.R18;
+            }
+            var assetPolicy = stricterAssetPolicy ? new RatingPolicy(Rating.G, Rating.G) : _core.Rating;
+            var assets = new AssetService(assetPolicy, catalog);
+            GameServices.Install(_core, null, assets, _core.Rating);
+            var view = Track(new GameObject("StoryCgAdmission")).AddComponent<StoryPlayerView>();
+            var script = MiniScript.Parse(@"[node Start]
+command cg cg_isolated_public
+line cg_public Narrator Public
+command cg cg_isolated_unlabelled
+line cg_denied Narrator Denied
+command cg cg_isolated_unknown
+line cg_unknown Narrator Unknown
+command cg cg_isolated_public_r18
+line cg_public_tagged Narrator PublicTagged
+end");
+            try
+            {
+                Assert.IsTrue(view.LoadAndPlay("isolated_cg_admission", script, _core, false));
+                Assert.IsTrue(_core.Player.Gallery.Contains("cg_isolated_public"), "Positive control: allowed CG unlocks through the real registry.");
+                Assert.AreEqual("cg_isolated_public", view.CurrentCg);
+                Assert.AreSame(assets.Placeholder, view.transform.Find("CgLayer").GetComponent<Image>().sprite);
+                view.Advance();
+                Assert.AreEqual("cg_denied", view.Presenter.Runner.CurrentLine.LineId);
+                Assert.IsFalse(_core.Player.Gallery.Contains("cg_isolated_unlabelled"));
+                Assert.IsNull(view.CurrentCg);
+                Assert.IsFalse(view.transform.Find("CgLayer").gameObject.activeSelf);
+                Assert.AreEqual(stricterAssetPolicy ? "AssetServiceRatingDisallowed" : "RatingDisallowed", view.LastCgAssetError);
+                view.Advance();
+                Assert.IsFalse(_core.Player.Gallery.Contains("cg_isolated_unknown"));
+                Assert.AreEqual("NotFoundInManifest", view.LastCgAssetError);
+                view.Advance();
+                Assert.IsTrue(_core.Player.Gallery.Contains("cg_isolated_public_r18"));
+                Assert.AreEqual("cg_isolated_public_r18", view.CurrentCg);
+            }
+            finally { GameServices.Clear(); }
+        }
+
+        [Test]
+        public void StoryAudioCommands_ReachDriver_WithEffectiveVolumes()
+        {
+            var driver = new RecordingStoryAudioDriver();
+            var audio = new AudioService(driver);
+            audio.SetVolumes(.5f, .8f, .6f, .4f);
+            GameServices.Install(_core, null, null, null, audio: audio);
+            var script = MiniScript.Parse(@"
+[node Start]
+command bgm bgm/test_theme
+command se se/test_confirm
+command voice voice/test_character/test_line
+line audio_control Narrator audio_control
+end
+");
+            var runner = new MiniScriptRunner(script);
+            var presenter = new StoryPresenter(new StoryPlaybackController(runner, _core));
+            StoryCommandRegistry.Register(runner, _core, presenter);
+            var view = Track(new GameObject("IsolatedStoryAudio")).AddComponent<StoryPlayerView>();
+            view.Initialize(presenter);
+            Assert.IsEmpty(driver.Keys, "Commands must not play before the script starts.");
+            presenter.Start("Start");
+            Assert.AreEqual("audio_control", view.CurrentDialogue, "Positive control: the actual script reaches its line.");
+            CollectionAssert.AreEqual(new[] { "bgm/test_theme", "se/test_confirm", "voice/test_character/test_line" }, driver.Keys);
+            CollectionAssert.AreEqual(new[] { .5f * .8f, .5f * .6f, .5f * .4f }, driver.Volumes);
+            Assert.IsTrue(driver.BgmLoop);
+            view.PlayBgm("bgm/test_theme");
+            view.PlayBgm(string.Empty);
+            view.PlaySe(null);
+            Assert.AreEqual(3, driver.Keys.Count, "Same BGM and empty keys preserve AudioService semantics.");
+        }
+
+        [Test]
+        public void StoryAudioCommands_WithoutInstalledService_AreSafe()
+        {
+            GameServices.Clear();
+            var view = Track(new GameObject("StoryAudioWithoutService")).AddComponent<StoryPlayerView>();
+            Assert.DoesNotThrow(() => view.PlayBgm("bgm/test_theme"));
+            Assert.DoesNotThrow(() => view.PlaySe("se/test_confirm"));
+            Assert.DoesNotThrow(() => view.PlayVoice("voice/test_character/test_line"));
+        }
 
         [Test]
         public void OPT6_1_StoryPlayerView_BranchingOptions_And_EndingUnlock_PositiveControl()
@@ -356,7 +696,7 @@ end
             var settingsGo = Track(new GameObject("SettingsModalUI"));
             var settingsView = settingsGo.AddComponent<SettingsModalView>();
 
-            titleView.Initialize(null, settingsView);
+            titleView.Initialize(settingsView);
             _nav.Push(titleView);
             Assert.AreSame(titleView, _nav.CurrentScreen);
 
@@ -692,6 +1032,195 @@ command ending ed_prologue
 
             hubView.CloseBranchGraphModal();
             Assert.IsFalse(hubView.IsBranchGraphModalOpen, "關閉分支圖彈窗後狀態應為 false");
+        }
+
+        [Test]
+        public void DEV08_RatingDowngrade_ImmediatelyRefreshesOpenAndPausedViews_AndClearsRestrictedAssets()
+        {
+            string suffix = Guid.NewGuid().ToString("N");
+            string r18StageId = "ps_char01_r18_" + suffix;
+            string r18StageArt = "char/char01_claire/portrait/" + r18StageId + "/stand";
+            string r18CgId = "cg_dev08_r18_" + suffix;
+            string gCgId = "cg_dev08_g_" + suffix;
+            string gStageArt = _master.PortraitStages.GetOrNull("ps_char01_s1")?.Art?.Stand;
+
+            _master.PortraitStages[r18StageId] = new PortraitStageDef
+            {
+                Id = r18StageId,
+                Character = "char01_claire",
+                Order = 99,
+                Rating = Rating.R18,
+                Art = new PortraitArt { Stand = r18StageArt }
+            };
+            _master.Characters["char01_claire"].PortraitStages.Add(r18StageId);
+            _core.Player.Char("char01_claire").UnlockedPortraitStages.Add(r18StageId);
+            _core.Player.Char("char01_claire").PortraitStage = r18StageId;
+            _core.Player.Lobby.Character = "char01_claire";
+            _core.Player.Gallery.Add(gCgId);
+            _core.Player.Gallery.Add(r18CgId);
+
+            var catalog = new AssetCatalog();
+            catalog.LoadFromCsv(
+                "key,source,rating,status,note\n" +
+                r18StageArt + ",isolated/r18_stand.png,R18,draft,\n" +
+                "cg/" + gCgId + ",isolated/g_cg.png,G,draft,\n" +
+                "cg/" + r18CgId + ",isolated/r18_cg.png,R18,draft,\n");
+
+            _core.Rating.BuildMax = Rating.R18;
+            _core.Rating.PlayerMax = Rating.R18;
+            var assets = new AssetService(_core.Rating, catalog);
+            var ageGate = new Game.Core.AgeGate.AgeGateState { IsVerified = true, RatingOptIn = Rating.R18 };
+            GameServices.Install(_core, null, assets, _core.Rating, navigator: _nav, ageGate: ageGate);
+
+            try
+            {
+                var lobby = Track(new GameObject("Dev08Lobby")).AddComponent<LobbyView>();
+                lobby.Initialize(_core);
+                var wardrobe = Track(new GameObject("Dev08Wardrobe")).AddComponent<WardrobeView>();
+                wardrobe.InitializeForTesting(_core);
+                wardrobe.SelectCharacter("char01_claire");
+                var roster = Track(new GameObject("Dev08Roster")).AddComponent<CharacterRosterView>();
+                roster.InitializeForTesting(_core);
+                roster.SelectCharacter("char01_claire");
+
+                var gallery = new GalleryService();
+                gallery.AddCg(new CgDef(gCgId, "char01_claire", Rating.G, "G CG"));
+                gallery.AddCg(new CgDef(r18CgId, "char01_claire", Rating.R18, "R18 CG"));
+                var hub = Track(new GameObject("Dev08StoryHub")).AddComponent<StoryHubView>();
+                hub.InitializeForTesting(_core, gallery);
+                hub.SwitchTab(StoryHubView.TAB_GALLERY);
+                hub.PreviewCg(r18CgId);
+
+                var player = Track(new GameObject("Dev08StoryPlayer")).AddComponent<StoryPlayerView>();
+                player.SetCoreForTesting(_core);
+                var script = MiniScript.Parse("[node Start]\ncommand show char01_claire\ncommand cg " + r18CgId + "\nline l1 Claire R18Line\nend");
+                Assert.IsTrue(player.LoadAndPlay("dev08_story", script, _core, false, navigate: false));
+
+                // 陽性對照：R18 允許下，各畫面均顯示 R18 立繪或 R18 CG
+                Assert.AreEqual(r18StageArt, lobby.CurrentArtKey);
+                Assert.AreEqual(r18StageArt, wardrobe.CurrentArtKey);
+                Assert.AreEqual(r18StageArt, roster.CurrentArtKey);
+                Assert.IsTrue(hub.IsCgPreviewOpen);
+                Assert.AreEqual(r18CgId, hub.LastPreviewedCg);
+                Assert.AreEqual(r18CgId, player.CurrentCg);
+                Assert.IsTrue(player.transform.Find("CgLayer").gameObject.activeSelf);
+
+                // 模擬大廳被 OnPause 停用時，設定視窗仍應觸發降級重繪
+                lobby.OnPause();
+                Assert.IsFalse(lobby.gameObject.activeSelf);
+
+                var settings = Track(new GameObject("Dev08Settings")).AddComponent<SettingsModalView>();
+                settings.InitializeForTesting(_core, ageGate: ageGate);
+                settings.SelectRating(Rating.G);
+
+                Assert.AreEqual(Rating.G, _core.Rating.Effective);
+                Assert.AreEqual(gStageArt, lobby.CurrentArtKey);
+                Assert.AreEqual(gStageArt, wardrobe.CurrentArtKey);
+                Assert.AreEqual(gStageArt, roster.CurrentArtKey);
+                Assert.IsFalse(wardrobe.StageButtons[r18StageId].interactable);
+                Assert.IsFalse(hub.IsCgPreviewOpen, "降為 G 級後，開啟中的 R18 CG 預覽必須立即關閉");
+                Assert.IsNull(hub.LastPreviewedCg);
+                Assert.IsFalse(gallery.GetGroupedGallery(_core.Player, _core.Rating)["char01_claire"].Exists(x => x.Def.Id == r18CgId));
+                Assert.IsNull(player.CurrentCg, "降為 G 級後，劇情中受限 CG 必須立即清除");
+                Assert.IsFalse(player.transform.Find("CgLayer").gameObject.activeSelf);
+                Assert.IsNull(player.transform.Find("CgLayer").GetComponent<Image>().sprite);
+            }
+            finally
+            {
+                GameServices.Clear();
+            }
+        }
+
+        [Test]
+        public void DEV09_StoryStaging_RestoresCgPoseMotionLastLineAndBacklog_WithRatingEnforcement()
+        {
+            string suffix = Guid.NewGuid().ToString("N");
+            string r18CgId = "cg_dev09_r18_" + suffix;
+            var catalog = new AssetCatalog();
+            catalog.LoadFromCsv("key,source,rating,status,note\ncg/" + r18CgId + ",isolated/r18_cg.png,R18,draft,\n");
+            _core.Rating.BuildMax = Rating.R18;
+            _core.Rating.PlayerMax = Rating.R18;
+            var assets = new AssetService(_core.Rating, catalog);
+            var saves = new StorySaveService();
+            var loc = new Game.Core.Localization.LocalizationService("en");
+            loc.LoadLocale("en", new Dictionary<string, string>
+            {
+                ["story.dev09.l1"] = "Line one EN",
+                ["story.dev09.l2"] = "Line two EN",
+                ["story.dev09.opt"] = "Continue EN"
+            });
+            loc.LoadLocale("zh-TW", new Dictionary<string, string>
+            {
+                ["story.dev09.l1"] = "第一句 TW",
+                ["story.dev09.l2"] = "第二句 TW",
+                ["story.dev09.opt"] = "繼續 TW"
+            });
+            GameServices.Install(_core, null, assets, _core.Rating, localization: loc, storySaves: saves);
+
+            try
+            {
+                var script = MiniScript.Parse(@"[node Start]
+command show char01_claire at=left expr=smile pose=hip motion=greet
+command cg " + r18CgId + @"
+line l1 Claire story.dev09.l1
+line l2 Claire story.dev09.l2
+option story.dev09.opt -> Finish
+[node Finish]
+line l3 Claire story.dev09.l1
+end");
+
+                var view = Track(new GameObject("Dev09Player")).AddComponent<StoryPlayerView>();
+                Assert.IsTrue(view.LoadAndPlay("dev09_script", script, _core, false, navigate: false));
+                Assert.AreEqual(r18CgId, view.CurrentCg);
+                Assert.AreEqual("Line one EN", view.CurrentDialogue);
+
+                // 1. 於第二句台詞時儲存（含 CG、Pose、Motion 與 2 筆 Backlog）
+                view.Advance();
+                Assert.AreEqual("Line two EN", view.CurrentDialogue);
+                Assert.AreEqual(2, view.Presenter.Backlog.Count);
+                Assert.IsNotNull(view.SaveSlot("slot_line"));
+
+                // 2. 推進至選項節點並儲存（應保留最後一句台詞與 Backlog）
+                view.Advance();
+                Assert.IsTrue(view.IsOptionsVisible);
+                Assert.IsNotNull(view.SaveSlot("slot_choice"));
+
+                // 3. 於新 Player 還原選項存檔：CG、Pose、Motion、最後台詞、Backlog 全部還原，且可即時切換語系
+                var choiceSlot = SaveCodec.DecodeStorySlot(SaveCodec.EncodeStorySlot(saves.Load("slot_choice")));
+                var restoredView = Track(new GameObject("Dev09Restored")).AddComponent<StoryPlayerView>();
+                Assert.IsTrue(restoredView.LoadAndPlay("dev09_script", script, _core, false, resumeSlot: choiceSlot, navigate: false));
+                Assert.AreEqual(r18CgId, restoredView.CurrentCg);
+                Assert.IsTrue(restoredView.transform.Find("CgLayer").gameObject.activeSelf);
+                Assert.IsTrue(restoredView.IsOptionsVisible);
+                Assert.AreEqual("Line two EN", restoredView.CurrentDialogue, "選項前最後一句台詞應完整還原");
+                Assert.AreEqual(2, restoredView.Presenter.Backlog.Count, "Backlog 不應遺失或重複");
+                var staged = restoredView.CaptureStaging();
+                Assert.AreEqual("hip", staged.Characters[0].Pose);
+                Assert.AreEqual("greet", staged.Characters[0].Motion);
+
+                loc.SetLocale("zh-TW");
+                Assert.AreEqual("第二句 TW", restoredView.CurrentDialogue, "還原的最後台詞應支援即時語系切換");
+
+                // 4. 還原台詞存檔不應重複加入當前台詞至 Backlog
+                var lineSlot = SaveCodec.DecodeStorySlot(SaveCodec.EncodeStorySlot(saves.Load("slot_line")));
+                var lineView = Track(new GameObject("Dev09LineRestored")).AddComponent<StoryPlayerView>();
+                Assert.IsTrue(lineView.LoadAndPlay("dev09_script", script, _core, false, resumeSlot: lineSlot, navigate: false));
+                Assert.AreEqual(2, lineView.Presenter.Backlog.Count, "還原台詞節點時 Backlog 不可重複記錄同一句");
+
+                // 5. 降為 G 級後讀檔，受限 CG 必須被權威防線攔截並清除，不可顯示
+                _core.Rating.PlayerMax = Rating.G;
+                var restrictedView = Track(new GameObject("Dev09Restricted")).AddComponent<StoryPlayerView>();
+                Assert.IsTrue(restrictedView.LoadAndPlay("dev09_script", script, _core, false, resumeSlot: lineSlot, navigate: false));
+                Assert.IsNull(restrictedView.CurrentCg, "G 級讀檔不可顯示已儲存的 R18 CG");
+                Assert.IsFalse(restrictedView.transform.Find("CgLayer").gameObject.activeSelf);
+                Assert.IsNull(restrictedView.transform.Find("CgLayer").GetComponent<Image>().sprite);
+                Assert.AreEqual("RatingDisallowed", restrictedView.LastCgAssetError);
+                Assert.AreEqual(2, restrictedView.Presenter.Backlog.Count);
+            }
+            finally
+            {
+                GameServices.Clear();
+            }
         }
     }
 }

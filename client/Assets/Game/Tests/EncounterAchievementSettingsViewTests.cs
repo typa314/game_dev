@@ -184,6 +184,43 @@ namespace Game.Tests
             Assert.AreEqual("already_claimed", achView.LastError, "已領取成就不可重複領取");
         }
 
+        [TestCase("zh-TW", "設定", "音樂", "年齡確認")]
+        [TestCase("en", "Settings", "Music", "Age confirmation")]
+        [TestCase("ja", "設定画面", "音楽", "年齢確認")]
+        [TestCase("zh-CN", "设置", "音乐", "年龄确认")]
+        public void SettingsLabels_UseInjectedService_ThroughReinitializeAndLifecycle(string locale, string title, string bgm, string age)
+        {
+            var global = new LocalizationService("en");
+            global.LoadLocale("en", new Dictionary<string, string> { ["ui.settings.heading"] = "Global service" });
+            GameServices.Install(_core, _saveStore, null, null, localization: global);
+            var scoped = new LocalizationService();
+            scoped.LoadLocale(locale, new Dictionary<string, string>
+            {
+                ["ui.settings.heading"] = title,
+                ["ui.settings.bgm"] = bgm,
+                ["ui.settings.age_title"] = age
+            });
+            var go = Track(new GameObject("ScopedSettings"));
+            var view = go.AddComponent<SettingsModalView>();
+            view.Initialize(_core, loc: scoped);
+            view.SelectLocale(locale);
+            Assert.AreEqual(locale, scoped.CurrentLocale);
+            Assert.AreEqual("en", global.CurrentLocale, "The injected service must not mutate the global service.");
+            Assert.AreEqual(title, view.TitleText);
+            Assert.AreEqual(bgm, go.transform.Find("SettingsBox/BgmVolumeLabel").GetComponent<Text>().text);
+            Assert.AreEqual(age, go.transform.Find("AgeGateModal/AgeBox/Title").GetComponent<Text>().text);
+            go.SetActive(false);
+            go.SetActive(true);
+            Assert.AreEqual(title, view.TitleText);
+
+            var replacement = new LocalizationService("en");
+            replacement.LoadLocale("en", new Dictionary<string, string> { ["ui.settings.heading"] = "Replacement settings" });
+            view.Initialize(_core, loc: replacement);
+            Assert.AreEqual("Replacement settings", view.TitleText, "Positive control: replacement service is active.");
+            scoped.SetLocale(locale == "en" ? "ja" : "en");
+            Assert.AreEqual("Replacement settings", view.TitleText, "The previous service must be detached.");
+        }
+
         [Test]
         public void OPT7_3_SettingsModalView_VolumeAndLocale_And_AgeGateDefense()
         {
@@ -250,6 +287,7 @@ namespace Game.Tests
             lobbyView.OpenEncounter();
             Assert.AreEqual(2, _nav.Count);
             Assert.IsInstanceOf<EncounterView>(_nav.CurrentScreen);
+            Track(((Component)_nav.CurrentScreen).gameObject);
             Assert.IsTrue(_nav.HandleBackRequest());
             Assert.AreSame(lobbyView, _nav.CurrentScreen);
 
@@ -257,6 +295,7 @@ namespace Game.Tests
             lobbyView.OpenAchievements();
             Assert.AreEqual(2, _nav.Count);
             Assert.IsInstanceOf<AchievementView>(_nav.CurrentScreen);
+            Track(((Component)_nav.CurrentScreen).gameObject);
             Assert.IsTrue(_nav.HandleBackRequest());
             Assert.AreSame(lobbyView, _nav.CurrentScreen);
 
@@ -264,6 +303,7 @@ namespace Game.Tests
             lobbyView.OpenSettings();
             Assert.AreEqual(2, _nav.Count);
             Assert.IsInstanceOf<SettingsModalView>(_nav.CurrentScreen);
+            Track(((Component)_nav.CurrentScreen).gameObject);
             Assert.IsTrue(_nav.HandleBackRequest());
             Assert.AreSame(lobbyView, _nav.CurrentScreen);
         }

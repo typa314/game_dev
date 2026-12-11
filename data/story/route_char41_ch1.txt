@@ -1,0 +1,32 @@
+[node Start]
+command bg scene_lobby_default
+command show char41_minami_lifeguard
+command bgm bgm/lobby_01
+command expr char41_minami_lifeguard neutral
+line route_char41_ch1_l01 Minami story.route_char41_ch1.01
+line route_char41_ch1_l02 Minami story.route_char41_ch1.02
+line route_char41_ch1_l03 Minami story.route_char41_ch1.03
+command expr char41_minami_lifeguard smile
+line route_char41_ch1_l04 Minami story.route_char41_ch1.04
+line route_char41_ch1_l05 Minami story.route_char41_ch1.05
+line route_char41_ch1_l06 Minami story.route_char41_ch1.06
+option story.route_char41_ch1.opt_a -> route_char41_ch1_A
+option story.route_char41_ch1.opt_b -> route_char41_ch1_B
+
+[node route_char41_ch1_A]
+set route_char41_ch1_choice = 1
+command expr char41_minami_lifeguard shy
+command se se/ui_confirm
+line route_char41_ch1_a1 Minami story.route_char41_ch1.a1
+line route_char41_ch1_a2 Minami story.route_char41_ch1.a2
+command affection char41_minami_lifeguard 25
+end
+
+[node route_char41_ch1_B]
+set route_char41_ch1_choice = 2
+command expr char41_minami_lifeguard smile
+command se se/ui_click
+line route_char41_ch1_b1 Minami story.route_char41_ch1.b1
+line route_char41_ch1_b2 Minami story.route_char41_ch1.b2
+command affection char41_minami_lifeguard 15
+end

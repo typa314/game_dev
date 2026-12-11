@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using Game.Core.UI;
@@ -22,6 +23,19 @@ namespace Game.Unity.UI
         [SerializeField] private int _lastHeight;
         [SerializeField] private AspectRatioCategory _currentCategory;
         [SerializeField] private float _currentMatch;
+
+        private readonly Dictionary<RectTransform, (Vector2 Min, Vector2 Max)> _contentAnchors
+            = new Dictionary<RectTransform, (Vector2, Vector2)>();
+
+        public void FitContent(params RectTransform[] controls)
+        {
+            foreach (var control in controls)
+            {
+                if (control != null && !_contentAnchors.ContainsKey(control))
+                    _contentAnchors.Add(control, (control.anchorMin, control.anchorMax));
+            }
+            ApplyLayout();
+        }
 
         public AspectRatioCategory CurrentCategory => _currentCategory;
         public float CurrentMatch => _currentMatch;
@@ -63,6 +77,16 @@ namespace Game.Unity.UI
                 _scaler.referenceResolution = new Vector2((float)ResolutionLayoutCalculator.ReferenceWidth, (float)ResolutionLayoutCalculator.ReferenceHeight);
                 _scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
                 _scaler.matchWidthOrHeight = _currentMatch;
+            }
+
+            var safe = result.SafeContentRect;
+            var origin = new Vector2((float)(safe.X / result.VirtualCanvasWidth), (float)(safe.Y / result.VirtualCanvasHeight));
+            var size = new Vector2((float)(safe.Width / result.VirtualCanvasWidth), (float)(safe.Height / result.VirtualCanvasHeight));
+            foreach (var pair in _contentAnchors)
+            {
+                if (pair.Key == null) continue;
+                pair.Key.anchorMin = origin + Vector2.Scale(size, pair.Value.Min);
+                pair.Key.anchorMax = origin + Vector2.Scale(size, pair.Value.Max);
             }
 
             if (_safeContentRoot != null)

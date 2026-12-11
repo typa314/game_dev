@@ -342,7 +342,7 @@ end
             Assert.IsTrue(applied, "存檔應成功套用至 runner2");
 
             // 在 DecisionBranch 選項處選擇 B 走向結局 B
-            runner2.Continue(); // 顯示 l_decide
+            Assert.AreEqual("l_decide", runner2.CurrentLine.LineId, "讀檔立即還原存檔台詞");
             runner2.Continue(); // 進入選項分支
             Assert.IsNotNull(runner2.CurrentOptions);
             Assert.AreEqual(2, runner2.CurrentOptions.Count);

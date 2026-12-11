@@ -51,6 +51,8 @@ namespace Game.Domain.Events
         public const string CharacterTierAdvanced = "CharacterTierAdvanced"; // char, rarity, tier
         public const string CharacterRarityPromoted = "CharacterRarityPromoted"; // char, oldRarity, newRarity
         public const string BaseUpgraded = "BaseUpgraded"; // level, maxHp, cost
+        public const string RatingChanged = "RatingChanged"; // playerMax, effective
+        public const string LobbyBackgroundChanged = "LobbyBackgroundChanged"; // costume
     }
 
     /// <summary>

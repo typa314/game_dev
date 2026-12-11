@@ -1,0 +1,33 @@
+[node Start]
+command bg scene_lobby_default
+command show char05_rin
+command bgm bgm/cafe
+command expr char05_rin smile
+command voice char05_rin/idle
+line route_char05_ch2_l01 Rin story.route_char05_ch2.01
+line route_char05_ch2_l02 Rin story.route_char05_ch2.02
+line route_char05_ch2_l03 Rin story.route_char05_ch2.03
+line route_char05_ch2_l04 Rin story.route_char05_ch2.04
+line route_char05_ch2_l05 Rin story.route_char05_ch2.05
+line route_char05_ch2_l06 Rin story.route_char05_ch2.06
+command expr char05_rin shy
+option story.route_char05_ch2.opt_a -> route_char05_ch2_A
+option story.route_char05_ch2.opt_b -> route_char05_ch2_B
+
+[node route_char05_ch2_A]
+set route_char05_ch2_choice = 1
+command expr char05_rin smile
+command se se/ui_click
+line route_char05_ch2_a1 Rin story.route_char05_ch2.a1
+line route_char05_ch2_a2 Rin story.route_char05_ch2.a2
+command affection char05_rin 25
+end
+
+[node route_char05_ch2_B]
+set route_char05_ch2_choice = 2
+command expr char05_rin smile
+command se se/ui_click
+line route_char05_ch2_b1 Rin story.route_char05_ch2.b1
+line route_char05_ch2_b2 Rin story.route_char05_ch2.b2
+command affection char05_rin 15
+end

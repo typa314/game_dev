@@ -27,19 +27,19 @@
 - [x] 巧遇（3 大探索地點含櫻花神社 `spot_shrine`、體力、多角色系列事件 Series 1～3、保底、ADV 巧遇劇本演出橋接）。
 - [x] 換裝和場景（Dressing Room 服裝穿戴清單 `EquipCostume`、四時段早/中/夕/夜光線調和連動、大廳秘書官設定、`UnityAudioDriver` 實體音訊接線）。
 - [x] 成就（追蹤器、多維度成就庫、大廳紅點連動、一鍵全部領取 `Claim All`、Steam 對應）。
-- [x] 角色路線攻略與回憶（`StoryHubView` 角色路線 Ch.1～Ch.5 正式攻略、回憶重播模式 `Recollection Mode` 不污染存檔、CG 圖鑑、結局列表）。
+- [x] 角色路線解鎖與回憶機制（`StoryHubView` 支援 Ch.1～Ch.5，實際劇本缺項見 M3、回憶重播模式 `Recollection Mode` 不污染存檔、CG 圖鑑、結局列表）。
 - [x] 主線戰役章節擴充與多語系（第 1～2 章共 6 關卡、章節分頁切換、勝利結算「▶ 下一關」直接推進、`zh-TW` / `en` 即時動態語言切換）。
 - **驗收**：四大管線 CLI（`ValidateData`、`ValidateStory`、`LocalizationTool`、`BalanceSim`）100% 通過；`.NET 8`（361/361）與 Unity 6 LTS EditMode（424/424，含端到端測試 `M2_8_FeatureComplete_EndToEnd_Chapter2_Shrine_Routes_Pickup_ClaimAll_Locale_Succeeds` 與 G3 陽性對照）全數通過；Windows Standalone `GameClient.exe` 封裝成功。
 
-## M3 內容量產與在地化 【已完成】
-- [x] 第一/二梯隊 12 位角色資料完整、S3 覺醒立繪階段（共 36 階段）、Ch.1～Ch.3 主線戰役關卡（`st_1_01`～`st_3_03`）與專屬好感路線劇本（含 G/R18 分級雙向 Fallback 劇本）、Live2D L1 正式串接（`PortraitFactory` 支援 L1 Cubism 官方模型與 L0 立繪無縫切換）。
-- [x] 標題畫面（`TitleScreenView`）與多槽位雙層存讀檔 UI（`SaveLoadModalView`），支援 6 槽位儲存/讀取與空槽位安全回退。
-- [x] 四語系在地化（`zh-TW` / `en` / `ja` / `zh-CN` 各 70 條鍵值 100% 對齊）、UI 全覆蓋與 `LocalizationValidator` UI 文字長度上限/富文字標籤閉合驗證器。
-- [x] 成人 DLC 獨立封裝管線（`BuildScript.ExportDlcPackageManifest` 物理隔離拆分 `base_manifest.csv` 與 `dlc_adult_manifest.csv`）與全系統 R18 Fallback 安全審計（`AddressablesCatalogAuditor`）。
-- [x] ADV 劇情分支拓樸圖（`StoryBranchGraphBuilder`）與已選選項打勾標記（`✓`）。
-- [x] 純本機結構化當機日誌（`LocalCrashLogger`，檔案輪替上限 10 份、零外部傳輸）與發行就緒自動稽核器（`ReleaseReadinessAuditor`）。
-- [x] M3 全系統平衡模擬（Ch.1～Ch.3 全 9 關 100% 通關勝率）、端到端全鏈路測試（`M3_ContentAndLive2D_EndToEnd_Title_SaveLoad_BranchGraph_FourLocales_Chapter3_Succeeds`）與 Windows Standalone 執行檔（`build/Windows/GameClient.exe`）成功封裝。
-- **驗收**：四大 CLI 工具（`ValidateData`、`ValidateStory`、`LocalizationTool`、`BalanceSim`）100% 零錯誤通過；.NET 8 CLI（369/369）與 Unity 6 LTS EditMode（450/450）全量測試 100% 通過；Windows Standalone `GameClient.exe`（207 MB）打包成功。
+## M3 內容量產與在地化 【內容尚未完成】
+- [x] 12 位角色、36 個立繪階段定義與第 1～3 章共 9 關戰役資料已存在。
+- [ ] 角色路線完整內容：60 個章節劇本已齊備，新增 47 章與四語系已通過雙分支、JSON 存讀及重播隔離核心測試。Unity 路線頁與使用者故事品質仍待驗證／驗收，不以檔案齊備宣稱全部完成。
+- [x] 標題、6 個手動槽位與快速／自動槽位介面、劇情分支圖、本機當機日誌、四語系字典及 manifest 拆分工具已實作。
+- [ ] UI 完整四語系覆蓋與文字品質驗收。字典格式驗證通過不等於每個 UI 字串均已翻譯。
+- [ ] 正式角色 Live2D、BGM、一般音效與語音擴充。Cubism SDK 範例模型不算正式角色模型；目前封裝音訊只有櫻的 8 個語音事件。
+- [ ] 美術資產驗收與 source 對帳：manifest 32 筆皆為 draft，其中 22 筆 source 在 `F:/game` 不存在。遊戲另有可載入的戰鬥圖（12 角色、11 敵人），不可把清單缺路徑等同所有圖像不存在。
+- 修復順序、實測結果與後續內容排程見 [可玩性修復排程](22_playability_recovery_plan.md)。
+- 2026-11-17 全域盤點缺口與 Wave 1～Wave 5 補強排程見 [內容與系統缺口補強排程](23_gap_remediation_schedule.md)。
 
 ## M4 上架準備
 - [ ] Steamworks 商店頁、內容問卷、分級、Steam Deck 相容性（選做）。

@@ -1,0 +1,32 @@
+[node Start]
+command bg scene_lobby_default
+command show char29_koharu_otaku
+command bgm bgm/lobby_01
+command expr char29_koharu_otaku neutral
+line route_char29_ch1_l01 Koharu story.route_char29_ch1.01
+line route_char29_ch1_l02 Koharu story.route_char29_ch1.02
+line route_char29_ch1_l03 Koharu story.route_char29_ch1.03
+command expr char29_koharu_otaku smile
+line route_char29_ch1_l04 Koharu story.route_char29_ch1.04
+line route_char29_ch1_l05 Koharu story.route_char29_ch1.05
+line route_char29_ch1_l06 Koharu story.route_char29_ch1.06
+option story.route_char29_ch1.opt_a -> route_char29_ch1_A
+option story.route_char29_ch1.opt_b -> route_char29_ch1_B
+
+[node route_char29_ch1_A]
+set route_char29_ch1_choice = 1
+command expr char29_koharu_otaku shy
+command se se/ui_confirm
+line route_char29_ch1_a1 Koharu story.route_char29_ch1.a1
+line route_char29_ch1_a2 Koharu story.route_char29_ch1.a2
+command affection char29_koharu_otaku 25
+end
+
+[node route_char29_ch1_B]
+set route_char29_ch1_choice = 2
+command expr char29_koharu_otaku smile
+command se se/ui_click
+line route_char29_ch1_b1 Koharu story.route_char29_ch1.b1
+line route_char29_ch1_b2 Koharu story.route_char29_ch1.b2
+command affection char29_koharu_otaku 15
+end

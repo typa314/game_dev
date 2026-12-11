@@ -1,0 +1,33 @@
+[node Start]
+command bg scene_lobby_default
+command show char02_luna
+command bgm bgm/cafe
+command expr char02_luna neutral
+command voice char02_luna/idle
+line route_char02_ch2_l01 Luna story.route_char02_ch2.01
+line route_char02_ch2_l02 Luna story.route_char02_ch2.02
+line route_char02_ch2_l03 Luna story.route_char02_ch2.03
+line route_char02_ch2_l04 Luna story.route_char02_ch2.04
+line route_char02_ch2_l05 Luna story.route_char02_ch2.05
+line route_char02_ch2_l06 Luna story.route_char02_ch2.06
+command expr char02_luna shy
+option story.route_char02_ch2.opt_a -> route_char02_ch2_A
+option story.route_char02_ch2.opt_b -> route_char02_ch2_B
+
+[node route_char02_ch2_A]
+set route_char02_ch2_choice = 1
+command expr char02_luna smile
+command se se/ui_click
+line route_char02_ch2_a1 Luna story.route_char02_ch2.a1
+line route_char02_ch2_a2 Luna story.route_char02_ch2.a2
+command affection char02_luna 25
+end
+
+[node route_char02_ch2_B]
+set route_char02_ch2_choice = 2
+command expr char02_luna smile
+command se se/ui_click
+line route_char02_ch2_b1 Luna story.route_char02_ch2.b1
+line route_char02_ch2_b2 Luna story.route_char02_ch2.b2
+command affection char02_luna 15
+end

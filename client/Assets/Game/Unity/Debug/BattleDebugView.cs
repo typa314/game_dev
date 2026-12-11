@@ -22,6 +22,7 @@ namespace Game.Unity
 
         private void OnGUI()
         {
+            if (!BuildProfile.DeveloperToolsEnabled) return;
             // DebugMenu 可能在自己的 Awake 才新增 BattleRunner，所以這裡再補抓一次
             if (battleRunner == null) battleRunner = GetComponent<BattleRunner>();
             if (battleRunner == null || battleRunner.Sim == null) return;

@@ -16,6 +16,7 @@ namespace Game.Unity
     /// </summary>
     public static class GameServices
     {
+        public static event Action Clearing;
         public static GameCore Core { get; private set; }
         public static FileSaveStore SaveStore { get; private set; }
         public static AssetService Assets { get; private set; }
@@ -75,19 +76,20 @@ namespace Game.Unity
 
         public static void Clear()
         {
-            if (PlatformBridge != null)
-            {
-                PlatformBridge.Dispose();
-                PlatformBridge = null;
-            }
-            if (Platform is IDisposable disposablePlatform)
-            {
-                disposablePlatform.Dispose();
-            }
-            Assets?.ClearCache();
-            AssetService.ClearSharedStreamingCache();
-            Platform = null;
             Core = null;
+            if (Clearing != null)
+                foreach (Action handler in Clearing.GetInvocationList())
+                {
+                    if (handler.Target is UnityEngine.Object owner && owner == null) { Clearing -= handler; continue; }
+                    try { handler(); }
+                    catch (Exception error) { UnityEngine.Debug.LogError("[Services] Clear listener failed; type=" + error.GetType().Name); }
+                }
+            var bridge = PlatformBridge;
+            var platform = Platform as IDisposable;
+            var assets = Assets;
+            var audio = Audio;
+            PlatformBridge = null;
+            Platform = null;
             SaveStore = null;
             Assets = null;
             Rating = null;
@@ -100,6 +102,24 @@ namespace Game.Unity
             AgeGate = null;
             RedDots = null;
             StorySaves = null;
+            try { audio?.StopVoice(); }
+            finally
+            {
+                try { audio?.StopBgm(); }
+                finally
+                {
+                    try { bridge?.Dispose(); }
+                    finally
+                    {
+                        try { platform?.Dispose(); }
+                        finally
+                        {
+                            try { assets?.ClearCache(); }
+                            finally { AssetService.ClearSharedStreamingCache(); }
+                        }
+                    }
+                }
+            }
         }
     }
 }

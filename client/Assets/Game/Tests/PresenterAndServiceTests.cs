@@ -408,7 +408,7 @@ line l4 Claire ""Take your time.""
 
             Assert.AreEqual("scene_lobby_default", view.BackgroundScene, "預設場景 fallback 應為 scene_lobby_default");
             lobby.OnCharacterClicked();
-            Assert.IsTrue(view.Greeting.Contains("char01_claire"), "預設看板娘 fallback 應為 char01_claire");
+            Assert.IsTrue(view.Greeting.Contains("char04_elysia"), "預設看板娘 fallback 應為 char04_elysia");
         }
     }
 }

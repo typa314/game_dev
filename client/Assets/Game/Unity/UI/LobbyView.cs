@@ -3,9 +3,11 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using Game.Core;
+using Game.Core.Localization;
 using Game.Core.UI;
 using Game.Domain;
 using Game.Domain.Events;
+using Game.Domain.MasterData;
 using Game.Domain.Player;
 using UnityEngine;
 using UnityEngine.UI;
@@ -21,18 +23,22 @@ namespace Game.Unity.UI
     public class LobbyView : UnityScreenBase, ILobbyView
     {
         public override string ScreenId => "Screen_Lobby";
-        [Header("UI 元件參照")]
-        [SerializeField] private Canvas _canvas;
+        public override Selectable DefaultFocus => _btnBattle;
+        [Header("UI References")]
         [SerializeField] private CanvasScaler _canvasScaler;
         [SerializeField] private Image _backgroundImage;
         [SerializeField] private Text _sceneNameText;
         [SerializeField] private Image _characterPortraitImage;
+        private Image _costumeBackgroundImage;
         [SerializeField] private Button _characterClickArea;
         [SerializeField] private GameObject _speechBubbleRoot;
         [SerializeField] private Text _speechBubbleText;
         [SerializeField] private CanvasGroup _speechBubbleCanvasGroup;
         [SerializeField] private LobbyDynamicPortrait _dynamicPortrait;
         [SerializeField] private Live2DPortraitView _live2DPortrait;
+        private Text _charBadgeText;
+        private Text _speakerTagText;
+        private Image _avatarIconImage;
 
         public LobbyDynamicPortrait DynamicPortrait => _dynamicPortrait;
         public Live2DPortraitView Live2DPortrait => _live2DPortrait;
@@ -42,7 +48,7 @@ namespace Game.Unity.UI
             _live2DPortrait = view;
         }
 
-        [Header("頂部資訊列")]
+        [Header("Top Information")]
         [SerializeField] private Text _playerNameText;
         [SerializeField] private Text _goldText;
         [SerializeField] private Text _gemText;
@@ -50,25 +56,33 @@ namespace Game.Unity.UI
         [SerializeField] private Button _settingsButton;
         [SerializeField] private Button _toggleDebugButton;
 
-        [Header("右側主導航列")]
+        [Header("Right Navigation")]
         [SerializeField] private Button _btnStory;
         [SerializeField] private Button _btnEncounter;
         [SerializeField] private Button _btnGacha;
         [SerializeField] private Button _btnCharacters;
         [SerializeField] private Button _btnWardrobe;
         [SerializeField] private Button _btnAchievements;
+        private GameObject _featuredOffers;
+        private Button _featuredOffersButton;
 
-        [Header("右下角出擊主按鈕")]
+        [Header("Battle Action")]
         [SerializeField] private Button _btnBattle;
 
-        [Header("Toast 浮動提示")]
+        [Header("Toast Notifications")]
         [SerializeField] private GameObject _toastRoot;
         [SerializeField] private Text _toastText;
         [SerializeField] private CanvasGroup _toastCanvasGroup;
 
         // Presenter
         private LobbyPresenter _presenter;
+        private GameCore _core;
+        private GameCore _subscribedCore;
+        private GameCore _ratingSubscribedCore;
+        private bool _usesInstalledCore;
+        private Game.Core.Localization.ILocalizationService _subscribedLocalization;
         public LobbyPresenter Presenter => _presenter;
+        public string CurrentArtKey { get; private set; }
 
         // M2-4 / M2-7 測試與狀態暴露屬性
         public TimeOfDay? TimeOfDayOverride { get; private set; }
@@ -109,8 +123,10 @@ namespace Game.Unity.UI
 
         private void OnEnable()
         {
+            InitPresenterIfReady();
             RegisterBusEvents();
             RefreshPlayerHeader();
+            _presenter?.Refresh();
         }
 
         private void OnDisable()
@@ -118,26 +134,92 @@ namespace Game.Unity.UI
             UnregisterBusEvents();
         }
 
+        private void OnDestroy()
+        {
+            GameServices.Clearing -= OnServicesClearing;
+            UnregisterRatingEvent();
+            UnregisterBusEvents();
+            _presenter?.DetachView();
+        }
+
         public void Initialize(GameCore core)
         {
             if (core == null) return;
+            EnsureUIHierarchy();
+            UnregisterRatingEvent();
+            UnregisterBusEvents();
+            _presenter?.DetachView();
+            _core = core;
+            _usesInstalledCore = ReferenceEquals(core, GameServices.Core);
             _presenter = new LobbyPresenter(core);
             _presenter.AttachView(this);
             _presenter.Initialize();
             _isInitialized = true;
+            _ratingSubscribedCore = core;
+            _ratingSubscribedCore.Bus.Subscribe(OnRatingChanged);
+            GameServices.Clearing -= OnServicesClearing;
+            if (_usesInstalledCore) GameServices.Clearing += OnServicesClearing;
             RegisterBusEvents();
             RefreshPlayerHeader();
             ApplyLocalizedTexts();
         }
 
+        private void UnregisterRatingEvent()
+        {
+            if (_ratingSubscribedCore != null)
+            {
+                _ratingSubscribedCore.Bus.Unsubscribe(OnRatingChanged);
+                _ratingSubscribedCore = null;
+            }
+        }
+
+        private void OnRatingChanged(DomainEvent e)
+        {
+            if (e == null || e.Name != Ev.RatingChanged) return;
+            if (!isActiveAndEnabled)
+            {
+                _presenter?.Refresh();
+            }
+        }
+
         private void InitPresenterIfReady()
         {
-            if (_isInitialized) return;
+            if (_isInitialized && (!_usesInstalledCore || GameServices.Core == null || ReferenceEquals(_core, GameServices.Core))) return;
             if (GameServices.IsReady && GameServices.Core != null)
             {
                 Initialize(GameServices.Core);
             }
         }
+
+        private void OnServicesClearing()
+        {
+            GameServices.Clearing -= OnServicesClearing;
+            UnregisterRatingEvent();
+            UnregisterBusEvents();
+            _presenter?.DetachView();
+            _presenter = null;
+            _core = null;
+            _isInitialized = false;
+            _usesInstalledCore = false;
+            _playedEntranceGreeting = false;
+            CurrentArtKey = null;
+            _speechCoroutine = null;
+            _toastCoroutine = null;
+            if (_speechBubbleRoot != null) _speechBubbleRoot.SetActive(false);
+            if (_toastRoot != null) _toastRoot.SetActive(false);
+            if (_characterPortraitImage != null) _characterPortraitImage.sprite = null;
+            ShowCostumeBackground(null);
+            if (_featuredOffers != null)
+            {
+                if (Application.isPlaying) Destroy(_featuredOffers);
+                else DestroyImmediate(_featuredOffers);
+                _featuredOffers = null;
+            }
+            gameObject.SetActive(false);
+        }
+
+        private bool _playedEntranceGreeting;
+        private Text _recommendedStageText;
 
         public override void OnPush(object args)
         {
@@ -145,6 +227,13 @@ namespace Game.Unity.UI
             EnsureUIHierarchy();
             InitPresenterIfReady();
             RefreshPlayerHeader();
+            if (Application.isPlaying && !_playedEntranceGreeting)
+            {
+                _playedEntranceGreeting = true;
+                string secretaryId = (_core ?? GameServices.Core)?.Player?.Lobby?.Character;
+                if (string.IsNullOrEmpty(secretaryId)) secretaryId = "char18_sakura_miko";
+                GameServices.Audio?.PlayVoice(secretaryId + "/greeting");
+            }
         }
 
         public override void OnPause()
@@ -166,6 +255,11 @@ namespace Game.Unity.UI
 
         public override bool OnBackRequested()
         {
+            if (_featuredOffers != null && _featuredOffers.activeSelf)
+            {
+                CloseFeaturedOffers();
+                return true;
+            }
             if (_speechBubbleRoot != null && _speechBubbleRoot.activeSelf)
             {
                 _speechBubbleRoot.SetActive(false);
@@ -179,24 +273,90 @@ namespace Game.Unity.UI
             return false;
         }
 
+        private void OpenFeaturedOffers()
+        {
+            var master = (_core ?? GameServices.Core)?.Master;
+            var costumes = GetFeaturedCostumes(master);
+            if (costumes.Count == 0) return;
+
+            if (_featuredOffers == null)
+            {
+                _featuredOffers = ProceduralUiKit.CreatePanel(transform, "FeaturedOffers", Vector2.zero, Vector2.one, new Color(.02f, .03f, .06f, .86f));
+                var panel = ProceduralUiKit.CreatePanel(_featuredOffers.transform, "Panel",
+                    new Vector2(.17f, .13f), new Vector2(.83f, .87f), Color.white);
+                UiComponents.StyleSoftPanel(panel.GetComponent<Image>(), UiTheme.GoldHairline, 18, .98f);
+                var title = ProceduralUiKit.CreateText(panel.transform, "Title", "loc:ui.lobby.featured_title",
+                    new Vector2(.04f, .87f), new Vector2(.76f, .97f), 32, UiTheme.GoldBright, TextAnchor.MiddleLeft);
+                title.fontStyle = FontStyle.Bold;
+                var close = ProceduralUiKit.CreateButton(panel.transform, "Close", "loc:ui.action.back",
+                    new Vector2(.80f, .89f), new Vector2(.96f, .96f), CloseFeaturedOffers, Color.white, 20);
+                UiComponents.StyleBlade(close, UiTheme.BladeStyle.ObsidianGlass, 12);
+                close.navigation = new Navigation { mode = Navigation.Mode.None };
+
+                for (int i = 0; i < costumes.Count; i++)
+                {
+                    var costume = costumes[i];
+                    float x = .04f + .92f * i / costumes.Count;
+                    var card = ProceduralUiKit.CreatePanel(panel.transform, "Offer_" + costume.Character,
+                        new Vector2(x, .27f), new Vector2(x + .92f / costumes.Count - .014f, .85f), Color.white);
+                    UiComponents.StyleSoftPanel(card.GetComponent<Image>(), UiTheme.HairlineSubtle, 12, .94f);
+
+                    var art = ProceduralUiKit.CreatePanel(card.transform, "Portrait",
+                        new Vector2(.04f, .25f), new Vector2(.96f, .98f), Color.white).GetComponent<Image>();
+                    var assets = GameServices.Assets;
+                    art.sprite = costume.Art?.Stand == null ? null : assets?.LoadSprite(costume.Art.Stand);
+                    art.enabled = art.sprite != null && art.sprite != assets?.Placeholder;
+                    art.preserveAspect = true;
+                    art.raycastTarget = false;
+
+                    var name = ProceduralUiKit.CreateText(card.transform, "Character", "",
+                        new Vector2(.03f, .17f), new Vector2(.97f, .27f), 23, UiTheme.GoldBright, TextAnchor.MiddleCenter);
+                    name.SetLocalizedRenderer(loc => LocalizationResolver.ResolveUnitShortName(loc, costume.Character, master));
+                    ProceduralUiKit.CreateText(card.transform, "Costume", "loc:costume/" + costume.Id + ".name",
+                        new Vector2(.03f, .10f), new Vector2(.97f, .17f), 17, UiTheme.IvoryText, TextAnchor.MiddleCenter);
+                    var bonus = costume.PermanentBonus;
+                    if (bonus != null)
+                    {
+                        var stats = ProceduralUiKit.CreateText(card.transform, "PermanentBonus", "",
+                            new Vector2(.03f, .02f), new Vector2(.97f, .10f), 16, UiTheme.TacticalCyan, TextAnchor.MiddleCenter);
+                        stats.SetLocalized("ui.wardrobe.permanent_bonus_short", bonus.HpPct, bonus.AtkPct, bonus.SkillPct);
+                    }
+                }
+
+                ProceduralUiKit.CreateText(panel.transform, "UnlockInfo", "loc:ui.lobby.featured_unlock",
+                    new Vector2(.04f, .16f), new Vector2(.96f, .25f), 19, UiTheme.IvoryText, TextAnchor.MiddleCenter, HorizontalWrapMode.Wrap);
+                ProceduralUiKit.CreateText(panel.transform, "PaidArtInfo", "loc:ui.lobby.featured_paid_art",
+                    new Vector2(.04f, .07f), new Vector2(.96f, .16f), 19, UiTheme.GoldBright, TextAnchor.MiddleCenter, HorizontalWrapMode.Wrap);
+            }
+            _featuredOffers.transform.SetAsLastSibling();
+            _featuredOffers.SetActive(true);
+            _featuredOffers.transform.Find("Panel/Close").GetComponent<Button>().Select();
+        }
+
+        private void CloseFeaturedOffers()
+        {
+            _featuredOffers.SetActive(false);
+            _featuredOffersButton?.Select();
+        }
+
+        private static List<CostumeDef> GetFeaturedCostumes(MasterDatabase master)
+        {
+            var costumes = new List<CostumeDef>();
+            if (master?.Config?.FeaturedCostumes == null) return costumes;
+            foreach (string id in master.Config.FeaturedCostumes)
+            {
+                var costume = master.Costumes.GetOrNull(id);
+                if (costume?.Rating == Rating.G) costumes.Add(costume);
+            }
+            return costumes;
+        }
+
         private void Update()
         {
-            if (!_isInitialized && GameServices.IsReady && GameServices.Core != null)
-            {
-                Initialize(GameServices.Core);
-            }
+            InitPresenterIfReady();
+            RegisterBusEvents();
+            UiNavigationInput.RouteLegacyEscape(this);
 
-            if (Input.GetKeyDown(KeyCode.Escape))
-            {
-                if (GameServices.Navigator != null && GameServices.Navigator.CurrentScreen == this)
-                {
-                    GameServices.Navigator.HandleBackRequest();
-                }
-                else
-                {
-                    OnBackRequested();
-                }
-            }
 
             if (_live2DPortrait != null && _live2DPortrait.enabled && _live2DPortrait.gameObject.activeInHierarchy)
             {
@@ -223,6 +383,10 @@ namespace Game.Unity.UI
         public void SetBackground(string sceneId, TimeOfDay timeOfDay)
         {
             if (_backgroundImage == null) return;
+            var core = _core ?? GameServices.Core;
+            var scenes = core?.Master?.Scenes;
+            if (isActiveAndEnabled && !string.IsNullOrEmpty(sceneId) && scenes != null && scenes.TryGetValue(sceneId, out var scene))
+                GameServices.Audio?.PlayBgm(scene.Bgm);
             if (TimeOfDayOverride.HasValue)
             {
                 timeOfDay = TimeOfDayOverride.Value;
@@ -235,53 +399,122 @@ namespace Game.Unity.UI
             {
                 case TimeOfDay.Morning:
                     tint = new Color(1f, 0.97f, 0.90f, 1f); // 晨曦暖金
-                    todName = "早晨";
+                    todName = "ui.time.morning";
                     break;
                 case TimeOfDay.Afternoon:
                     tint = Color.white; // 午後明亮
-                    todName = "日間";
+                    todName = "ui.time.noon";
                     break;
                 case TimeOfDay.Evening:
                     tint = new Color(1f, 0.88f, 0.82f, 1f); // 夕陽橘紅
-                    todName = "夕暮";
+                    todName = "ui.time.evening";
                     break;
                 case TimeOfDay.Night:
                 default:
                     tint = new Color(0.78f, 0.82f, 1f, 1f); // 靜夜深藍
-                    todName = "夜間";
+                    todName = "ui.time.night";
                     break;
             }
 
             _backgroundImage.color = tint;
 
+            string variantName = timeOfDay == TimeOfDay.Night ? "night" : "day";
+            Sprite sceneSprite = TryLoadSceneSprite(sceneId, variantName, scenes);
+            if (sceneSprite != null)
+            {
+                _backgroundImage.sprite = sceneSprite;
+            }
+
+            var costume = core?.GetAvailableCostumeBackground(core.Player.Lobby?.BackgroundCostume);
+            var assets = GameServices.Assets;
+            var artwork = costume == null ? null : assets?.LoadSprite(costume.Art.Stand);
+            if (artwork == assets?.Placeholder) artwork = null;
+            ShowCostumeBackground(artwork);
+
             if (_sceneNameText != null)
             {
-                string locScene = sceneId switch
+                if (artwork != null)
                 {
-                    "scene_lobby_default" => "作戰指揮部 · 學院核心",
-                    "scene_cafe" => "中央大道 · 街角咖啡廳",
-                    "scene_park" => "綠蔭中央公園",
-                    _ => sceneId
+                    _sceneNameText.SetLocalized("ui.lobby.costume_background",
+                        Game.Core.Localization.LocalizedTextBinding.Key("costume/" + costume.Id + ".name"));
+                    return;
+                }
+                string sceneKey = sceneId switch
+                {
+                    "scene_cafe" => "ui.wardrobe.cafe",
+                    "scene_park" => "ui.lobby.scene_park",
+                    _ => "ui.wardrobe.observatory"
                 };
-                _sceneNameText.text = $"◈ {locScene} ({todName})";
+                _sceneNameText.SetLocalized("ui.lobby.scene_time", Game.Core.Localization.LocalizedTextBinding.Key(sceneKey), Game.Core.Localization.LocalizedTextBinding.Key(todName));
             }
+        }
+
+        private void ShowCostumeBackground(Sprite artwork)
+        {
+            if (_costumeBackgroundImage == null) return;
+            bool visible = artwork != null;
+            _costumeBackgroundImage.sprite = artwork;
+            _costumeBackgroundImage.enabled = visible;
+            if (_characterPortraitImage != null) _characterPortraitImage.gameObject.SetActive(!visible);
+            if (_charBadgeText != null) _charBadgeText.transform.parent.gameObject.SetActive(!visible);
+            if (visible && _speechBubbleRoot != null) _speechBubbleRoot.SetActive(false);
         }
 
         public void SetCharacterPortrait(string artKey)
         {
+            CurrentArtKey = artKey;
+            RefreshSecretaryIdentity();
             if (_characterPortraitImage == null) return;
 
-            // 優先嘗試從 StreamingAssets 載入立繪圖
-            Sprite sp = TryLoadCharacterSprite(artKey);
+            if (string.IsNullOrEmpty(artKey))
+            {
+                _characterPortraitImage.sprite = null;
+                return;
+            }
+
+            var assets = GameServices.Assets;
+            if (assets?.Catalog != null && assets.Catalog.TryGet(artKey, out var entry))
+            {
+                var policy = (_core ?? GameServices.Core)?.Rating ?? assets.Rating;
+                bool allowed = policy.Allows(entry.Rating) && assets.Rating.Allows(entry.Rating) && !entry.IsPlaceholder;
+                if (!allowed)
+                {
+                    _characterPortraitImage.sprite = assets.Placeholder;
+                    _characterPortraitImage.color = Color.white;
+                    _characterPortraitImage.preserveAspect = true;
+                    return;
+                }
+            }
+
+            // 優先嘗試透過 AssetService / StreamingAssets 載入立繪圖
+            Sprite sp = null;
+            if (assets != null && artKey.StartsWith("char/", StringComparison.Ordinal))
+            {
+                Sprite loaded = assets.LoadSprite(artKey);
+                if (loaded != null && loaded != assets.Placeholder) sp = loaded;
+            }
+            if (sp == null)
+            {
+                sp = TryLoadCharacterSprite(artKey);
+            }
             if (sp != null)
             {
-                _characterPortraitImage.sprite = sp;
+                _characterPortraitImage.sprite = (assets != null && sp == assets.Placeholder)
+                    ? sp
+                    : UiTheme.FeatherCroppedEdges(sp);
                 _characterPortraitImage.color = Color.white;
                 _characterPortraitImage.preserveAspect = true;
 
                 // 隱藏佔位文字
                 Transform ph = _characterPortraitImage.transform.Find("PlaceholderText");
                 if (ph != null) ph.gameObject.SetActive(false);
+            }
+            else
+            {
+                _characterPortraitImage.sprite = CreateSilhouetteSprite(880, 1140);
+                _characterPortraitImage.color = Color.white;
+                Transform ph = _characterPortraitImage.transform.Find("PlaceholderText");
+                if (ph != null) ph.gameObject.SetActive(true);
             }
         }
 
@@ -292,12 +525,13 @@ namespace Game.Unity.UI
 
         public void SetGreeting(string greetingText)
         {
-            ShowSpeechBubble(greetingText);
+            ShowSpeechBubble(greetingText != null && greetingText.StartsWith("Greeting from ", StringComparison.Ordinal) ? "loc:text.ui.lobby.tap_default" : greetingText);
         }
 
         public void ShowError(string message)
         {
-            ShowToast($"[提示] {message}");
+            ShowToast(string.Empty);
+            _toastText?.SetLocalizedRenderer(loc => Game.Core.Localization.UiFeedbackFormatter.Render(loc, message, false));
         }
 
         #endregion
@@ -306,6 +540,47 @@ namespace Game.Unity.UI
 
         private int _tapVoiceIndex = 0;
 
+        private void RefreshSecretaryIdentity()
+        {
+            var core = _core ?? GameServices.Core;
+            string charId = core?.Player?.Lobby?.Character;
+            if (string.IsNullOrEmpty(charId)) return;
+
+            if (string.Equals(charId, "char18_sakura_miko", StringComparison.Ordinal))
+            {
+                _charBadgeText?.SetUiText("loc:ui.lobby.sakura_badge");
+                _speakerTagText?.SetUiText("loc:ui.lobby.sakura_tag");
+            }
+            else
+            {
+                var def = core.Master?.Characters?.GetOrNull(charId);
+                var st = core.Player.Char(charId);
+                string grade = st != null ? st.DisplayGrade : (def?.Rarity ?? "SSR");
+                if (_charBadgeText != null)
+                {
+                    _charBadgeText.SetLocalizedRenderer(loc =>
+                    {
+                        string name = loc.Has("char/" + charId + ".name") ? loc.Get("char/" + charId + ".name") : charId;
+                        return $"★ {grade}  {name}";
+                    });
+                }
+                if (_speakerTagText != null)
+                {
+                    _speakerTagText.SetLocalized("char/" + charId + ".name");
+                }
+            }
+
+            if (_avatarIconImage != null)
+            {
+                Sprite bustSp = TryLoadCharacterSprite(charId + "_bust") ?? TryLoadCharacterSprite(charId);
+                if (bustSp != null)
+                {
+                    _avatarIconImage.sprite = bustSp;
+                    _avatarIconImage.preserveAspect = true;
+                }
+            }
+        }
+
         public void OnCharacterTapped()
         {
             if (_live2DPortrait != null && _live2DPortrait.enabled && _live2DPortrait.gameObject.activeInHierarchy)
@@ -313,12 +588,10 @@ namespace Game.Unity.UI
                 string hitArea = _tapVoiceIndex % 2 == 0 ? "Head" : "Body";
                 _live2DPortrait.OnTouched(hitArea);
             }
-            else if (_dynamicPortrait != null)
-            {
-                _dynamicPortrait.TriggerTapReaction();
-            }
 
-            string voiceKey = _tapVoiceIndex % 2 == 0 ? "char18_sakura_miko/tap_1" : "char18_sakura_miko/tap_2";
+            string secretaryId = (_core ?? GameServices.Core)?.Player?.Lobby?.Character;
+            if (string.IsNullOrEmpty(secretaryId)) secretaryId = "char18_sakura_miko";
+            string voiceKey = _tapVoiceIndex % 2 == 0 ? $"{secretaryId}/tap_1" : $"{secretaryId}/tap_2";
             _tapVoiceIndex++;
 
             if (GameServices.Audio != null)
@@ -332,9 +605,7 @@ namespace Game.Unity.UI
             }
             else
             {
-                string text = _tapVoiceIndex % 2 == 1
-                    ? "「ふふっ、指揮官の手、とっても温かいです。\n今日も一緒に頑張りましょうね！」"
-                    : "「あっ、指揮官！この桜のお守り、受け取ってください。\n肌身離さず持っていてほしいな…」";
+                string text = _tapVoiceIndex % 2 == 1 ? "loc:text.ui.lobby.tap_warm" : "loc:text.ui.lobby.tap_charm";
                 ShowSpeechBubble(text);
             }
         }
@@ -343,11 +614,21 @@ namespace Game.Unity.UI
         {
             if (!GameServices.IsReady || GameServices.Core?.Player == null)
             {
-                if (_playerNameText != null) _playerNameText.text = "指揮官 (Commander) Lv.1";
-                if (_goldText != null) _goldText.text = "5,000";
-                if (_gemText != null) _gemText.text = "3,000";
-                if (_staminaText != null) _staminaText.text = "5/5";
+                if (_playerNameText != null) _playerNameText.SetUiText("");
+                if (_goldText != null) _goldText.SetUiText("5,000");
+                if (_gemText != null) _gemText.SetUiText("3,000");
+                if (_staminaText != null) _staminaText.SetUiText("5/5");
                 return;
+            }
+
+            var next = StageSelectPresenter.GetRecommendedStage(GameServices.Core);
+            if (next != null)
+            {
+                _recommendedStageText?.SetLocalized(next.Name);
+            }
+            else
+            {
+                _recommendedStageText?.SetUiText("loc:ui.lobby.no_stage");
             }
 
             PlayerState player = GameServices.Core.Player;
@@ -357,13 +638,13 @@ namespace Game.Unity.UI
             int maxStamina = GameServices.Core.Master?.Config?.Encounter?.StaminaMax ?? 5;
 
             if (_playerNameText != null)
-                _playerNameText.text = "指揮官 (Commander)";
+                _playerNameText.SetUiText("loc:ui.lobby.commander");
             if (_goldText != null)
-                _goldText.text = $"{gold:N0}";
+                _goldText.SetUiText($"{gold:N0}");
             if (_gemText != null)
-                _gemText.text = $"{gem:N0}";
+                _gemText.SetUiText($"{gem:N0}");
             if (_staminaText != null)
-                _staminaText.text = $"{stamina}/{maxStamina}";
+                _staminaText.SetUiText($"{stamina}/{maxStamina}");
 
             // OPT-8: 戰役榮譽按鈕紅點徽章動態更新
             if (_btnAchievements != null)
@@ -394,23 +675,22 @@ namespace Game.Unity.UI
 
         private void RegisterBusEvents()
         {
-            if (GameServices.Localization != null)
-            {
-                GameServices.Localization.LocaleChanged -= OnLocaleChanged;
-                GameServices.Localization.LocaleChanged += OnLocaleChanged;
-            }
-            if (!GameServices.IsReady || GameServices.Core?.Bus == null) return;
-            GameServices.Core.Bus.Subscribe(OnDomainEventChanged);
+            var core = GameServices.IsReady ? (_core ?? GameServices.Core) : null;
+            var localization = GameServices.Localization;
+            if (ReferenceEquals(_subscribedCore, core) && ReferenceEquals(_subscribedLocalization, localization)) return;
+            UnregisterBusEvents();
+            _subscribedCore = core;
+            _subscribedLocalization = localization;
+            if (_subscribedLocalization != null) _subscribedLocalization.LocaleChanged += OnLocaleChanged;
+            _subscribedCore?.Bus.Subscribe(OnDomainEventChanged);
         }
 
         private void UnregisterBusEvents()
         {
-            if (GameServices.Localization != null)
-            {
-                GameServices.Localization.LocaleChanged -= OnLocaleChanged;
-            }
-            if (!GameServices.IsReady || GameServices.Core?.Bus == null) return;
-            GameServices.Core.Bus.Unsubscribe(OnDomainEventChanged);
+            if (_subscribedLocalization != null) _subscribedLocalization.LocaleChanged -= OnLocaleChanged;
+            _subscribedCore?.Bus.Unsubscribe(OnDomainEventChanged);
+            _subscribedLocalization = null;
+            _subscribedCore = null;
         }
 
         private void OnLocaleChanged(string newLocale)
@@ -420,34 +700,20 @@ namespace Game.Unity.UI
 
         public void ApplyLocalizedTexts()
         {
-            var loc = GameServices.Localization;
-            if (loc == null) return;
-
-            UpdateNavButtonTitle(_btnStory, loc.Get("ui.lobby.story"));
-            UpdateNavButtonTitle(_btnEncounter, loc.Get("ui.lobby.encounter"));
-            UpdateNavButtonTitle(_btnGacha, loc.Get("ui.lobby.gacha"));
-            UpdateNavButtonTitle(_btnCharacters, loc.Get("ui.lobby.roster"));
-            UpdateNavButtonTitle(_btnWardrobe, loc.Get("ui.lobby.wardrobe"));
-            UpdateNavButtonTitle(_btnAchievements, loc.Get("ui.lobby.achievement"));
-
-            if (_btnBattle != null)
-            {
-                var tr = _btnBattle.transform.Find("BattleText");
-                if (tr != null && tr.GetComponent<Text>() != null)
-                {
-                    tr.GetComponent<Text>().text = loc.Get("ui.lobby.battle");
-                }
-            }
+            UpdateNavButtonTitle(_btnStory, "ui.lobby.story");
+            UpdateNavButtonTitle(_btnEncounter, "ui.lobby.encounter");
+            UpdateNavButtonTitle(_btnGacha, "ui.lobby.gacha");
+            UpdateNavButtonTitle(_btnCharacters, "ui.lobby.gallery");
+            UpdateNavButtonTitle(_btnWardrobe, "ui.lobby.wardrobe");
+            UpdateNavButtonTitle(_btnAchievements, "ui.lobby.achievement");
+            UpdateNavButtonTitle(_btnBattle, "ui.lobby.sortie", "BattleText");
         }
 
-        private static void UpdateNavButtonTitle(Button btn, string text)
+        private static void UpdateNavButtonTitle(Button button, string key, string childName = "Title")
         {
-            if (btn == null || string.IsNullOrEmpty(text)) return;
-            var tr = btn.transform.Find("Title");
-            if (tr != null && tr.GetComponent<Text>() != null)
-            {
-                tr.GetComponent<Text>().text = text;
-            }
+            if (button == null) return;
+            var label = button.transform.Find(childName);
+            if (label != null && label.TryGetComponent<Text>(out var text)) text.SetLocalized(key);
         }
 
         private void OnDomainEventChanged(DomainEvent e)
@@ -463,26 +729,21 @@ namespace Game.Unity.UI
         {
             if (_speechBubbleRoot == null || _speechBubbleText == null) return;
 
-            string displayText = text;
-            if (displayText.Contains("！各小隊"))
-            {
-                displayText = displayText.Replace("！各小隊", "！\n各小隊");
-            }
-
-            _speechBubbleText.text = displayText;
+            string safeText = text ?? string.Empty;
+            _speechBubbleText.SetUiText(safeText);
             _speechBubbleRoot.SetActive(true);
             if (_speechBubbleCanvasGroup != null) _speechBubbleCanvasGroup.alpha = 1f;
 
             if (Application.isPlaying)
             {
                 if (_speechCoroutine != null) StopCoroutine(_speechCoroutine);
-                _speechCoroutine = StartCoroutine(DoSpeechBubble(displayText, duration));
+                _speechCoroutine = StartCoroutine(DoSpeechBubble(safeText, duration));
             }
         }
 
         private IEnumerator DoSpeechBubble(string text, float duration)
         {
-            _speechBubbleText.text = text;
+            _speechBubbleText.SetUiText(text);
             _speechBubbleRoot.SetActive(true);
             if (_speechBubbleCanvasGroup != null) _speechBubbleCanvasGroup.alpha = 1f;
 
@@ -501,6 +762,12 @@ namespace Game.Unity.UI
             _speechBubbleRoot.SetActive(false);
         }
 
+        private void ShowLocalizedToast(string key, params object[] arguments)
+        {
+            ShowToast(string.Empty);
+            _toastText?.SetLocalized(key, arguments);
+        }
+
         public void ShowToast(string message, float duration = 2.5f)
         {
             if (_toastRoot == null || _toastText == null) return;
@@ -511,7 +778,7 @@ namespace Game.Unity.UI
 
         private IEnumerator DoToast(string message, float duration)
         {
-            _toastText.text = message;
+            _toastText.SetUiText(message);
             _toastRoot.SetActive(true);
             if (_toastCanvasGroup != null) _toastCanvasGroup.alpha = 1f;
 
@@ -618,10 +885,20 @@ namespace Game.Unity.UI
 
         private void OnClickCharacters()
         {
-            OpenCharacterRoster();
+            OpenCharacterGallery();
         }
 
         public void OpenCharacterRoster(string charId = null)
+        {
+            OpenCharacterScreen(charId, false);
+        }
+
+        public void OpenCharacterGallery(string charId = null)
+        {
+            OpenCharacterScreen(charId, true);
+        }
+
+        private void OpenCharacterScreen(string charId, bool galleryMode)
         {
             var roster = FindAnyObjectByType<CharacterRosterView>(FindObjectsInactive.Include);
             if (roster == null)
@@ -629,6 +906,7 @@ namespace Game.Unity.UI
                 var go = new GameObject("CharacterRosterUI");
                 roster = go.AddComponent<CharacterRosterView>();
             }
+            roster.SetGalleryMode(galleryMode);
             if (GameServices.Navigator != null)
             {
                 if (GameServices.Navigator.CurrentScreen == null)
@@ -718,13 +996,17 @@ namespace Game.Unity.UI
                 {
                     GameServices.Navigator.Push(this);
                 }
-                GameServices.Navigator.Push(stageSelect, this);
+                if (!ReferenceEquals(GameServices.Navigator.CurrentScreen, this) ||
+                    !GameServices.Navigator.Push(stageSelect, this)) return;
             }
             else
             {
                 stageSelect.Open(this);
                 gameObject.SetActive(false);
             }
+
+            var next = StageSelectPresenter.GetRecommendedStage(_core ?? GameServices.Core);
+            if (next != null) stageSelect.SelectRecommendedStage(next.Id);
         }
 
         private void OnClickSettings()
@@ -756,15 +1038,16 @@ namespace Game.Unity.UI
 
         private void OnToggleDebugMenu()
         {
+            if (!BuildProfile.DeveloperToolsEnabled) return;
             DebugMenu dm = FindAnyObjectByType<DebugMenu>();
             if (dm != null)
             {
                 dm.enabled = !dm.enabled;
-                ShowToast(dm.enabled ? "已啟用除錯控制面板" : "已隱藏除錯控制面板");
+                ShowToast(dm.enabled ? "loc:ui.debug.enabled" : "loc:ui.debug.disabled");
             }
             else
             {
-                ShowToast("未找到除錯控制面板組件");
+                ShowToast("loc:ui.debug.unavailable");
             }
         }
 
@@ -777,8 +1060,7 @@ namespace Game.Unity.UI
             if (_canvas != null && _backgroundImage != null && _characterPortraitImage != null)
                 return;
 
-            Font defaultFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            if (defaultFont == null) defaultFont = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            Font defaultFont = ProceduralUiKit.GetDefaultFont();
 
             // 1. Canvas 設置 (1920x1080 基準解析度)
             _canvas = GetComponent<Canvas>();
@@ -796,8 +1078,7 @@ namespace Game.Unity.UI
                 gameObject.AddComponent<GraphicRaycaster>();
 
             // 掛載解析度自適應組件 (F10)
-            if (GetComponent<ResolutionAdapter>() == null)
-                gameObject.AddComponent<ResolutionAdapter>();
+            var layout = GetComponent<ResolutionAdapter>() ?? gameObject.AddComponent<ResolutionAdapter>();
 
             // 確保 EventSystem 存在
             if (FindAnyObjectByType<UnityEngine.EventSystems.EventSystem>() == null)
@@ -825,53 +1106,70 @@ namespace Game.Unity.UI
                 _backgroundImage.color = new Color(1f, 0.97f, 0.90f, 1f); // 晨曦暖金
             }
 
-            // 戰術遮罩層（加強文字對比度）
+            var costumeBackground = CreateUIObject("CostumeArtwork", bgGo.transform);
+            ProceduralUiKit.ApplyStretch(costumeBackground.GetComponent<RectTransform>(),
+                new Vector2(0.04f, 0f), new Vector2(0.78f, 1f));
+            _costumeBackgroundImage = costumeBackground.AddComponent<Image>();
+            _costumeBackgroundImage.preserveAspect = true;
+            _costumeBackgroundImage.raycastTarget = false;
+            _costumeBackgroundImage.enabled = false;
+
+            // 戰術遮罩層（加強文字對比度）＋PlayMode 天文台星光浮塵粒子
             var bgMaskGo = CreateUIObject("BgVignetteMask", bgGo.transform);
             StretchFull(bgMaskGo.GetComponent<RectTransform>());
             var bgMask = bgMaskGo.AddComponent<Image>();
             bgMask.color = new Color(0.02f, 0.04f, 0.08f, 0.35f);
+            UiAmbientParticles.Attach(bgGo.transform,
+                new Color(0.98f, 0.88f, 0.55f, 0.52f),
+                new Color(0.40f, 0.82f, 1f, 0.44f), 14);
 
-            // 場景標籤 (圓角半透明膠囊標籤)
+            // 場景標籤 (圓弧黑曜石金邊膠囊)
             var sceneNameGo = CreateUIObject("SceneNameLabel", bgGo.transform);
             var sceneNameRt = sceneNameGo.GetComponent<RectTransform>();
             sceneNameRt.anchorMin = new Vector2(0f, 1f);
             sceneNameRt.anchorMax = new Vector2(0f, 1f);
             sceneNameRt.pivot = new Vector2(0f, 1f);
-            sceneNameRt.anchoredPosition = new Vector2(28, -88);
+            sceneNameRt.anchoredPosition = new Vector2(28, -90);
             sceneNameRt.sizeDelta = new Vector2(340, 38);
 
             var sceneTagImg = sceneNameGo.AddComponent<Image>();
-            sceneTagImg.sprite = CreatePillSprite(340, 38, new Color(0.08f, 0.12f, 0.20f, 0.88f), new Color(0f, 0.9f, 1f, 0.65f));
+            UiComponents.StylePill(sceneTagImg,
+                new Color(0.11f, 0.16f, 0.28f, 0.86f),
+                new Color(0.05f, 0.08f, 0.16f, 0.92f),
+                UiTheme.GoldHairline, 38, 300, 1.6f);
 
             var sceneTxtGo = CreateUIObject("Text", sceneNameGo.transform);
-            StretchFull(sceneTxtGo.GetComponent<RectTransform>(), 4);
+            ProceduralUiKit.ApplyStretch(sceneTxtGo.GetComponent<RectTransform>(), Vector2.zero, Vector2.one, 18f, 2f, 18f, 2f);
             _sceneNameText = sceneTxtGo.AddComponent<Text>();
             _sceneNameText.font = defaultFont;
             _sceneNameText.fontSize = 15;
+            _sceneNameText.fontStyle = FontStyle.Bold;
             _sceneNameText.alignment = TextAnchor.MiddleCenter;
-            _sceneNameText.color = new Color(0.88f, 0.94f, 1f, 1f);
-            _sceneNameText.text = "◈ 作戰指揮部 · 學院核心 (早晨)";
+            _sceneNameText.color = UiTheme.IvoryText;
+            _sceneNameText.SetUiText("loc:ui.lobby.initial_scene");
+            ProceduralUiKit.AddTextShadow(_sceneNameText, 0.85f);
 
-            // 2.8 全息科技底座 (Hologram Pedestal Ring) - 放在看板娘身後渲染
+            // 2.8 星象幾何光環底座 (精緻香檳金/青藍星盤，取代粗線條橢圓)
             var pedestalGo = CreateUIObject("HoloPedestal", transform);
             var pedRt = pedestalGo.GetComponent<RectTransform>();
-            pedRt.anchorMin = new Vector2(0.42f, 0f);
-            pedRt.anchorMax = new Vector2(0.42f, 0f);
+            pedRt.anchorMin = new Vector2(0.41f, 0f);
+            pedRt.anchorMax = new Vector2(0.41f, 0f);
             pedRt.pivot = new Vector2(0.5f, 0f);
-            pedRt.anchoredPosition = new Vector2(0, -15);
-            pedRt.sizeDelta = new Vector2(760, 160);
+            pedRt.anchoredPosition = new Vector2(0, 18);
+            pedRt.sizeDelta = new Vector2(700, 145);
             var pedImg = pedestalGo.AddComponent<Image>();
-            pedImg.sprite = CreateHoloRingSprite(760, 160, new Color(0f, 0.85f, 1f, 0.55f));
+            pedImg.sprite = UiTheme.GetAstralSigilSprite(new Color(0.95f, 0.82f, 0.48f, 0.65f), new Color(0.28f, 0.78f, 1f, 0.35f));
             pedImg.color = Color.white;
+            pedImg.raycastTarget = false;
 
-            // 3. Character Area (看板娘全身立繪區)
+            // 3. Character Area (看板娘全身立繪區，底部貼齊螢幕下緣讓裙擺自然延展，名牌浮於其上)
             var charGo = CreateUIObject("CharacterStandArea", transform);
             var charRt = charGo.GetComponent<RectTransform>();
-            charRt.anchorMin = new Vector2(0.42f, 0f);
-            charRt.anchorMax = new Vector2(0.42f, 0f);
+            charRt.anchorMin = new Vector2(0.41f, 0f);
+            charRt.anchorMax = new Vector2(0.41f, 0f);
             charRt.pivot = new Vector2(0.5f, 0f);
-            charRt.anchoredPosition = new Vector2(0, -50);
-            charRt.sizeDelta = new Vector2(880, 1140);
+            charRt.anchoredPosition = new Vector2(0, 0);
+            charRt.sizeDelta = new Vector2(840, 1020);
 
             // 看板娘本體 Image
             _characterPortraitImage = charGo.AddComponent<Image>();
@@ -882,15 +1180,15 @@ namespace Game.Unity.UI
             _characterClickArea = charGo.AddComponent<Button>();
             _characterClickArea.onClick.AddListener(OnCharacterTapped);
 
-            // 嘗試載入 Sakura 或看板娘立繪圖
-            Sprite portraitSp = TryLoadCharacterSprite("char18_sakura");
+            // 嘗試載入預設看板娘立繪圖（優先愛麗西亞 char04_elysia，備援櫻）
+            Sprite portraitSp = TryLoadCharacterSprite("char04_elysia");
             if (portraitSp == null)
             {
-                portraitSp = TryLoadCharacterSprite("char01_claire");
+                portraitSp = TryLoadCharacterSprite("char18_sakura");
             }
             if (portraitSp != null)
             {
-                _characterPortraitImage.sprite = portraitSp;
+                _characterPortraitImage.sprite = UiTheme.FeatherCroppedEdges(portraitSp);
             }
             else
             {
@@ -903,41 +1201,46 @@ namespace Game.Unity.UI
                 charLabelText.fontSize = 22;
                 charLabelText.alignment = TextAnchor.MiddleCenter;
                 charLabelText.color = new Color(0.2f, 0.3f, 0.45f, 0.7f);
-                charLabelText.text = "【看板娘立繪展示區】\n點擊互動聆聽語音";
+                charLabelText.SetUiText("loc:ui.lobby.portrait_hint");
             }
 
-            // 看板娘身分金標膠囊 (Name Badge) - 放在立繪前方
+            // 看板娘身分金標圓弧名牌
             var badgeGo = CreateUIObject("CharBadge", transform);
             var badgeRt = badgeGo.GetComponent<RectTransform>();
-            badgeRt.anchorMin = new Vector2(0.42f, 0f);
-            badgeRt.anchorMax = new Vector2(0.42f, 0f);
+            badgeRt.anchorMin = new Vector2(0.41f, 0f);
+            badgeRt.anchorMax = new Vector2(0.41f, 0f);
             badgeRt.pivot = new Vector2(0.5f, 0f);
-            badgeRt.anchoredPosition = new Vector2(0, 30);
-            badgeRt.sizeDelta = new Vector2(360, 42);
+            badgeRt.anchoredPosition = new Vector2(0, 14);
+            badgeRt.sizeDelta = new Vector2(376, 40);
             var badgeImg = badgeGo.AddComponent<Image>();
-            badgeImg.sprite = CreatePillSprite(360, 42, new Color(0.08f, 0.12f, 0.20f, 0.92f), new Color(1f, 0.8f, 0.2f, 0.88f));
+            UiComponents.StylePill(badgeImg,
+                new Color(0.12f, 0.17f, 0.28f, 0.90f),
+                new Color(0.05f, 0.08f, 0.16f, 0.95f),
+                UiTheme.GoldHairline, 40, 320, 1.7f);
 
             var badgeTxtGo = CreateUIObject("BadgeText", badgeGo.transform);
-            StretchFull(badgeTxtGo.GetComponent<RectTransform>(), 4);
+            ProceduralUiKit.ApplyStretch(badgeTxtGo.GetComponent<RectTransform>(), Vector2.zero, Vector2.one, 18f, 2f, 18f, 2f);
             var badgeTxt = badgeTxtGo.AddComponent<Text>();
+            _charBadgeText = badgeTxt;
             badgeTxt.font = defaultFont;
-            badgeTxt.fontSize = 17;
+            badgeTxt.fontSize = 18;
             badgeTxt.alignment = TextAnchor.MiddleCenter;
             badgeTxt.fontStyle = FontStyle.Bold;
-            badgeTxt.color = new Color(1f, 0.92f, 0.65f, 1f);
-            badgeTxt.text = "★ SSR 櫻 (Sakura) · 巫女";
+            badgeTxt.color = UiTheme.GoldBright;
+            badgeTxt.SetUiText("loc:ui.lobby.sakura_badge");
+            ProceduralUiKit.AddTextShadow(badgeTxt, 0.9f);
 
-            // 4. Speech Bubble (對話氣泡：二次元玻璃擬態 + 指針)
+            // 4. Speech Bubble (大圓角柔霧玻璃對話浮雲，無銳角括號與豎條)
             var bubbleGo = CreateUIObject("SpeechBubble", transform);
             var bubbleRt = bubbleGo.GetComponent<RectTransform>();
-            bubbleRt.anchorMin = new Vector2(0.42f, 0.65f);
-            bubbleRt.anchorMax = new Vector2(0.42f, 0.65f);
+            bubbleRt.anchorMin = new Vector2(0.41f, 0.62f);
+            bubbleRt.anchorMax = new Vector2(0.41f, 0.62f);
             bubbleRt.pivot = new Vector2(0f, 0.5f);
-            bubbleRt.anchoredPosition = new Vector2(170, 0);
-            bubbleRt.sizeDelta = new Vector2(490, 125);
+            bubbleRt.anchoredPosition = new Vector2(172, 4);
+            bubbleRt.sizeDelta = new Vector2(472, 124);
 
             var bubbleImg = bubbleGo.AddComponent<Image>();
-            bubbleImg.sprite = CreateSpeechBubbleSprite(490, 125, new Color(0.08f, 0.12f, 0.22f, 0.94f), new Color(0f, 0.85f, 1f, 0.8f));
+            UiComponents.StyleEditorialCard(bubbleImg, goldAccent: true, alphaBoost: 0.92f);
             _speechBubbleCanvasGroup = bubbleGo.AddComponent<CanvasGroup>();
             _speechBubbleRoot = bubbleGo;
 
@@ -945,43 +1248,44 @@ namespace Game.Unity.UI
             var bubbleTextGo = CreateUIObject("BubbleText", bubbleGo.transform);
             var bubbleTextRt = bubbleTextGo.GetComponent<RectTransform>();
             StretchFull(bubbleTextRt, 16);
-            bubbleTextRt.offsetMin = new Vector2(24, 14);
-            bubbleTextRt.offsetMax = new Vector2(-20, -14);
+            bubbleTextRt.offsetMin = new Vector2(26, 16);
+            bubbleTextRt.offsetMax = new Vector2(-24, -18);
             _speechBubbleText = bubbleTextGo.AddComponent<Text>();
             _speechBubbleText.font = defaultFont;
-            _speechBubbleText.fontSize = 18;
+            _speechBubbleText.fontSize = 19;
             _speechBubbleText.fontStyle = FontStyle.Bold;
-            _speechBubbleText.lineSpacing = 1.25f;
+            _speechBubbleText.lineSpacing = 1.32f;
             _speechBubbleText.alignment = TextAnchor.MiddleLeft;
-            _speechBubbleText.color = Color.white;
-            _speechBubbleText.text = "指揮官，歡迎回到作戰指揮部！\n各小隊整備完畢，隨時準備出擊！";
+            _speechBubbleText.color = UiTheme.IvoryText;
+            _speechBubbleText.SetUiText("loc:text.ui.lobby.welcome");
+            ProceduralUiKit.AddTextShadow(_speechBubbleText, 0.92f);
 
-            var bubbleShadow = bubbleTextGo.AddComponent<Shadow>();
-            bubbleShadow.effectColor = new Color(0f, 0.05f, 0.15f, 0.95f);
-            bubbleShadow.effectDistance = new Vector2(1, -1);
-
-            // 4.2 氣泡角色名標籤
+            // 4.2 氣泡角色圓弧金名牌
             var bubbleTagGo = CreateUIObject("SpeakerTag", bubbleGo.transform);
             var bubbleTagRt = bubbleTagGo.GetComponent<RectTransform>();
             bubbleTagRt.anchorMin = new Vector2(0f, 1f);
             bubbleTagRt.anchorMax = new Vector2(0f, 1f);
-            bubbleTagRt.pivot = new Vector2(0f, 0f);
-            bubbleTagRt.anchoredPosition = new Vector2(25, -5);
-            bubbleTagRt.sizeDelta = new Vector2(160, 24);
+            bubbleTagRt.pivot = new Vector2(0f, 0.5f);
+            bubbleTagRt.anchoredPosition = new Vector2(22, 2);
+            bubbleTagRt.sizeDelta = new Vector2(204, 30);
             var bTagImg = bubbleTagGo.AddComponent<Image>();
-            bTagImg.sprite = CreatePillSprite(160, 24, new Color(0f, 0.55f, 0.85f, 0.95f), Color.white);
+            UiComponents.StylePill(bTagImg,
+                new Color(1f, 0.88f, 0.44f, 1f),
+                new Color(0.84f, 0.52f, 0.08f, 1f),
+                new Color(1f, 0.97f, 0.80f, 0.96f), 30, 200, 1.6f);
 
             var bTagTxtGo = CreateUIObject("TagText", bubbleTagGo.transform);
             StretchFull(bTagTxtGo.GetComponent<RectTransform>());
             var bTagTxt = bTagTxtGo.AddComponent<Text>();
+            _speakerTagText = bTagTxt;
             bTagTxt.font = defaultFont;
             bTagTxt.fontSize = 13;
             bTagTxt.alignment = TextAnchor.MiddleCenter;
             bTagTxt.fontStyle = FontStyle.Bold;
-            bTagTxt.color = Color.white;
-            bTagTxt.text = "SAKURA // 櫻粉巫女";
-            _speechBubbleText.color = new Color(0.95f, 0.98f, 1f, 1f);
-            _speechBubbleText.text = "「指揮官，歡迎回到作戰指揮部！\n作戰前要先去神社祈福求個大吉嗎？櫻會一直守護您的！」";
+            bTagTxt.color = new Color(0.14f, 0.07f, 0.02f, 1f);
+            bTagTxt.SetUiText("loc:ui.lobby.sakura_tag");
+            _speechBubbleText.color = UiTheme.IvoryText;
+            _speechBubbleText.SetUiText("loc:text.ui.lobby.sakura_greeting");
             _speechBubbleRoot.SetActive(false);
 
             // 4.5 掛載 2.5D 看板娘動態控制器 (L0 擬真呼吸、重心搖擺、視線跟隨與彈性互動)
@@ -1002,7 +1306,21 @@ namespace Game.Unity.UI
             headerRt.sizeDelta = new Vector2(0, 74);
             // 不添加任何長條底圖或黑帶，各項資源膠囊與頭像純懸浮於背景星空前，完美融為一體
 
-            // 指揮官頭像與資訊 (左側)
+            // 指揮官頭像與圓弧身分膠囊 (左側)
+            var commanderPlateGo = CreateUIObject("CommanderIdentityPlate", headerGo.transform);
+            var commanderPlateRt = commanderPlateGo.GetComponent<RectTransform>();
+            commanderPlateRt.anchorMin = new Vector2(0f, 0.5f);
+            commanderPlateRt.anchorMax = new Vector2(0f, 0.5f);
+            commanderPlateRt.pivot = new Vector2(0f, 0.5f);
+            commanderPlateRt.anchoredPosition = new Vector2(16, 0);
+            commanderPlateRt.sizeDelta = new Vector2(306, 64);
+            var commanderPlateImage = commanderPlateGo.AddComponent<Image>();
+            UiComponents.StylePill(commanderPlateImage,
+                new Color(0.11f, 0.16f, 0.28f, 0.86f),
+                new Color(0.05f, 0.08f, 0.16f, 0.92f),
+                UiTheme.GoldHairline, 64, 306, 1.8f);
+            commanderPlateImage.raycastTarget = false;
+
             var avatarBoxGo = CreateUIObject("AvatarBox", headerGo.transform);
             var avatarBoxRt = avatarBoxGo.GetComponent<RectTransform>();
             avatarBoxRt.anchorMin = new Vector2(0f, 0.5f);
@@ -1014,10 +1332,10 @@ namespace Game.Unity.UI
             avImg.sprite = CreateCircleSprite(56, new Color(0.12f, 0.18f, 0.28f, 1f), new Color(1f, 0.8f, 0.2f, 1f), 3);
 
             // 頭像圖標
-            Sprite bustSp = TryLoadCharacterSprite("char18_sakura_bust");
+            Sprite bustSp = TryLoadCharacterSprite("char04_elysia_bust");
             if (bustSp == null)
             {
-                bustSp = TryLoadCharacterSprite("char01_claire_bust");
+                bustSp = TryLoadCharacterSprite("char18_sakura_bust");
             }
             if (bustSp != null)
             {
@@ -1026,6 +1344,7 @@ namespace Game.Unity.UI
                 var ic = iconGo.AddComponent<Image>();
                 ic.sprite = bustSp;
                 ic.preserveAspect = true;
+                _avatarIconImage = ic;
             }
 
             // 玩家名稱與等級
@@ -1041,7 +1360,7 @@ namespace Game.Unity.UI
             _playerNameText.fontSize = 20;
             _playerNameText.fontStyle = FontStyle.Bold;
             _playerNameText.color = new Color(1f, 0.95f, 0.82f, 1f);
-            _playerNameText.text = "指揮官 (Commander)";
+            _playerNameText.SetUiText("loc:ui.lobby.commander");
             var pShadow = pNameGo.AddComponent<Outline>();
             pShadow.effectColor = new Color(0f, 0f, 0f, 0.75f);
             pShadow.effectDistance = new Vector2(1, -1);
@@ -1058,96 +1377,169 @@ namespace Game.Unity.UI
             subUidTxt.font = defaultFont;
             subUidTxt.fontSize = 13;
             subUidTxt.color = new Color(0.2f, 0.85f, 1f, 0.9f);
-            subUidTxt.text = "LV.25 // UID: 10008892";
+            subUidTxt.SetUiText("");
 
-            // 右上角功能按鈕 (設定)
-            var setBtnGo = CreateTacticalHeaderButton("BtnSettings", headerGo.transform, "設定", "icon_settings", new Vector2(-20, 0), new Color(0.15f, 0.18f, 0.25f, 0.95f), new Color(0.7f, 0.8f, 0.95f, 0.5f), defaultFont, 86);
+            // 右上角功能按鈕 (設定，精簡寬度)
+            var setBtnGo = CreateTacticalHeaderButton("BtnSettings", headerGo.transform, "loc:ui.title.settings", "icon_settings", new Vector2(-20, 0), new Color(0.14f, 0.20f, 0.32f, 0.94f), new Color(0.48f, 0.78f, 0.98f, 0.65f), defaultFont, 148);
             _settingsButton = setBtnGo.GetComponent<Button>();
             _settingsButton.onClick.AddListener(OnClickSettings);
 
             // 右上角三大資源膠囊 (鑽石、金幣、體力) - 嵌入真實彩色圖示
-            _gemText = CreateResourcePill(headerGo.transform, "GemLabel", new Vector2(-116, 0), "3,450", "icon_gem", new Color(0.92f, 0.98f, 1f, 1f), new Color(0f, 0.85f, 1f, 0.7f), defaultFont);
-            _goldText = CreateResourcePill(headerGo.transform, "GoldLabel", new Vector2(-296, 0), "128,500", "icon_gold", new Color(1f, 0.96f, 0.65f, 1f), new Color(1f, 0.85f, 0.25f, 0.7f), defaultFont);
-            _staminaText = CreateResourcePill(headerGo.transform, "StaminaLabel", new Vector2(-476, 0), "5/5", "icon_stamina", new Color(0.85f, 1f, 0.90f, 1f), new Color(0.25f, 0.95f, 0.5f, 0.7f), defaultFont);
+            _gemText = CreateResourcePill(headerGo.transform, "GemLabel", new Vector2(-180, 0), "3,450", "icon_gem", new Color(0.92f, 0.98f, 1f, 1f), new Color(0f, 0.85f, 1f, 0.78f), defaultFont);
+            _goldText = CreateResourcePill(headerGo.transform, "GoldLabel", new Vector2(-360, 0), "128,500", "icon_gold", new Color(1f, 0.96f, 0.65f, 1f), new Color(1f, 0.85f, 0.25f, 0.78f), defaultFont);
+            _staminaText = CreateResourcePill(headerGo.transform, "StaminaLabel", new Vector2(-540, 0), "5/5", "icon_stamina", new Color(0.85f, 1f, 0.90f, 1f), new Color(0.25f, 0.95f, 0.5f, 0.78f), defaultFont);
 
-            // 除錯面板移到體力膠囊左側
-            var debugBtnGo = CreateTacticalHeaderButton("BtnDebugToggle", headerGo.transform, "除錯", "icon_debug", new Vector2(-656, 0), new Color(0.12f, 0.25f, 0.20f, 0.95f), new Color(0.3f, 0.95f, 0.6f, 0.8f), defaultFont, 86);
-            _toggleDebugButton = debugBtnGo.GetComponent<Button>();
-            _toggleDebugButton.onClick.AddListener(OnToggleDebugMenu);
+            // 除錯面板移到體力膠囊左側（低調圓弧黑曜石膠囊，不搶主視覺焦點）
+            if (BuildProfile.DeveloperToolsEnabled)
+            {
+                var debugBtnGo = CreateTacticalHeaderButton("BtnDebugToggle", headerGo.transform, "loc:ui.lobby.debug", "icon_debug", new Vector2(-720, 0), new Color(0.08f, 0.11f, 0.18f, 0.90f), UiTheme.HairlineSubtle, defaultFont, 114);
+                _toggleDebugButton = debugBtnGo.GetComponent<Button>();
+                _toggleDebugButton.onClick.AddListener(OnToggleDebugMenu);
+            }
 
-            // 6. Right Navigation Panel (右側戰術導航卡牌)
+            // 6. Right Navigation Dock（一線非對稱編輯式星盤停靠區：上方特選招募旗艦卡＋中段 2×2 輕透圖示玻璃磚＋底部成就膠囊環繞出擊星印）
+            UiComponents.AddHorizontalScrim(transform, new Vector2(0.76f, 0f), new Vector2(1f, 1f),
+                new Color(0.025f, 0.04f, 0.075f, 0.00f), new Color(0.025f, 0.04f, 0.075f, 0.46f), "RightNavigationScrim");
             var rightNavGo = CreateUIObject("RightNavigationPanel", transform);
             var rightNavRt = rightNavGo.GetComponent<RectTransform>();
-            rightNavRt.anchorMin = new Vector2(1f, 0.52f);
-            rightNavRt.anchorMax = new Vector2(1f, 0.52f);
+            rightNavRt.anchorMin = new Vector2(1f, 0.5f);
+            rightNavRt.anchorMax = new Vector2(1f, 0.5f);
             rightNavRt.pivot = new Vector2(1f, 0.5f);
-            rightNavRt.anchoredPosition = new Vector2(-28, 0);
-            rightNavRt.sizeDelta = new Vector2(230, 460);
+            rightNavRt.anchoredPosition = new Vector2(-28, 76);
+            rightNavRt.sizeDelta = new Vector2(326, 336);
 
-            var vlg = rightNavGo.AddComponent<VerticalLayoutGroup>();
-            vlg.spacing = 15;
-            vlg.childAlignment = TextAnchor.UpperRight;
-            vlg.childControlWidth = true;
-            vlg.childControlHeight = false;
+            // Tier A：特選契約召喚旗艦卡（寬幅流金星耀玻璃卡，明確拉出視覺層級）
+            _btnGacha = CreateFeaturedGachaCard(rightNavGo.transform, "BtnGacha", "loc:ui.lobby.gacha", "loc:ui.lobby.gacha_sub", defaultFont, OnClickGacha);
+            UiComponents.StylePillButton(_btnGacha, UiTheme.ObsidianLight, UiTheme.ObsidianDeep, UiTheme.HairlineSubtle, 44, 326);
 
-            _btnStory = CreateTacticalNavButton(rightNavGo.transform, "BtnStory", "主線劇情", "TACTICAL STORY", new Color(0.12f, 0.18f, 0.28f, 0.92f), new Color(0f, 0.8f, 1f, 0.6f), defaultFont, OnClickStory);
-            _btnEncounter = CreateTacticalNavButton(rightNavGo.transform, "BtnEncounter", "巧遇約會", "ENCOUNTER // ADV", new Color(0.12f, 0.18f, 0.28f, 0.92f), new Color(0f, 0.8f, 1f, 0.6f), defaultFont, OnClickEncounter);
-            _btnGacha = CreateTacticalNavButton(rightNavGo.transform, "BtnGacha", "契約招募", "SPECIAL RECRUIT // UP", new Color(0.88f, 0.18f, 0.45f, 0.98f), new Color(1f, 0.88f, 0.35f, 1f), defaultFont, OnClickGacha, true, "icon_gacha");
-            _btnCharacters = CreateTacticalNavButton(rightNavGo.transform, "BtnCharacters", "部隊編組", "ROSTER & FORMATION", new Color(0.12f, 0.18f, 0.28f, 0.92f), new Color(0f, 0.8f, 1f, 0.6f), defaultFont, OnClickCharacters);
-            _btnWardrobe = CreateTacticalNavButton(rightNavGo.transform, "BtnWardrobe", "換裝衣櫥", "WARDROBE & STAGE", new Color(0.12f, 0.18f, 0.28f, 0.92f), new Color(0f, 0.8f, 1f, 0.6f), defaultFont, OnClickWardrobe);
-            _btnAchievements = CreateTacticalNavButton(rightNavGo.transform, "BtnAchievements", "戰役榮譽", "RECORD & TROPHY", new Color(0.12f, 0.18f, 0.28f, 0.92f), new Color(0f, 0.8f, 1f, 0.6f), defaultFont, OnClickAchievements);
+            // Tier B：2×2 輕透圖示優先玻璃磚（去冗餘灰副標，各類目微光識別邊框）
+            _btnStory = CreateCompactNavTile(rightNavGo.transform, "BtnStory", "loc:ui.lobby.story", new Vector2(0f, -124f), new Color(0.32f, 0.84f, 1f, 0.65f), defaultFont, OnClickStory, "icon_story");
+            _btnEncounter = CreateCompactNavTile(rightNavGo.transform, "BtnEncounter", "loc:ui.lobby.encounter", new Vector2(168f, -124f), new Color(1f, 0.56f, 0.78f, 0.68f), defaultFont, OnClickEncounter, "icon_encounter");
+            _btnCharacters = CreateCompactNavTile(rightNavGo.transform, "BtnCharacters", "loc:ui.lobby.gallery", new Vector2(0f, -230f), new Color(0.45f, 0.78f, 1f, 0.65f), defaultFont, OnClickCharacters, "icon_roster");
+            _btnWardrobe = CreateCompactNavTile(rightNavGo.transform, "BtnWardrobe", "loc:ui.lobby.wardrobe", new Vector2(168f, -230f), new Color(0.76f, 0.54f, 1f, 0.68f), defaultFont, OnClickWardrobe, "icon_wardrobe");
+
+            _featuredOffersButton = ProceduralUiKit.CreateButton(transform, "BtnFeaturedOffers", "loc:ui.lobby.featured_title",
+                new Vector2(.816f, .318f), new Vector2(.984f, .407f), OpenFeaturedOffers, Color.white, 20);
+            UiComponents.StyleBlade(_featuredOffersButton, UiTheme.BladeStyle.RadiantGold, 12);
+            var featuredLabel = _featuredOffersButton.GetComponentInChildren<Text>();
+            if (featuredLabel != null)
+            {
+                featuredLabel.color = new Color(.13f, .08f, .04f);
+                featuredLabel.SetLocalizedRenderer(loc =>
+                {
+                    var master = (_core ?? GameServices.Core)?.Master;
+                    var names = new List<string>();
+                    foreach (var costume in GetFeaturedCostumes(master))
+                        names.Add(LocalizationResolver.ResolveUnitShortName(loc, costume.Character, master));
+                    string title = loc.Get("ui.lobby.featured_title");
+                    return names.Count > 0 ? title + "\n" + string.Join(" · ", names) : title;
+                });
+            }
+
+            // Tier C：成就膠囊置於圓形帝金出擊星印左側形成 L 型星盤群組，紅點貼合獎盃圓徽右上緣
+            _btnAchievements = CreateAchievementDockPill(transform, "BtnAchievements", "loc:ui.lobby.achievement", new Vector2(-276, 86), defaultFont, OnClickAchievements);
             var achRedDotGo = CreateUIObject("RedDotBadge", _btnAchievements.transform);
             var achRedDotRt = achRedDotGo.GetComponent<RectTransform>();
-            achRedDotRt.anchorMin = new Vector2(1f, 1f);
-            achRedDotRt.anchorMax = new Vector2(1f, 1f);
+            achRedDotRt.anchorMin = achRedDotRt.anchorMax = new Vector2(0f, 0.5f);
             achRedDotRt.pivot = new Vector2(0.5f, 0.5f);
-            achRedDotRt.anchoredPosition = new Vector2(-6, -6);
+            achRedDotRt.anchoredPosition = new Vector2(46, 15);
             achRedDotRt.sizeDelta = new Vector2(14, 14);
             var achRedDotImg = achRedDotGo.AddComponent<Image>();
-            achRedDotImg.sprite = CreateCircleSprite(14, new Color(1f, 0.2f, 0.2f, 1f), Color.white, 1);
+            achRedDotImg.sprite = CreateCircleSprite(14, new Color(1f, 0.22f, 0.26f, 1f), Color.white, 2);
             achRedDotGo.SetActive(false);
 
-            // 7. Bottom Right Battle Action Button (烈焰戰術出擊大按鈕)
+            // 7. Bottom Right Battle Action Medallion (雕塑圓形帝金星印出擊徽章＋旋轉星盤外環，與星圖出擊鈕統一品牌視覺)
+            var sortieBloomGo = CreateUIObject("SortieBloom", transform);
+            var sortieBloomRt = sortieBloomGo.GetComponent<RectTransform>();
+            sortieBloomRt.anchorMin = sortieBloomRt.anchorMax = new Vector2(1f, 0f);
+            sortieBloomRt.pivot = new Vector2(0.5f, 0.5f);
+            sortieBloomRt.anchoredPosition = new Vector2(-146, 126);
+            sortieBloomRt.sizeDelta = new Vector2(262, 262);
+            var sortieBloomImg = sortieBloomGo.AddComponent<Image>();
+            sortieBloomImg.sprite = UiTheme.GetRadialGlowSprite(new Color(1f, 0.82f, 0.34f, 0.56f));
+            sortieBloomImg.raycastTarget = false;
+            var sortiePulse = sortieBloomGo.AddComponent<UiPulseGlow>();
+            sortiePulse.Speed = 1.9f;
+            sortiePulse.MinAlpha = 0.55f;
+            sortiePulse.MaxAlpha = 0.96f;
+
+            var sortieRingGo = CreateUIObject("SortieAstralRing", transform);
+            var sortieRingRt = sortieRingGo.GetComponent<RectTransform>();
+            sortieRingRt.anchorMin = sortieRingRt.anchorMax = new Vector2(1f, 0f);
+            sortieRingRt.pivot = new Vector2(0.5f, 0.5f);
+            sortieRingRt.anchoredPosition = new Vector2(-146, 126);
+            sortieRingRt.sizeDelta = new Vector2(236, 236);
+            var sortieRingImg = sortieRingGo.AddComponent<Image>();
+            sortieRingImg.sprite = UiTheme.GetAstralSigilSprite(
+                new Color(1f, 0.94f, 0.64f, 1.0f),
+                new Color(0.52f, 0.92f, 1f, 0.65f));
+            sortieRingImg.raycastTarget = false;
+            var sortieSpinner = sortieRingGo.AddComponent<UiAmbientSpinner>();
+            sortieSpinner.DegreesPerSecond = 9f;
+
             var battleBtnGo = CreateUIObject("BtnBattleAction", transform);
             var battleRt = battleBtnGo.GetComponent<RectTransform>();
-            battleRt.anchorMin = new Vector2(1f, 0f);
-            battleRt.anchorMax = new Vector2(1f, 0f);
-            battleRt.pivot = new Vector2(1f, 0f);
-            battleRt.anchoredPosition = new Vector2(-28, 28);
-            battleRt.sizeDelta = new Vector2(260, 84);
+            battleRt.anchorMin = battleRt.anchorMax = new Vector2(1f, 0f);
+            battleRt.pivot = new Vector2(0.5f, 0.5f);
+            battleRt.anchoredPosition = new Vector2(-146, 126);
+            battleRt.sizeDelta = new Vector2(194, 194);
 
             var battleImg = battleBtnGo.AddComponent<Image>();
-            battleImg.sprite = CreateGradientSprite(260, 84, new Color(1f, 0.75f, 0.12f, 1f), new Color(1f, 0.32f, 0.12f, 1f), new Color(1f, 0.95f, 0.6f, 1f), 2, 8);
+            UiComponents.StyleCircleMedallion(battleImg,
+                new Color(1f, 0.93f, 0.54f, 1f),
+                new Color(0.84f, 0.48f, 0.06f, 1f),
+                new Color(1f, 0.98f, 0.84f, 1f),
+                new Color(1f, 0.94f, 0.72f, 0.76f),
+                256);
             _btnBattle = battleBtnGo.AddComponent<Button>();
+            _btnBattle.gameObject.AddComponent<UiButtonFx>();
             _btnBattle.onClick.AddListener(OnClickBattle);
 
-            // 雙行文字排版
+            Sprite battleIcon = TryLoadIconSprite("icon_battle");
+            if (battleIcon != null)
+            {
+                var bIconGo = CreateUIObject("BattleIcon", battleBtnGo.transform);
+                var bIconRt = bIconGo.GetComponent<RectTransform>();
+                bIconRt.anchorMin = bIconRt.anchorMax = new Vector2(0.5f, 0.76f);
+                bIconRt.pivot = new Vector2(0.5f, 0.5f);
+                bIconRt.anchoredPosition = Vector2.zero;
+                bIconRt.sizeDelta = new Vector2(36, 36);
+                var bIconImg = bIconGo.AddComponent<Image>();
+                bIconImg.sprite = battleIcon;
+                bIconImg.preserveAspect = true;
+                bIconImg.raycastTarget = false;
+            }
+
+            // 居中圓印文字排版
             var bTextGo = CreateUIObject("BattleText", battleBtnGo.transform);
             var bTextRt = bTextGo.GetComponent<RectTransform>();
-            StretchFull(bTextRt, 6);
-            bTextRt.anchoredPosition = new Vector2(0, 6);
+            ProceduralUiKit.ApplyStretch(bTextRt, new Vector2(0.10f, 0.34f), new Vector2(0.90f, 0.62f));
             var battleTxt = bTextGo.AddComponent<Text>();
             battleTxt.font = defaultFont;
-            battleTxt.fontSize = 28;
+            battleTxt.fontSize = 26;
             battleTxt.fontStyle = FontStyle.Bold;
             battleTxt.alignment = TextAnchor.MiddleCenter;
-            battleTxt.color = new Color(0.12f, 0.08f, 0.04f, 1f);
-            battleTxt.text = "▶ 出擊 (BATTLE)";
+            battleTxt.color = new Color(0.14f, 0.06f, 0.01f, 1f);
+            battleTxt.SetUiText("loc:ui.lobby.sortie");
+            var bTxtShadow = bTextGo.AddComponent<Shadow>();
+            bTxtShadow.effectColor = new Color(1f, 0.95f, 0.72f, 0.45f);
+            bTxtShadow.effectDistance = new Vector2(0f, -1f);
 
             var bSubGo = CreateUIObject("SubText", battleBtnGo.transform);
             var bSubRt = bSubGo.GetComponent<RectTransform>();
-            bSubRt.anchorMin = new Vector2(0f, 0f);
-            bSubRt.anchorMax = new Vector2(1f, 0f);
-            bSubRt.pivot = new Vector2(0.5f, 0f);
-            bSubRt.anchoredPosition = new Vector2(0, 10);
-            bSubRt.sizeDelta = new Vector2(0, 16);
+            ProceduralUiKit.ApplyStretch(bSubRt, new Vector2(0.14f, 0.16f), new Vector2(0.86f, 0.36f));
             var bSubTxt = bSubGo.AddComponent<Text>();
+            _recommendedStageText = bSubTxt;
             bSubTxt.font = defaultFont;
-            bSubTxt.fontSize = 12;
+            bSubTxt.fontSize = 17;
+            bSubTxt.resizeTextForBestFit = true;
+            bSubTxt.resizeTextMinSize = 13;
+            bSubTxt.resizeTextMaxSize = 17;
+            bSubTxt.raycastTarget = false;
             bSubTxt.alignment = TextAnchor.MiddleCenter;
             bSubTxt.fontStyle = FontStyle.Bold;
-            bSubTxt.color = new Color(0.32f, 0.12f, 0.02f, 1f);
-            bSubTxt.text = "SORTIE // 01 學院正門";
+            bSubTxt.color = new Color(0.28f, 0.11f, 0.02f, 1f);
+            bSubTxt.SetUiText("loc:ui.lobby.no_stage");
 
             // 8. Toast Panel (浮動提示)
             var toastGo = CreateUIObject("ToastBanner", transform);
@@ -1171,8 +1563,10 @@ namespace Game.Unity.UI
             _toastText.fontSize = 19;
             _toastText.alignment = TextAnchor.MiddleCenter;
             _toastText.color = new Color(1f, 0.95f, 0.75f, 1f);
-            _toastText.text = "歡迎回到作戰指揮部！";
+            _toastText.SetUiText("loc:ui.lobby.welcome_toast");
             _toastRoot.SetActive(false);
+            layout.FitContent(headerGo.transform as RectTransform, sceneNameGo.transform as RectTransform,
+                rightNavRt, sortieBloomRt, sortieRingRt, battleRt, toastRt, _btnAchievements.transform as RectTransform);
         }
 
         #endregion
@@ -1196,6 +1590,18 @@ namespace Game.Unity.UI
 
         private static Text CreateResourcePill(Transform parent, string name, Vector2 pos, string initVal, string iconName, Color textColor, Color borderColor, Font font)
         {
+            // 先建立切角黑曜石底板（兄弟節點置於文字正下方，避免子物件 Image 遮蓋父物件 Text）
+            var bgGo = CreateUIObject(name + "Bg", parent);
+            var bgRt = bgGo.GetComponent<RectTransform>();
+            bgRt.anchorMin = new Vector2(1f, 0.5f);
+            bgRt.anchorMax = new Vector2(1f, 0.5f);
+            bgRt.pivot = new Vector2(1f, 0.5f);
+            bgRt.anchoredPosition = pos;
+            bgRt.sizeDelta = new Vector2(170, 42);
+            var img = bgGo.AddComponent<Image>();
+            UiComponents.StyleChamferedCard(img, new Color(borderColor.r, borderColor.g, borderColor.b, 0.58f), 10, true, 0.90f);
+            img.raycastTarget = false;
+
             var pillGo = CreateUIObject(name, parent);
             var rt = pillGo.GetComponent<RectTransform>();
             rt.anchorMin = new Vector2(1f, 0.5f);
@@ -1203,13 +1609,6 @@ namespace Game.Unity.UI
             rt.pivot = new Vector2(1f, 0.5f);
             rt.anchoredPosition = pos;
             rt.sizeDelta = new Vector2(170, 42);
-
-            // 背景底圖放在子物件 Bg 上
-            var bgGo = CreateUIObject("Bg", pillGo.transform);
-            StretchFull(bgGo.GetComponent<RectTransform>());
-            var img = bgGo.AddComponent<Image>();
-            // 採用極淡微透全息底板 (Alpha 0.12)，星空背景完美穿透，文字 100% 澄澈清晰不被壓暗
-            img.sprite = CreatePillSprite(170, 42, new Color(0.02f, 0.05f, 0.10f, 0.12f), borderColor);
 
             // 左側專屬彩色圖示 Icon
             Sprite iconSp = TryLoadIconSprite(iconName);
@@ -1238,7 +1637,7 @@ namespace Game.Unity.UI
             txt.fontStyle = FontStyle.Bold;
             txt.alignment = TextAnchor.MiddleCenter;
             txt.color = textColor;
-            txt.text = initVal;
+            txt.SetUiText(initVal);
             // 採用柔和投影 Shadow，不侵蝕字型內部高光，數字極度清晰
             var shadow = pillGo.AddComponent<Shadow>();
             shadow.effectColor = new Color(0f, 0f, 0f, 0.95f);
@@ -1261,7 +1660,7 @@ namespace Game.Unity.UI
             pt.fontSize = 16;
             pt.alignment = TextAnchor.MiddleCenter;
             pt.color = textColor;
-            pt.text = "+";
+            pt.SetUiText("+");
 
             return txt;
         }
@@ -1277,8 +1676,12 @@ namespace Game.Unity.UI
             rt.sizeDelta = new Vector2(width, 42);
 
             var img = btnGo.AddComponent<Image>();
-            img.sprite = CreatePillSprite((int)width, 42, bgColor, borderColor);
-            btnGo.AddComponent<Button>();
+            UiComponents.StylePill(img,
+                new Color(0.11f, 0.16f, 0.28f, 0.88f),
+                new Color(0.05f, 0.09f, 0.18f, 0.94f),
+                borderColor, 42, (int)Mathf.Max(114f, width), 1.6f);
+            var btn = btnGo.AddComponent<Button>();
+            btn.gameObject.AddComponent<UiButtonFx>();
 
             Sprite iconSp = TryLoadIconSprite(iconName);
             if (iconSp != null)
@@ -1288,23 +1691,29 @@ namespace Game.Unity.UI
                 iconRt.anchorMin = new Vector2(0f, 0.5f);
                 iconRt.anchorMax = new Vector2(0f, 0.5f);
                 iconRt.pivot = new Vector2(0f, 0.5f);
-                iconRt.anchoredPosition = new Vector2(10, 0);
-                iconRt.sizeDelta = new Vector2(22, 22);
+                iconRt.anchoredPosition = new Vector2(16, 0);
+                iconRt.sizeDelta = new Vector2(20, 20);
                 var iconImg = iconGo.AddComponent<Image>();
                 iconImg.sprite = iconSp;
                 iconImg.preserveAspect = true;
+                iconImg.raycastTarget = false;
 
                 var txtGo = CreateUIObject("Text", btnGo.transform);
                 var txtRt = txtGo.GetComponent<RectTransform>();
                 StretchFull(txtRt);
-                txtRt.offsetMin = new Vector2(28, 0);
+                txtRt.offsetMin = new Vector2(38, 0);
+                txtRt.offsetMax = new Vector2(-14, 0);
                 var txt = txtGo.AddComponent<Text>();
                 txt.font = font;
                 txt.fontSize = 15;
                 txt.fontStyle = FontStyle.Bold;
                 txt.alignment = TextAnchor.MiddleCenter;
+                txt.resizeTextForBestFit = true;
+                txt.resizeTextMinSize = 11;
+                txt.resizeTextMaxSize = 15;
                 txt.color = Color.white;
-                txt.text = label;
+                txt.SetUiText(label);
+                ProceduralUiKit.AddTextShadow(txt, 0.85f);
             }
             else
             {
@@ -1313,9 +1722,11 @@ namespace Game.Unity.UI
                 var txt = txtGo.AddComponent<Text>();
                 txt.font = font;
                 txt.fontSize = 16;
+                txt.fontStyle = FontStyle.Bold;
                 txt.alignment = TextAnchor.MiddleCenter;
                 txt.color = Color.white;
-                txt.text = label;
+                txt.SetUiText(label);
+                ProceduralUiKit.AddTextShadow(txt, 0.85f);
             }
 
             return btnGo;
@@ -1323,68 +1734,90 @@ namespace Game.Unity.UI
 
         private static Button CreateTacticalNavButton(Transform parent, string name, string label, string subLabel, Color bgColor, Color borderColor, Font font, UnityEngine.Events.UnityAction onClick, bool isHighlight = false, string iconName = null)
         {
+            int btnHeight = isHighlight ? 64 : 58;
             var btnGo = CreateUIObject(name, parent);
             var rt = btnGo.GetComponent<RectTransform>();
-            rt.sizeDelta = new Vector2(230, 56);
+            rt.sizeDelta = new Vector2(248, btnHeight);
 
             var img = btnGo.AddComponent<Image>();
-            img.sprite = CreateGradientSprite(230, 56, bgColor, new Color(bgColor.r * 0.7f, bgColor.g * 0.7f, bgColor.b * 0.7f, bgColor.a), borderColor, isHighlight ? 3 : 2, 8);
-
             var btn = btnGo.AddComponent<Button>();
+            if (isHighlight)
+            {
+                UiComponents.StylePill(img,
+                    new Color(0.58f, 0.15f, 0.38f, 0.95f),
+                    new Color(0.28f, 0.06f, 0.22f, 0.98f),
+                    UiTheme.ChampagneGold, btnHeight, 248, 2.0f);
+                var fx = btn.gameObject.AddComponent<UiButtonFx>();
+                fx.HoverScale = 1.04f;
+            }
+            else
+            {
+                UiComponents.StylePill(img,
+                    new Color(0.11f, 0.17f, 0.30f, 0.88f),
+                    new Color(0.05f, 0.09f, 0.18f, 0.94f),
+                    new Color(0.56f, 0.82f, 1f, 0.44f), btnHeight, 248, 1.6f);
+                btn.gameObject.AddComponent<UiButtonFx>();
+            }
             btn.onClick.AddListener(onClick);
 
-            // 左側彩條 Accent Bar
-            var barGo = CreateUIObject("AccentBar", btnGo.transform);
-            var barRt = barGo.GetComponent<RectTransform>();
-            barRt.anchorMin = new Vector2(0f, 0f);
-            barRt.anchorMax = new Vector2(0f, 1f);
-            barRt.pivot = new Vector2(0f, 0.5f);
-            barRt.anchoredPosition = new Vector2(8, 0);
-            barRt.sizeDelta = new Vector2(6, -10);
-            var barImg = barGo.AddComponent<Image>();
-            barImg.color = isHighlight ? new Color(1f, 0.92f, 0.3f, 1f) : borderColor;
+            float textOffsetX = 28f;
 
-            float textOffsetX = 24f;
-
-            // 內嵌圖示 (例如契約招募圖示)
+            // 內嵌圓形紋章圖示座（取代硬角豎條）
             Sprite iconSp = TryLoadIconSprite(iconName);
             if (iconSp != null)
             {
+                var orbGo = CreateUIObject("IconOrb", btnGo.transform);
+                var orbRt = orbGo.GetComponent<RectTransform>();
+                orbRt.anchorMin = orbRt.anchorMax = new Vector2(0f, 0.5f);
+                orbRt.pivot = new Vector2(0.5f, 0.5f);
+                orbRt.anchoredPosition = new Vector2(30, 0);
+                orbRt.sizeDelta = new Vector2(40, 40);
+                var orbImg = orbGo.AddComponent<Image>();
+                UiComponents.StyleCircleMedallion(orbImg,
+                    isHighlight ? new Color(0.78f, 0.28f, 0.52f, 0.95f) : new Color(0.16f, 0.32f, 0.52f, 0.92f),
+                    isHighlight ? new Color(0.32f, 0.07f, 0.22f, 0.98f) : new Color(0.06f, 0.12f, 0.24f, 0.96f),
+                    isHighlight ? UiTheme.GoldBright : new Color(0.56f, 0.88f, 1f, 0.82f),
+                    new Color(1f, 1f, 1f, 0.28f), 96);
+                orbImg.raycastTarget = false;
+
                 var iconGo = CreateUIObject("NavIcon", btnGo.transform);
                 var iconRt = iconGo.GetComponent<RectTransform>();
-                iconRt.anchorMin = new Vector2(0f, 0.5f);
-                iconRt.anchorMax = new Vector2(0f, 0.5f);
-                iconRt.pivot = new Vector2(0f, 0.5f);
-                iconRt.anchoredPosition = new Vector2(18, 0);
-                iconRt.sizeDelta = new Vector2(34, 34);
+                iconRt.anchorMin = iconRt.anchorMax = new Vector2(0f, 0.5f);
+                iconRt.pivot = new Vector2(0.5f, 0.5f);
+                iconRt.anchoredPosition = new Vector2(30, 0);
+                iconRt.sizeDelta = new Vector2(24, 24);
                 var iconImg = iconGo.AddComponent<Image>();
                 iconImg.sprite = iconSp;
                 iconImg.preserveAspect = true;
-                textOffsetX = 56f;
+                iconImg.raycastTarget = false;
+                textOffsetX = 58f;
             }
 
             if (isHighlight)
             {
-                // 右上角醒目黃金 UP! 特選彩帶標籤
+                // 右上角圓弧帝金 UP! 膠囊微標
                 var upTagGo = CreateUIObject("UpBadge", btnGo.transform);
                 var upRt = upTagGo.GetComponent<RectTransform>();
                 upRt.anchorMin = new Vector2(1f, 1f);
                 upRt.anchorMax = new Vector2(1f, 1f);
                 upRt.pivot = new Vector2(1f, 1f);
-                upRt.anchoredPosition = new Vector2(4, 4);
-                upRt.sizeDelta = new Vector2(66, 20);
+                upRt.anchoredPosition = new Vector2(-18, -3);
+                upRt.sizeDelta = new Vector2(68, 20);
                 var upImg = upTagGo.AddComponent<Image>();
-                upImg.color = new Color(1f, 0.85f, 0.15f, 0.98f);
+                UiComponents.StylePill(upImg,
+                    new Color(1f, 0.88f, 0.44f, 1f),
+                    new Color(0.84f, 0.52f, 0.08f, 1f),
+                    new Color(1f, 0.97f, 0.80f, 0.95f), 20, 72, 1.4f);
 
                 var upTxtGo = CreateUIObject("Txt", upTagGo.transform);
                 StretchFull(upTxtGo.GetComponent<RectTransform>());
                 var upTxt = upTxtGo.AddComponent<Text>();
                 upTxt.font = font;
-                upTxt.fontSize = 11;
+                upTxt.fontSize = 12;
                 upTxt.fontStyle = FontStyle.Bold;
                 upTxt.alignment = TextAnchor.MiddleCenter;
                 upTxt.color = new Color(0.18f, 0.08f, 0.02f, 1f);
-                upTxt.text = "UP! 特選";
+                upTxt.SetUiText("loc:ui.gacha.pickup");
             }
 
             // 主標題
@@ -1393,17 +1826,18 @@ namespace Game.Unity.UI
             titleRt.anchorMin = new Vector2(0f, 0.5f);
             titleRt.anchorMax = new Vector2(1f, 0.5f);
             titleRt.pivot = new Vector2(0f, 0.5f);
-            titleRt.anchoredPosition = new Vector2(textOffsetX, 7);
+            titleRt.anchoredPosition = new Vector2(textOffsetX, 9);
             titleRt.sizeDelta = new Vector2(-textOffsetX - 12, 26);
             var titleTxt = titleGo.AddComponent<Text>();
             titleTxt.font = font;
-            titleTxt.fontSize = isHighlight ? 20 : 18;
+            titleTxt.fontSize = isHighlight ? 21 : 19;
             titleTxt.fontStyle = FontStyle.Bold;
             titleTxt.alignment = TextAnchor.MiddleLeft;
             titleTxt.horizontalOverflow = HorizontalWrapMode.Overflow;
             titleTxt.verticalOverflow = VerticalWrapMode.Overflow;
             titleTxt.color = isHighlight ? new Color(1f, 0.96f, 0.82f, 1f) : Color.white;
-            titleTxt.text = label;
+            titleTxt.SetUiText(label);
+            ProceduralUiKit.AddTextShadow(titleTxt, 0.9f);
 
             // 副標題小字
             var subGo = CreateUIObject("SubTitle", btnGo.transform);
@@ -1411,16 +1845,262 @@ namespace Game.Unity.UI
             subRt.anchorMin = new Vector2(0f, 0.5f);
             subRt.anchorMax = new Vector2(1f, 0.5f);
             subRt.pivot = new Vector2(0f, 0.5f);
-            subRt.anchoredPosition = new Vector2(textOffsetX, -13);
-            subRt.sizeDelta = new Vector2(-textOffsetX - 12, 16);
+            subRt.anchoredPosition = new Vector2(textOffsetX, -14);
+            subRt.sizeDelta = new Vector2(-textOffsetX - 12, 18);
             var subTxt = subGo.AddComponent<Text>();
             subTxt.font = font;
-            subTxt.fontSize = 10;
+            subTxt.fontSize = 12;
             subTxt.alignment = TextAnchor.MiddleLeft;
             subTxt.horizontalOverflow = HorizontalWrapMode.Overflow;
             subTxt.verticalOverflow = VerticalWrapMode.Overflow;
-            subTxt.color = isHighlight ? new Color(1f, 0.85f, 0.95f, 0.9f) : new Color(0.6f, 0.75f, 0.95f, 0.7f);
-            subTxt.text = subLabel;
+            subTxt.color = isHighlight ? new Color(1f, 0.88f, 0.96f, 0.94f) : new Color(0.68f, 0.84f, 1f, 0.86f);
+            subTxt.SetUiText(subLabel);
+            ProceduralUiKit.AddTextShadow(subTxt, 0.75f);
+
+            return btn;
+        }
+
+        private static Button CreateFeaturedGachaCard(Transform parent, string name, string label, string subLabel, Font font, UnityEngine.Events.UnityAction onClick)
+        {
+            var go = CreateUIObject(name, parent);
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
+            rt.pivot = new Vector2(0f, 1f);
+            rt.anchoredPosition = Vector2.zero;
+            rt.sizeDelta = new Vector2(326, 108);
+
+            var img = go.AddComponent<Image>();
+            img.sprite = UiTheme.GetSoftRoundedPanelSprite(
+                new Color(0.42f, 0.14f, 0.34f, 0.92f),
+                new Color(0.14f, 0.06f, 0.22f, 0.96f),
+                UiTheme.GoldBright, 26, 160, 2.0f);
+            img.type = Image.Type.Sliced;
+
+            var btn = go.AddComponent<Button>();
+            btn.onClick.AddListener(onClick);
+            go.AddComponent<UiButtonFx>();
+
+            // 柔和斜向流光斜帶
+            var slashGo = CreateUIObject("BannerSlash", go.transform);
+            ProceduralUiKit.ApplyStretch(slashGo.GetComponent<RectTransform>(), new Vector2(0.06f, 0.05f), new Vector2(0.94f, 0.95f));
+            var slashImg = slashGo.AddComponent<Image>();
+            slashImg.sprite = UiTheme.GetDiagonalBannerSlashSprite(new Color(1f, 0.82f, 0.42f, 0.12f), new Color(1f, 0.88f, 0.56f, 0.28f));
+            slashImg.raycastTarget = false;
+
+            // 左側星光結晶圓徽
+            var orbGlowGo = CreateUIObject("IconGlow", go.transform);
+            var orbGlowRt = orbGlowGo.GetComponent<RectTransform>();
+            orbGlowRt.anchorMin = orbGlowRt.anchorMax = new Vector2(0f, 0.5f);
+            orbGlowRt.pivot = new Vector2(0.5f, 0.5f);
+            orbGlowRt.anchoredPosition = new Vector2(52, 0);
+            orbGlowRt.sizeDelta = new Vector2(92, 92);
+            var orbGlowImg = orbGlowGo.AddComponent<Image>();
+            orbGlowImg.sprite = UiTheme.GetRadialGlowSprite(new Color(1f, 0.78f, 0.46f, 0.50f));
+            orbGlowImg.raycastTarget = false;
+
+            var orbGo = CreateUIObject("NavIconBg", go.transform);
+            var orbRt = orbGo.GetComponent<RectTransform>();
+            orbRt.anchorMin = orbRt.anchorMax = new Vector2(0f, 0.5f);
+            orbRt.pivot = new Vector2(0.5f, 0.5f);
+            orbRt.anchoredPosition = new Vector2(52, 0);
+            orbRt.sizeDelta = new Vector2(60, 60);
+            var orbImg = orbGo.AddComponent<Image>();
+            UiComponents.StyleCircleMedallion(orbImg,
+                new Color(0.68f, 0.22f, 0.48f, 0.96f),
+                new Color(0.24f, 0.08f, 0.24f, 0.98f),
+                UiTheme.GoldBright, new Color(1f, 0.94f, 0.76f, 0.60f), 96);
+            orbImg.raycastTarget = false;
+
+            Sprite iconSp = TryLoadIconSprite("icon_gacha");
+            if (iconSp != null)
+            {
+                var icGo = CreateUIObject("NavIcon", go.transform);
+                var icRt = icGo.GetComponent<RectTransform>();
+                icRt.anchorMin = icRt.anchorMax = new Vector2(0f, 0.5f);
+                icRt.pivot = new Vector2(0.5f, 0.5f);
+                icRt.anchoredPosition = new Vector2(52, 0);
+                icRt.sizeDelta = new Vector2(34, 34);
+                var icImg = icGo.AddComponent<Image>();
+                icImg.sprite = iconSp;
+                icImg.preserveAspect = true;
+                icImg.raycastTarget = false;
+            }
+
+            // 右上角內嵌帝金 UP! 膠囊
+            var upGo = CreateUIObject("UpBadge", go.transform);
+            var upRt = upGo.GetComponent<RectTransform>();
+            upRt.anchorMin = upRt.anchorMax = new Vector2(1f, 1f);
+            upRt.pivot = new Vector2(1f, 1f);
+            upRt.anchoredPosition = new Vector2(-14, -10);
+            upRt.sizeDelta = new Vector2(76, 22);
+            var upImg = upGo.AddComponent<Image>();
+            UiComponents.StylePill(upImg,
+                new Color(1f, 0.90f, 0.46f, 1f),
+                new Color(0.84f, 0.52f, 0.08f, 1f),
+                new Color(1f, 0.98f, 0.84f, 0.95f), 22, 84, 1.4f);
+            upImg.raycastTarget = false;
+            var upTxtGo = CreateUIObject("Txt", upGo.transform);
+            StretchFull(upTxtGo.GetComponent<RectTransform>());
+            var upTxt = upTxtGo.AddComponent<Text>();
+            upTxt.font = font;
+            upTxt.fontSize = 12;
+            upTxt.fontStyle = FontStyle.Bold;
+            upTxt.alignment = TextAnchor.MiddleCenter;
+            upTxt.color = new Color(0.18f, 0.08f, 0.02f, 1f);
+            upTxt.SetUiText("loc:ui.gacha.pickup");
+            upTxt.raycastTarget = false;
+
+            var titleGo = CreateUIObject("Title", go.transform);
+            ProceduralUiKit.ApplyStretch(titleGo.GetComponent<RectTransform>(), new Vector2(0.30f, 0.44f), new Vector2(0.94f, 0.78f));
+            var titleTxt = titleGo.AddComponent<Text>();
+            titleTxt.font = font;
+            titleTxt.fontSize = 24;
+            titleTxt.fontStyle = FontStyle.Bold;
+            titleTxt.alignment = TextAnchor.MiddleLeft;
+            titleTxt.color = UiTheme.GoldBright;
+            titleTxt.SetUiText(label);
+            titleTxt.raycastTarget = false;
+            ProceduralUiKit.AddTextShadow(titleTxt, 0.95f);
+
+            var subGo = CreateUIObject("SubTitle", go.transform);
+            ProceduralUiKit.ApplyStretch(subGo.GetComponent<RectTransform>(), new Vector2(0.30f, 0.16f), new Vector2(0.94f, 0.44f));
+            var subTxt = subGo.AddComponent<Text>();
+            subTxt.font = font;
+            subTxt.fontSize = 13;
+            subTxt.alignment = TextAnchor.MiddleLeft;
+            subTxt.color = new Color(1f, 0.88f, 0.95f, 0.86f);
+            subTxt.SetUiText(subLabel);
+            subTxt.raycastTarget = false;
+            ProceduralUiKit.AddTextShadow(subTxt, 0.8f);
+
+            return btn;
+        }
+
+        private static Button CreateCompactNavTile(Transform parent, string name, string label, Vector2 anchoredPos, Color accentBorder, Font font, UnityEngine.Events.UnityAction onClick, string iconName)
+        {
+            var go = CreateUIObject(name, parent);
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
+            rt.pivot = new Vector2(0f, 1f);
+            rt.anchoredPosition = anchoredPos;
+            rt.sizeDelta = new Vector2(158, 94);
+
+            var img = go.AddComponent<Image>();
+            img.sprite = UiTheme.GetSoftRoundedPanelSprite(
+                new Color(0.09f, 0.14f, 0.24f, 0.76f),
+                new Color(0.04f, 0.07f, 0.14f, 0.86f),
+                new Color(accentBorder.r, accentBorder.g, accentBorder.b, 0.56f), 22, 144, 1.6f);
+            img.type = Image.Type.Sliced;
+
+            var btn = go.AddComponent<Button>();
+            btn.onClick.AddListener(onClick);
+            go.AddComponent<UiButtonFx>();
+
+            // 上方置中圓形天體圖示徽章
+            var orbGo = CreateUIObject("NavIconBg", go.transform);
+            var orbRt = orbGo.GetComponent<RectTransform>();
+            orbRt.anchorMin = orbRt.anchorMax = new Vector2(0.5f, 0.66f);
+            orbRt.pivot = new Vector2(0.5f, 0.5f);
+            orbRt.anchoredPosition = Vector2.zero;
+            orbRt.sizeDelta = new Vector2(44, 44);
+            var orbImg = orbGo.AddComponent<Image>();
+            UiComponents.StyleCircleMedallion(orbImg,
+                new Color(0.14f, 0.21f, 0.36f, 0.90f),
+                new Color(0.05f, 0.08f, 0.16f, 0.95f),
+                accentBorder, new Color(1f, 1f, 1f, 0.35f), 80);
+            orbImg.raycastTarget = false;
+
+            Sprite iconSp = TryLoadIconSprite(iconName);
+            if (iconSp != null)
+            {
+                var icGo = CreateUIObject("NavIcon", go.transform);
+                var icRt = icGo.GetComponent<RectTransform>();
+                icRt.anchorMin = icRt.anchorMax = new Vector2(0.5f, 0.66f);
+                icRt.pivot = new Vector2(0.5f, 0.5f);
+                icRt.anchoredPosition = Vector2.zero;
+                icRt.sizeDelta = new Vector2(24, 24);
+                var icImg = icGo.AddComponent<Image>();
+                icImg.sprite = iconSp;
+                icImg.preserveAspect = true;
+                icImg.raycastTarget = false;
+            }
+
+            var titleGo = CreateUIObject("Title", go.transform);
+            ProceduralUiKit.ApplyStretch(titleGo.GetComponent<RectTransform>(), new Vector2(0.06f, 0.08f), new Vector2(0.94f, 0.38f));
+            var titleTxt = titleGo.AddComponent<Text>();
+            titleTxt.font = font;
+            titleTxt.fontSize = 18;
+            titleTxt.fontStyle = FontStyle.Bold;
+            titleTxt.alignment = TextAnchor.MiddleCenter;
+            titleTxt.color = UiTheme.IvoryText;
+            titleTxt.SetUiText(label);
+            titleTxt.raycastTarget = false;
+            ProceduralUiKit.AddTextShadow(titleTxt, 0.9f);
+
+            return btn;
+        }
+
+        private static Button CreateAchievementDockPill(Transform parent, string name, string label, Vector2 anchoredPos, Font font, UnityEngine.Events.UnityAction onClick)
+        {
+            var go = CreateUIObject(name, parent);
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = rt.anchorMax = new Vector2(1f, 0f);
+            rt.pivot = new Vector2(1f, 0.5f);
+            rt.anchoredPosition = anchoredPos;
+            rt.sizeDelta = new Vector2(168, 56);
+
+            var img = go.AddComponent<Image>();
+            UiComponents.StylePill(img,
+                new Color(0.11f, 0.16f, 0.28f, 0.84f),
+                new Color(0.05f, 0.08f, 0.16f, 0.92f),
+                UiTheme.GoldHairline, 56, 176, 1.6f);
+
+            var btn = go.AddComponent<Button>();
+            btn.onClick.AddListener(onClick);
+            go.AddComponent<UiButtonFx>();
+
+            var orbGo = CreateUIObject("NavIconBg", go.transform);
+            var orbRt = orbGo.GetComponent<RectTransform>();
+            orbRt.anchorMin = orbRt.anchorMax = new Vector2(0f, 0.5f);
+            orbRt.pivot = new Vector2(0.5f, 0.5f);
+            orbRt.anchoredPosition = new Vector2(30, 0);
+            orbRt.sizeDelta = new Vector2(38, 38);
+            var orbImg = orbGo.AddComponent<Image>();
+            UiComponents.StyleCircleMedallion(orbImg,
+                new Color(0.28f, 0.22f, 0.09f, 0.94f),
+                new Color(0.08f, 0.06f, 0.04f, 0.96f),
+                UiTheme.ChampagneGold, new Color(1f, 0.94f, 0.72f, 0.45f), 72);
+            orbImg.raycastTarget = false;
+
+            Sprite iconSp = TryLoadIconSprite("icon_achievement");
+            if (iconSp != null)
+            {
+                var icGo = CreateUIObject("NavIcon", go.transform);
+                var icRt = icGo.GetComponent<RectTransform>();
+                icRt.anchorMin = icRt.anchorMax = new Vector2(0f, 0.5f);
+                icRt.pivot = new Vector2(0.5f, 0.5f);
+                icRt.anchoredPosition = new Vector2(30, 0);
+                icRt.sizeDelta = new Vector2(22, 22);
+                var icImg = icGo.AddComponent<Image>();
+                icImg.sprite = iconSp;
+                icImg.preserveAspect = true;
+                icImg.raycastTarget = false;
+            }
+
+            var titleGo = CreateUIObject("Title", go.transform);
+            ProceduralUiKit.ApplyStretch(titleGo.GetComponent<RectTransform>(), new Vector2(0.34f, 0.12f), new Vector2(0.92f, 0.88f));
+            var titleTxt = titleGo.AddComponent<Text>();
+            titleTxt.font = font;
+            titleTxt.fontSize = 17;
+            titleTxt.resizeTextForBestFit = true;
+            titleTxt.resizeTextMinSize = 12;
+            titleTxt.resizeTextMaxSize = 17;
+            titleTxt.fontStyle = FontStyle.Bold;
+            titleTxt.alignment = TextAnchor.MiddleLeft;
+            titleTxt.color = UiTheme.GoldBright;
+            titleTxt.SetUiText(label);
+            titleTxt.raycastTarget = false;
+            ProceduralUiKit.AddTextShadow(titleTxt, 0.9f);
 
             return btn;
         }
@@ -1472,7 +2152,16 @@ namespace Game.Unity.UI
         private static Sprite TryLoadCharacterSprite(string charId)
         {
             if (string.IsNullOrEmpty(charId)) return null;
-            var candidates = new List<string>(2) { $"Portraits/{charId}.png" };
+            if (charId.StartsWith("char/", StringComparison.Ordinal))
+            {
+                IReadOnlyList<string> mapped = AssetService.MapKeyToStreamingCandidates(charId, out Vector2 pivot);
+                return AssetService.ResolveStreamingSprite($"portrait_{charId}", mapped, pivot, "[LobbyView]");
+            }
+            var candidates = new List<string>(4)
+            {
+                $"Portraits/{charId}_s1.png",
+                $"Portraits/{charId}.png"
+            };
             bool isBust = charId.Contains("bust");
             if (charId.Contains("sakura") || charId.Contains("18"))
             {
@@ -1486,6 +2175,43 @@ namespace Game.Unity.UI
                 $"portrait_{charId}",
                 candidates,
                 new Vector2(0.5f, 0f),
+                "[LobbyView]");
+        }
+
+        private static Sprite TryLoadSceneSprite(
+            string sceneId,
+            string variantName,
+            IReadOnlyDictionary<string, Game.Domain.MasterData.SceneDef> scenes)
+        {
+            string resolvedScene = string.IsNullOrEmpty(sceneId) ? "scene_lobby_default" : sceneId;
+            string resolvedVariant = string.IsNullOrEmpty(variantName) ? "day" : variantName;
+            if (scenes != null && scenes.TryGetValue(resolvedScene, out var def) && def?.Variants != null
+                && def.Variants.TryGetValue(resolvedVariant, out string variantKey) && !string.IsNullOrEmpty(variantKey))
+            {
+                var assets = GameServices.Assets;
+                if (assets != null)
+                {
+                    Sprite loaded = assets.LoadSprite(variantKey);
+                    if (loaded != null && loaded != assets.Placeholder) return loaded;
+                }
+                IReadOnlyList<string> mapped = AssetService.MapKeyToStreamingCandidates(variantKey, out Vector2 pivot);
+                Sprite streaming = AssetService.ResolveStreamingSprite($"bg_{resolvedScene}_{resolvedVariant}", mapped, pivot, "[LobbyView]");
+                if (streaming != null) return streaming;
+            }
+
+            bool isNight = string.Equals(resolvedVariant, "night", StringComparison.OrdinalIgnoreCase);
+            if (resolvedScene == "scene_cafe")
+            {
+                return AssetService.ResolveStreamingSprite(
+                    $"bg_scene_cafe_{resolvedVariant}",
+                    isNight ? new[] { "Backgrounds/scene_cafe_night.png", "Backgrounds/scene_cafe.png" } : new[] { "Backgrounds/scene_cafe.png" },
+                    new Vector2(0.5f, 0.5f),
+                    "[LobbyView]");
+            }
+            return AssetService.ResolveStreamingSprite(
+                $"bg_lobby_{resolvedVariant}",
+                isNight ? new[] { "Backgrounds/lobby_night.png", "Backgrounds/lobby_default.png" } : new[] { "Backgrounds/lobby_default.png" },
+                new Vector2(0.5f, 0.5f),
                 "[LobbyView]");
         }
 

@@ -1,0 +1,33 @@
+[node Start]
+command bg scene_lobby_default
+command show char06_seraphina
+command bgm bgm/cafe
+command expr char06_seraphina neutral
+command voice char06_seraphina/idle
+line route_char06_ch2_l01 Seraphina story.route_char06_ch2.01
+line route_char06_ch2_l02 Seraphina story.route_char06_ch2.02
+line route_char06_ch2_l03 Seraphina story.route_char06_ch2.03
+line route_char06_ch2_l04 Seraphina story.route_char06_ch2.04
+line route_char06_ch2_l05 Seraphina story.route_char06_ch2.05
+line route_char06_ch2_l06 Seraphina story.route_char06_ch2.06
+command expr char06_seraphina shy
+option story.route_char06_ch2.opt_a -> route_char06_ch2_A
+option story.route_char06_ch2.opt_b -> route_char06_ch2_B
+
+[node route_char06_ch2_A]
+set route_char06_ch2_choice = 1
+command expr char06_seraphina smile
+command se se/ui_click
+line route_char06_ch2_a1 Seraphina story.route_char06_ch2.a1
+line route_char06_ch2_a2 Seraphina story.route_char06_ch2.a2
+command affection char06_seraphina 25
+end
+
+[node route_char06_ch2_B]
+set route_char06_ch2_choice = 2
+command expr char06_seraphina smile
+command se se/ui_click
+line route_char06_ch2_b1 Seraphina story.route_char06_ch2.b1
+line route_char06_ch2_b2 Seraphina story.route_char06_ch2.b2
+command affection char06_seraphina 15
+end

@@ -2,6 +2,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Game.Core;
+using Game.Core.Assets;
+using Game.Core.Audio;
+using Game.Core.Localization;
+using Game.Core.Platform;
 using Game.Domain;
 using Game.Domain.Battle;
 using Game.Domain.MasterData;
@@ -82,6 +87,127 @@ namespace Game.Tests
             };
         }
 
+        [TestCase(1f, 45)]
+        [TestCase(2f, 90)]
+        [TestCase(4f, 181)]
+        public void PlaybackRate_AdvancesFasterAndPreservesRelativeMultipliers(float speed, int expectedTicks)
+        {
+            var setup = CreateTestSetup();
+            var sim = new BattleSimulator(setup);
+            var go = Track(new GameObject("TestBattle_PlaybackRate"));
+            var runner = go.AddComponent<BattleRunner>();
+            runner.InitializeForTesting(sim, setup);
+            runner.Speed = speed;
+            Assert.AreEqual(30, sim.TicksPerSecond);
+
+            runner.AdvanceSimulation(1.01f);
+
+            Assert.AreEqual(expectedTicks, sim.Tick);
+        }
+
+        [TestCase(1f)]
+        [TestCase(2f)]
+        [TestCase(4f)]
+        public void MovingUnit_RenderPositionIsContinuousAtTickBoundaryAndWhilePaused(float speed)
+        {
+            var setup = CreateTestSetup();
+            setup.Team.Add(new UnitTemplate { Id = "char01_claire", Cost = 0, Hp = 100, SpeedMilliPerTick = 6000 });
+            var sim = new BattleSimulator(setup);
+            var go = Track(new GameObject("TestBattle_Movement"));
+            var runner = go.AddComponent<BattleRunner>();
+            var page = go.GetComponent<BattlePageView>() ?? go.AddComponent<BattlePageView>();
+            runner.InitializeForTesting(sim, setup);
+            page.InitializeForTesting(runner);
+            runner.Speed = speed;
+
+            float framePerTick = 1f / sim.TicksPerSecond / runner.PlaybackRate;
+            runner.Deploy(0);
+            runner.AdvanceSimulation(framePerTick);
+            page.Refresh();
+            var unit = sim.Units.Single();
+            long initialX = unit.X;
+
+            runner.AdvanceSimulation(framePerTick);
+            page.Refresh();
+            float boundary = page.GetUnitTransform(unit.Uid).anchorMin.x;
+            long tickPosition = unit.X;
+            Assert.Greater(tickPosition, initialX, "Positive control: the simulation moved forward.");
+            int tick = sim.Tick;
+
+            runner.AdvanceSimulation(framePerTick * 0.5f);
+            page.Refresh();
+            float halfway = page.GetUnitTransform(unit.Uid).anchorMin.x;
+            Assert.AreEqual(tick, sim.Tick);
+            Assert.Greater(halfway, boundary, "Render movement may not slide backwards just after a tick.");
+
+            runner.Paused = true;
+            runner.AdvanceSimulation(framePerTick * 4f);
+            page.Refresh();
+            Assert.AreEqual(tick, sim.Tick);
+            Assert.AreEqual(tickPosition, unit.X);
+            Assert.That(page.GetUnitTransform(unit.Uid).anchorMin.x, Is.EqualTo(halfway).Within(0.00001f));
+        }
+
+        [Test]
+        public void MovingUnit_ManualStepResetsTheFractionalFrameClock()
+        {
+            var setup = CreateTestSetup();
+            var sim = new BattleSimulator(setup);
+            var go = Track(new GameObject("TestBattle_ManualStepClock"));
+            var runner = go.AddComponent<BattleRunner>();
+            runner.InitializeForTesting(sim, setup);
+            float tickSeconds = 1f / sim.TicksPerSecond / runner.PlaybackRate;
+
+            runner.AdvanceSimulation(tickSeconds * 0.75f);
+            Assert.AreEqual(0, sim.Tick);
+            runner.StepSim();
+            Assert.AreEqual(1, sim.Tick);
+
+            runner.AdvanceSimulation(tickSeconds * 0.5f);
+            Assert.AreEqual(1, sim.Tick, "Resuming after a manual step starts a fresh tick interval.");
+            runner.AdvanceSimulation(tickSeconds * 0.5f);
+            Assert.AreEqual(2, sim.Tick);
+        }
+
+        [Test]
+        public void MovingUnit_WhenSeveralTicksRunInOneFrame_InterpolatesOnlyTheLastTick()
+        {
+            var setup = CreateTestSetup();
+            setup.Team.Add(new UnitTemplate { Id = "char01_claire", Cost = 0, Hp = 100, SpeedMilliPerTick = 6000 });
+            var sim = new BattleSimulator(setup);
+            var go = Track(new GameObject("TestBattle_MultiTickMovement"));
+            var runner = go.AddComponent<BattleRunner>();
+            var page = go.GetComponent<BattlePageView>() ?? go.AddComponent<BattlePageView>();
+            runner.InitializeForTesting(sim, setup);
+            page.InitializeForTesting(runner);
+            runner.Speed = 4f;
+            float framePerTick = 1f / sim.TicksPerSecond / runner.PlaybackRate;
+
+            runner.Deploy(0);
+            runner.AdvanceSimulation(framePerTick);
+            page.Refresh();
+            var unit = sim.Units.Single();
+            long initialX = unit.X;
+            int startTick = sim.Tick;
+
+            runner.AdvanceSimulation(framePerTick * 2.5f);
+            page.Refresh();
+            float displayed = page.GetUnitTransform(unit.Uid).anchorMin.x;
+            long afterTwoTicks = unit.X;
+            Assert.AreEqual(startTick + 2, sim.Tick);
+            Assert.AreEqual(initialX + 12000, afterTwoTicks);
+
+            // Reuse the view's coordinate mapping by rendering the expected position in single-step mode.
+            var referenceSim = new BattleSimulator(setup);
+            runner.InitializeForTesting(referenceSim, setup);
+            runner.Deploy(0);
+            runner.StepSim();
+            var referenceUnit = referenceSim.Units.Single();
+            referenceUnit.X = afterTwoTicks - 3000;
+            page.Refresh();
+            Assert.That(displayed, Is.EqualTo(page.GetUnitTransform(referenceUnit.Uid).anchorMin.x).Within(0.00001f));
+        }
+
         [Test]
         public void OPT4_1_ContinuousSimSteps_ConsumeViewEvents_CollectsAllEventsWithoutLoss()
         {
@@ -143,9 +269,11 @@ namespace Game.Tests
             runner.InitializeForTesting(sim, setup);
             pageView.InitializeForTesting(runner);
 
-            // 1. 推進 10 ticks 使技能條充滿
+            // 1. 先出兵上陣，再推進 10 ticks 使技能條充滿（未出兵前不充能）
+            pageView.SetLocalizationService(LoadPackagedLocalization());
+            runner.Deploy(0);
             for (int i = 0; i < 10; i++) runner.StepSim();
-            Assert.IsTrue(sim.IsSkillReady(0), "第 0 格技能應已滿充能");
+            Assert.IsTrue(sim.IsSkillReady(0), "第 0 格角色在場上應已滿充能");
 
             // 點擊施放技能
             runner.TapSlot(0);
@@ -159,6 +287,8 @@ namespace Game.Tests
             Assert.IsTrue(pageView.SkillCutInPanel.activeSelf, "大招施放時 Cut-in 面板應為 active");
             Assert.IsNotNull(pageView.LastSkillCutInText, "LastSkillCutInText 不應為 null");
             StringAssert.Contains("女武神戰歌", pageView.LastSkillCutInText, "Cut-in 文字應包含角色大招名稱 '女武神戰歌'");
+            string effect = pageView.SkillCutInPanel.transform.Find("CutInSubtitle").GetComponent<Text>().text;
+            StringAssert.Contains("200 傷害", effect);
 
             // 2. 測試 BaseImmune 主堡免疫視覺提示
             runner.Deploy(1); // 部署遠程狙擊手
@@ -330,6 +460,21 @@ namespace Game.Tests
                 Assert.AreEqual(BattleOutcome.Win, winSim.Outcome);
                 runner.Submit();
                 pageView.Refresh();
+                Assert.IsFalse(runner.LastReward.Ok, "Positive control: the simulated team is not owned.");
+                Assert.IsFalse(pageView.NextStageButton.gameObject.activeSelf, "Rejected wins cannot offer the next stage.");
+
+                var stage = master.Stages["st_1_01"];
+                stage.Waves.Clear();
+                stage.EnemyBaseHp = 50;
+                stage.Length = 900;
+                master.Characters[player.Team[0]].Battle.Cost = 0;
+                Assert.IsTrue(runner.StartBattle(stage.Id, 101UL));
+                runner.Deploy(0);
+                while (runner.IsRunning) runner.StepSim();
+                runner.Submit();
+                pageView.Refresh();
+                Assert.IsTrue(runner.LastReward.Ok);
+                Assert.AreEqual(BattleOutcome.Win, runner.LastReward.Value.Result.Outcome);
 
                 Assert.IsTrue(pageView.NextStageButton.gameObject.activeSelf, "勝利且下一關已解鎖時 NextStageButton 應顯示");
                 Assert.IsTrue(pageView.NextStageButton.interactable);
@@ -383,6 +528,126 @@ namespace Game.Tests
             Assert.IsNull(aura, "Non-healer unit (Claire) should NOT have HealAura at feet");
             Image rootImg = unitRt.GetComponent<Image>();
             Assert.AreEqual(Color.clear, rootImg.color, "Root image should be clear (no faction aura)");
+        }
+
+        [Test]
+        public void BattleUnit_ElysiaChangesFromIdleToRunFrames()
+        {
+            var setup = CreateTestSetup();
+            setup.DeployTeamAtStart = true;
+            setup.Team.Add(new UnitTemplate { Id = "char04_elysia", Hp = 400, SpeedMilliPerTick = 400 });
+            var sim = new BattleSimulator(setup);
+            var go = Track(new GameObject("TestBattle_Atlas"));
+            var runner = go.AddComponent<BattleRunner>();
+            var page = go.GetComponent<BattlePageView>() ?? go.AddComponent<BattlePageView>();
+            runner.InitializeForTesting(sim, setup);
+            page.InitializeForTesting(runner);
+            page.Refresh();
+            var visual = page.GetUnitTransform(sim.Units[0].Uid).Find("Visual").GetComponent<Image>();
+            Sprite idle = visual.sprite;
+            runner.StepSim();
+            page.Refresh();
+            Assert.Greater(sim.Units[0].X, 0L);
+            Assert.AreNotSame(idle, visual.sprite, "Walking must use a different authored drawing.");
+            StringAssert.Contains(".run.", visual.sprite.name);
+        }
+
+        [Test]
+        public void BattleUnit_EqualSpeedAlliesBeginForwardMovementOnTheSameRunPose()
+        {
+            var setup = CreateTestSetup();
+            setup.DeployTeamAtStart = true;
+            setup.Team.Add(new UnitTemplate { Id = "char02_luna", Hp = 400, SpeedMilliPerTick = 400 });
+            setup.Team.Add(new UnitTemplate { Id = "char04_elysia", Hp = 400, SpeedMilliPerTick = 400 });
+            setup.Team.Add(new UnitTemplate { Id = "char06_seraphina", Hp = 400, SpeedMilliPerTick = 400 });
+            setup.Team.Add(new UnitTemplate { Id = "char08_yuki", Hp = 400, SpeedMilliPerTick = 400 });
+
+            var sim = new BattleSimulator(setup);
+            var go = Track(new GameObject("TestBattle_CoordinatedStride"));
+            var runner = go.AddComponent<BattleRunner>();
+            var page = go.GetComponent<BattlePageView>() ?? go.AddComponent<BattlePageView>();
+            runner.InitializeForTesting(sim, setup);
+            page.InitializeForTesting(runner);
+
+            runner.StepSim();
+            page.Refresh();
+
+            Assert.AreEqual(4, sim.Units.Count);
+            foreach (BattleUnit unit in sim.Units)
+            {
+                Assert.Greater(unit.X, 0L, "Positive control: every equal-speed ally advanced.");
+                Image visual = page.GetUnitTransform(unit.Uid).Find("Visual").GetComponent<Image>();
+                StringAssert.EndsWith(".run.0", visual.sprite.name,
+                    "Equal-speed allies should begin the first movement tick on the same authored run pose.");
+            }
+        }
+
+        [Test]
+        public void BattleUnit_KeepsRunPoseDuringLocomotionFadeAfterMovementStops()
+        {
+            var setup = CreateTestSetup();
+            setup.DeployTeamAtStart = true;
+            setup.Team.Add(new UnitTemplate { Id = "char04_elysia", Hp = 400, SpeedMilliPerTick = 400 });
+
+            var sim = new BattleSimulator(setup);
+            var go = Track(new GameObject("TestBattle_LocomotionFade"));
+            var runner = go.AddComponent<BattleRunner>();
+            var page = go.AddComponent<BattlePageView>();
+            runner.InitializeForTesting(sim, setup);
+            page.InitializeForTesting(runner);
+            page.Refresh();
+
+            BattleUnit unit = sim.Units.Single();
+            Image visual = page.GetUnitTransform(unit.Uid).Find("Visual").GetComponent<Image>();
+            StringAssert.Contains(".idle.", visual.sprite.name);
+
+            var fieldFlags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            var unitViewsField = typeof(BattlePageView).GetField("_unitViews", fieldFlags);
+            var unitViews = (System.Collections.IDictionary)unitViewsField.GetValue(page);
+            object holder = unitViews[unit.Uid];
+            var locomotionField = holder.GetType().GetField("LocomotionBlend");
+            locomotionField.SetValue(holder, 0.05f);
+
+            long stoppedPosition = unit.X;
+            page.Refresh();
+
+            Assert.AreEqual(stoppedPosition, unit.X, "The unit remains stationary during the residual locomotion fade.");
+            StringAssert.Contains(".run.", visual.sprite.name,
+                "A small residual locomotion blend should keep the run pose visible while the stop transition settles.");
+        }
+
+        [Test]
+        public void BattleSkill_AttackBuffShowsAtEachAffectedUnitWithoutCoveringTheBoard()
+        {
+            var setup = CreateTestSetup();
+            setup.DeployTeamAtStart = true;
+            var skill = new CharacterSkillDef { Id = "sk_buff", EffectType = "buff_atk", Value = 60 };
+            setup.Team.Add(new UnitTemplate { Id = "char05_rin", Hp = 500, Skill = skill, SkillChargeTicks = 1 });
+            setup.Team.Add(new UnitTemplate { Id = "char04_elysia", Hp = 500 });
+            var sim = new BattleSimulator(setup);
+            var go = Track(new GameObject("TestBattle_SkillImpact"));
+            var runner = go.AddComponent<BattleRunner>();
+            var page = go.GetComponent<BattlePageView>() ?? go.AddComponent<BattlePageView>();
+            runner.InitializeForTesting(sim, setup);
+            page.InitializeForTesting(runner);
+            runner.StepSim();
+            page.Refresh();
+            Assert.IsTrue(sim.IsSkillReady(0));
+            runner.TapSlot(0);
+            runner.StepSim();
+            page.Refresh();
+
+            Assert.IsTrue(sim.Units.All(unit => unit.AtkBuffPct == 60), "Positive control: the simulation buffed both units.");
+            var rings = go.GetComponentsInChildren<Image>()
+                .Where(image => image.sprite != null && image.sprite.name == "SkillImpactRing").ToArray();
+            Assert.AreEqual(2, rings.Length);
+            RectTransform attachedRing = rings[0].rectTransform;
+            float initialX = attachedRing.anchorMin.x;
+            sim.Units[0].X += 50000;
+            page.Refresh();
+            Assert.Greater(attachedRing.anchorMin.x, initialX, "The skill ring stays on the moving affected unit.");
+            var banner = page.SkillCutInPanel.GetComponent<RectTransform>();
+            Assert.Less(banner.anchorMax.x - banner.anchorMin.x, 0.5f);
         }
 
         [Test]
@@ -487,7 +752,7 @@ namespace Game.Tests
 
             Text baseLvlText = allyBase.GetComponentInChildren<Text>();
             Assert.IsNotNull(baseLvlText);
-            Assert.AreEqual("ALLY BASTION LV.5", baseLvlText.text, "Should display upgraded Ally Base Level on battlefield");
+            Assert.AreEqual("我方主堡 Lv.5", baseLvlText.text, "Should display upgraded Ally Base Level on battlefield");
 
             // 模擬敵方攻擊主堡，驗證主堡受擊閃爍視覺回饋
             sim.TickEvents.Add(new BattleEvent { Type = BattleEventType.BaseHit, Side = Side.Enemy, Value = 100 });
@@ -595,6 +860,474 @@ namespace Game.Tests
             bossUnit.StunTicks = 0;
             pageView.Refresh();
             Assert.AreEqual(string.Empty, pageView.GetUnitStatusText(bossUnit.Uid), "狀態歸零後標籤應清空");
+        }
+
+        private sealed class RecordingBattleAudioDriver : IAudioDriver
+        {
+            public readonly List<string> Keys = new List<string>();
+            public int VoiceStops;
+            public void PlayBgm(string key, float volume, bool loop) { Keys.Add("bgm:" + key); }
+            public void StopBgm() { }
+            public void SetBgmVolume(float volume) { }
+            public void PlaySe(string key, float volume) { Keys.Add("se:" + key); }
+            public void PlayVoice(string key, float volume) { Keys.Add("voice:" + key); }
+            public void StopVoice() { VoiceStops++; }
+        }
+
+        private static LocalizationService LoadPackagedLocalization(string initialLocale = "zh-TW")
+        {
+            var loc = new LocalizationService(initialLocale);
+            loc.LoadFromDirectory(System.IO.Path.Combine(TestPaths.RepoRootDir(), "client/Assets/StreamingAssets/Loc"));
+            return loc;
+        }
+
+        [Test]
+        public void BattleSkills_AutoToggleCastsReadySkillOnlyWhenEnabledAndRunning()
+        {
+            var setup = CreateTestSetup();
+            setup.DeployTeamAtStart = true;
+            setup.Team.Add(new UnitTemplate
+            {
+                Id = "char04_elysia", Hp = 500, SkillChargeTicks = 2,
+                Skill = new CharacterSkillDef { Id = "test_heal", EffectType = "heal", Value = 90 }
+            });
+            var sim = new BattleSimulator(setup);
+            var go = Track(new GameObject("TestBattle_AutoSkill"));
+            var runner = go.AddComponent<BattleRunner>();
+            var page = go.AddComponent<BattlePageView>();
+            runner.InitializeForTesting(sim, setup);
+            page.InitializeForTesting(runner);
+            page.SetLocalizationService(LoadPackagedLocalization());
+            for (int i = 0; i < 3; i++) runner.StepSim();
+            page.Refresh();
+            Assert.IsTrue(sim.IsSkillReady(0));
+            Assert.IsFalse(sim.Recorded.Any(c => c.Type == CommandType.CastSkill));
+
+            var button = go.transform.Find("BattlePageCanvas/AutoSkillBtn")?.GetComponent<Button>();
+            Assert.IsNotNull(button);
+            StringAssert.Contains("關", button.GetComponentInChildren<Text>().text);
+            button.onClick.Invoke();
+            StringAssert.Contains("開", button.GetComponentInChildren<Text>().text);
+
+            runner.Paused = true;
+            runner.AdvanceSimulation(1f);
+            Assert.IsTrue(sim.IsSkillReady(0));
+            Assert.IsFalse(sim.Recorded.Any(c => c.Type == CommandType.CastSkill));
+
+            runner.Paused = false;
+            var ally = sim.Units.Single(u => u.Side == Side.Ally);
+            ally.Hp = 300;
+            runner.StepSim();
+            Assert.AreEqual(390, ally.Hp, "Positive control: the skill actually healed its target.");
+            Assert.AreEqual(1, sim.Recorded.Count(c => c.Type == CommandType.CastSkill && c.Slot == 0));
+            page.Refresh();
+            StringAssert.Contains("90", page.SkillCutInPanel.transform.Find("CutInSubtitle").GetComponent<Text>().text);
+
+            button.onClick.Invoke();
+            for (int i = 0; i < 3; i++) runner.StepSim();
+            Assert.IsTrue(sim.IsSkillReady(0));
+            Assert.AreEqual(1, sim.Recorded.Count(c => c.Type == CommandType.CastSkill));
+        }
+
+        [Test]
+        public void BattlePage_TopBarTraits_HpPercentages_ScrollBoard_AndUnitHpBar_UpdateCorrectly()
+        {
+            var loc = LoadPackagedLocalization("zh-TW");
+            BattleSetup setup = CreateTestSetup(length: 2000);
+            setup.Stage.EnemyBaseTraits.Add("immune_ranged");
+            setup.Stage.EnemyBaseTraits.Add("immune_single");
+            setup.Stage.EnemyBaseTraits.Add("shockwave_on_hp_loss");
+            setup.Stage.AllyBaseHp = 1000;
+            setup.Stage.EnemyBaseHp = 2000;
+            setup.Team.Add(new UnitTemplate { Id = "char01_claire", Cost = 100, CooldownTicks = 30, Hp = 1000, Atk = 500, RangeMilli = 100 * 1000 });
+
+            var sim = new BattleSimulator(setup);
+            GameObject runnerGo = Track(new GameObject("TestBattle_TopAndBoard"));
+            BattleRunner runner = runnerGo.AddComponent<BattleRunner>();
+            BattlePageView pageView = runnerGo.AddComponent<BattlePageView>();
+            runner.InitializeForTesting(sim, setup);
+            pageView.InitializeForTesting(runner);
+            pageView.SetLocalizationService(loc);
+
+            runner.Deploy(0);
+            runner.StepSim();
+            pageView.Refresh();
+
+            Assert.IsTrue(pageView.HasEnemyTraitsBadge);
+            StringAssert.Contains("遠程免疫", pageView.EnemyTraitsDisplayText);
+            StringAssert.Contains("單體免疫", pageView.EnemyTraitsDisplayText);
+            StringAssert.Contains("損血震波反擊", pageView.EnemyTraitsDisplayText);
+            Assert.AreEqual("100%", pageView.GetAllyHpPercentText());
+            Assert.AreEqual("100%", pageView.GetEnemyHpPercentText());
+
+            // 單位血條與戰場橫向捲動
+            BattleUnit u = sim.Units.First(x => x.Side == Side.Ally);
+            u.Hp = 500;
+            u.X = 1000 * 1000;
+            pageView.Refresh();
+
+            RectTransform unitRt = pageView.GetUnitTransform(u.Uid);
+            Transform hpBarFill = unitRt.Find("HpBar/Fill");
+            Assert.IsNotNull(hpBarFill, "每個單位應建置獨立血條 Fill");
+            Assert.AreEqual(0.5f, hpBarFill.GetComponent<RectTransform>().anchorMax.x, 0.01f);
+
+            float xBeforeScroll = unitRt.anchorMin.x;
+            pageView.SetBoardView(2.0f, 0.0f);
+            pageView.Refresh();
+            float xZoomedLeft = unitRt.anchorMin.x;
+            pageView.ScrollBoardBy(0.5f);
+            pageView.Refresh();
+            float xScrolledRight = unitRt.anchorMin.x;
+            Assert.Less(xScrolledRight, xZoomedLeft, "向右捲動戰場視角時，單位錨點應往左平移");
+            Assert.AreNotEqual(xBeforeScroll, xScrolledRight);
+        }
+
+        [Test]
+        public void BattlePage_SlotsCooldownSkillChargeEnergyUpgrade_AndKeyboardShortcuts_Work()
+        {
+            var loc = LoadPackagedLocalization("zh-TW");
+            BattleSetup setup = CreateTestSetup(length: 1000);
+            var skill = new CharacterSkillDef { Id = "skill_valkyrie_warhorn", Name = "女武神戰歌", ChargeSec = 0.5, EffectType = "buff_atk", Value = 50 };
+            setup.Team.Add(new UnitTemplate { Id = "char01_claire", Cost = 100, CooldownTicks = 30, Hp = 500, Atk = 50, Skill = skill, SkillChargeTicks = 15 });
+            setup.Rules.StartEnergy = 600;
+            // Rules StartEnergy=600, EnergyUpgradeCost=500 -> 足夠升級且升級後仍剩 100 立即出兵
+            var sim = new BattleSimulator(setup);
+            GameObject runnerGo = Track(new GameObject("TestBattle_SlotsAndKeys"));
+            BattleRunner runner = runnerGo.AddComponent<BattleRunner>();
+            BattlePageView pageView = runnerGo.AddComponent<BattlePageView>();
+            runner.InitializeForTesting(sim, setup);
+            pageView.InitializeForTesting(runner);
+            pageView.SetLocalizationService(loc);
+            pageView.Refresh();
+
+            StringAssert.Contains("⚡100", pageView.GetSlotCostText(0));
+            Assert.IsTrue(pageView.UpgradeButton.interactable, "初始能量 500 應可支付 500 升級");
+            StringAssert.Contains("Lv.1 ↑ 500", pageView.GetUpgradeButtonText());
+
+            // 鍵盤 E 升級能量，之後能量歸 0 且滿級按鈕禁用
+            Assert.IsTrue(pageView.HandleKeyCode(KeyCode.E));
+            runner.StepSim();
+            pageView.Refresh();
+            Assert.AreEqual(1, sim.EnergyLevel);
+            Assert.IsFalse(pageView.UpgradeButton.interactable, "滿級或能量不足時升級按鈕必須禁用");
+            StringAssert.Contains("已滿級", pageView.GetUpgradeButtonText());
+
+            // 鍵盤 1 出兵後，存活角色顯示技能狀態，冷卻繼續推進。
+            for (int guard = 0; guard < 1000 && sim.EnergyMilli < 100 * 1000; guard++) runner.StepSim();
+            Assert.GreaterOrEqual(sim.EnergyMilli, 100 * 1000, "能量應能自然回復至足夠出兵");
+            Assert.IsTrue(pageView.HandleKeyCode(KeyCode.Alpha1));
+            runner.StepSim();
+            pageView.Refresh();
+            Assert.AreEqual(1, sim.Deploys);
+            Assert.Greater(sim.CooldownOf(0), 0);
+            Assert.AreEqual(0f, pageView.GetSlotCooldownRatio(0));
+            StringAssert.Contains("技能", pageView.GetSlotText(0));
+
+            // 推進至大招就緒，檢查充能條與 [💥大招就緒] 顯示並以鍵盤 1 One-Tap 放招
+            for (int i = 0; i < 20; i++) runner.StepSim();
+            pageView.Refresh();
+            Assert.AreEqual(1f, pageView.GetSlotSkillChargeRatio(0), 0.01f);
+            StringAssert.Contains("💥", pageView.GetSlotText(0));
+            Assert.IsTrue(pageView.HandleKeyCode(KeyCode.Alpha1));
+            runner.StepSim();
+            pageView.Refresh();
+            Assert.AreEqual(0f, pageView.GetSlotSkillChargeRatio(0), 0.08f, "One-Tap 放招後充能條應歸零並重新起算");
+
+            // 鍵盤 Space 暫停/繼續、Tab 切換倍速 (1x -> 2x -> 4x -> 1x)、Esc 首次暫停再按撤退
+            Assert.IsTrue(pageView.HandleKeyCode(KeyCode.Tab));
+            Assert.AreEqual(2f, runner.Speed);
+            Assert.IsTrue(pageView.HandleKeyCode(KeyCode.Tab));
+            Assert.AreEqual(4f, runner.Speed);
+            Assert.IsTrue(pageView.HandleKeyCode(KeyCode.Tab));
+            Assert.AreEqual(1f, runner.Speed);
+
+            Assert.IsTrue(pageView.HandleKeyCode(KeyCode.Space));
+            pageView.Refresh();
+            Assert.IsTrue(runner.Paused);
+            Assert.IsTrue(pageView.IsPausedBannerVisible);
+
+            // 已暫停時再按 Esc 應撤退中止戰鬥
+            Assert.IsTrue(pageView.HandleKeyCode(KeyCode.Escape));
+            Assert.IsNull(runner.Sim, "暫停時再按 Esc 應撤退並清空模擬");
+        }
+
+        [Test]
+        public void BattlePage_CutIn_RespectsRatingPolicyAndDynamicDowngrade_AndTriggersAudio()
+        {
+            MasterDatabase master = MasterDataLoader.LoadFromDirectory(TestPaths.MasterDataDir());
+            var clock = new SystemClock();
+            var player = GameCore.NewPlayer(master, clock);
+            var rating = new RatingPolicy(Rating.R18, Rating.R18);
+            var core = new GameCore(master, player, new SplitMix64Random(77UL), clock, rating);
+
+            string r18StageId = "ps_char18_r18_test";
+            string r18ArtKey = "char/char18_sakura_miko/portrait/" + r18StageId + "/bust";
+            // 將櫻的所有預設階段改為 R18 測試階段，驗證 G 級降級後 Art=null 不繞回 StreamingAssets
+            master.Characters["char18_sakura_miko"].PortraitStages.Clear();
+            master.Characters["char18_sakura_miko"].PortraitStages.Add(r18StageId);
+            master.PortraitStages.Clear();
+            master.PortraitStages[r18StageId] = new PortraitStageDef
+            {
+                Id = r18StageId,
+                Character = "char18_sakura_miko",
+                Order = 1,
+                Rating = Rating.R18,
+                Art = new PortraitArt { Bust = r18ArtKey, Stand = r18ArtKey }
+            };
+            player.Characters["char18_sakura_miko"] = new Game.Domain.Player.CharacterState
+            {
+                CurrentRarity = "SSR",
+                Level = 1,
+                Awaken = 1,
+                PortraitStage = r18StageId,
+                UnlockedPortraitStages = new HashSet<string> { r18StageId }
+            };
+
+            var catalog = new AssetCatalog();
+            catalog.LoadFromCsv($"key,source,rating,status,note\n{r18ArtKey},isolated/r18.png,R18,draft,\n");
+            var assets = new AssetService(rating, catalog);
+            var audioDriver = new RecordingBattleAudioDriver();
+            var audio = new AudioService(audioDriver);
+            GameServices.Install(core, null, assets, rating, new NullPlatformService(), null, audio: audio);
+
+            try
+            {
+                var setup = CreateTestSetup(length: 1000);
+                var sk = new CharacterSkillDef { Id = "skill_crimson_purgatory", Name = "紅蓮滅世祓除", ChargeSec = 0.2, EffectType = "burn", Value = 100 };
+                setup.Team.Add(new UnitTemplate { Id = "char18_sakura_miko", Cost = 50, CooldownTicks = 5, Hp = 500, Atk = 50, Skill = sk, SkillChargeTicks = 6 });
+
+                var sim = new BattleSimulator(setup);
+                GameObject runnerGo = Track(new GameObject("TestBattle_CutInRating"));
+                BattleRunner runner = runnerGo.AddComponent<BattleRunner>();
+                BattlePageView pageView = runnerGo.AddComponent<BattlePageView>();
+                runner.InitializeForTesting(sim, setup);
+                pageView.InitializeForTesting(runner);
+                pageView.Refresh();
+
+                // 驗證開戰語音與音效
+                CollectionAssert.Contains(audioDriver.Keys, "voice:char18_sakura_miko/battle_start");
+                CollectionAssert.Contains(audioDriver.Keys, "se:se/battle_start");
+
+                // 1. Deploy Cut-in
+                runner.Deploy(0);
+                runner.StepSim();
+                pageView.Refresh();
+                Assert.IsTrue(pageView.SkillCutInPanel.activeSelf, "出擊時應觸發 Cut-in 面板");
+                StringAssert.Contains("char18_sakura_miko", pageView.LastDeployCutInText);
+                CollectionAssert.Contains(audioDriver.Keys, "se:se/battle_deploy");
+
+                // 2. SkillCast Cut-in（R18 允許下，ArtKey 為 R18 鍵且載入合法圖片或 Placeholder）
+                for (int i = 0; i < 6; i++) runner.StepSim();
+                runner.TapSlot(0);
+                runner.StepSim();
+                pageView.Refresh();
+                Assert.AreEqual(r18ArtKey, pageView.LastSkillCutInArtKey);
+                Assert.IsNotNull(pageView.SkillCutInPortraitImage.sprite);
+                CollectionAssert.Contains(audioDriver.Keys, "voice:char18_sakura_miko/battle_skill");
+                CollectionAssert.Contains(audioDriver.Keys, "se:se/battle_skill");
+
+                // 3. 動態降級為 G：Cut-in 必須即時重繪清為 Placeholder，不繞回 StreamingAssets/Portraits/char18_sakura_miko.png
+                core.SetRatingOptIn(Rating.G);
+                Assert.AreSame(assets.Placeholder, pageView.SkillCutInPortraitImage.sprite);
+                Assert.IsNull(pageView.LastSkillCutInArtKey);
+            }
+            finally
+            {
+                GameServices.Clear();
+            }
+        }
+
+        [Test]
+        public void BattlePage_LocalizationSwitching_UpdatesAllLabelsImmediately_AndRetreatCleansUp()
+        {
+            var loc = LoadPackagedLocalization("zh-TW");
+            BattleSetup setup = CreateTestSetup(length: 1000);
+            setup.Stage.Id = "st_1_01";
+            setup.Stage.EnemyBaseTraits.Add("immune_ranged");
+            setup.Team.Add(new UnitTemplate { Id = "char01_claire", Cost = 100, CooldownTicks = 10, Hp = 500, Atk = 50 });
+
+            var sim = new BattleSimulator(setup);
+            GameObject runnerGo = Track(new GameObject("TestBattle_Localization"));
+            BattleRunner runner = runnerGo.AddComponent<BattleRunner>();
+            BattlePageView pageView = runnerGo.AddComponent<BattlePageView>();
+            runner.InitializeForTesting(sim, setup);
+            pageView.InitializeForTesting(runner);
+            pageView.SetLocalizationService(loc);
+            pageView.Refresh();
+
+            StringAssert.Contains("作戰：", pageView.GetTitleText());
+            StringAssert.Contains("遠程免疫", pageView.EnemyTraitsDisplayText);
+
+            loc.SetLocale("en");
+            StringAssert.Contains("Operation:", pageView.GetTitleText());
+            StringAssert.Contains("Ranged Immune", pageView.EnemyTraitsDisplayText);
+            StringAssert.Contains("Energy Lv.1", pageView.GetUpgradeButtonText());
+
+            loc.SetLocale("ja");
+            StringAssert.Contains("作戦：", pageView.GetTitleText());
+            StringAssert.Contains("遠距離無効", pageView.EnemyTraitsDisplayText);
+
+            loc.SetLocale("zh-CN");
+            StringAssert.Contains("作战：", pageView.GetTitleText());
+            StringAssert.Contains("远程免疫", pageView.EnemyTraitsDisplayText);
+
+            pageView.Retreat();
+            Assert.IsNull(runner.Sim);
+            Assert.IsFalse(pageView.IsResultPanelOpen);
+        }
+
+        [Test]
+        public void BattlePage_ResultOverlay_ShowsStars_TriggersWinLoseAudio_AndSupportsReplayAndLobby()
+        {
+            MasterDatabase master = MasterDataLoader.LoadFromDirectory(TestPaths.MasterDataDir());
+            var clock = new SystemClock();
+            var player = GameCore.NewPlayer(master, clock);
+            player.Characters["char18_sakura_miko"] = new Game.Domain.Player.CharacterState
+            {
+                CurrentRarity = "SSR",
+                Level = 1,
+                Awaken = 1,
+                UnlockedPortraitStages = new HashSet<string> { "ps_char18_s1" },
+                PortraitStage = "ps_char18_s1"
+            };
+            var rating = new RatingPolicy(Rating.G, Rating.G);
+            var core = new GameCore(master, player, new SplitMix64Random(101UL), clock, rating);
+            var loc = LoadPackagedLocalization("zh-TW");
+            var audioDriver = new RecordingBattleAudioDriver();
+            var audio = new AudioService(audioDriver);
+            GameServices.Install(core, null, new AssetService(rating), rating, new NullPlatformService(), null, audio: audio, localization: loc);
+
+            try
+            {
+                GameObject runnerGo = Track(new GameObject("TestBattle_Result"));
+                BattleRunner runner = runnerGo.AddComponent<BattleRunner>();
+                BattlePageView pageView = runnerGo.AddComponent<BattlePageView>();
+                pageView.InitializeForTesting(runner);
+                pageView.SetLocalizationService(loc);
+
+                // 1. 模擬 3 星勝利並驗證結算星號與勝利語音/音效（測試記憶體副本移除波次並降低主堡血量與出兵費，使 SubmitBattle 重跑同步 3 星勝出）
+                master.Stages["st_1_01"].Waves.Clear();
+                master.Stages["st_1_01"].EnemyBaseHp = 50;
+                master.Stages["st_1_01"].Length = 900;
+                master.Characters["char18_sakura_miko"].Battle.Skill.ChargeSec = 0.1;
+                if (player.Team.Count == 0) player.Team.Add("char18_sakura_miko");
+                else player.Team[0] = "char18_sakura_miko";
+                Assert.IsTrue(runner.StartBattle("st_1_01"));
+                for (int i = 0; i < runner.Sim.SkillFullTicksOf(0); i++) runner.StepSim();
+                Assert.IsTrue(runner.Sim.IsSkillReady(0));
+                runner.TapSlot(0);
+                runner.StepSim();
+                pageView.Refresh();
+                Assert.AreEqual(BattleOutcome.Ongoing, runner.Sim.Outcome, "Positive control must precede the final tick.");
+                Assert.IsTrue(pageView.SkillCutInPanel.activeSelf, "Positive control: casting a skill shows the combat cut-in.");
+                while (runner.Sim.Outcome == BattleOutcome.Ongoing) runner.StepSim();
+                runner.Submit();
+                pageView.Refresh();
+
+                Assert.IsTrue(pageView.IsResultPanelOpen);
+                Assert.IsFalse(pageView.SkillCutInPanel.activeSelf, "The first result frame must clear the combat cut-in.");
+                StringAssert.Contains("★★★ (3)", pageView.GetResultText());
+                CollectionAssert.Contains(audioDriver.Keys, "voice:char18_sakura_miko/battle_win");
+                CollectionAssert.Contains(audioDriver.Keys, "se:se/battle_win");
+
+                // 2. 點擊「再戰一次 (ReplayBtn)」應重啟 st_1_01 並關閉結算面板
+                Button replayBtn = runnerGo.transform.Find("BattlePageCanvas/Result/ReplayBtn").GetComponent<Button>();
+                replayBtn.onClick.Invoke();
+                pageView.Refresh();
+                Assert.AreEqual("st_1_01", runner.StageId);
+                Assert.IsTrue(runner.IsRunning);
+                Assert.IsFalse(pageView.IsResultPanelOpen);
+
+                // 3. 模擬戰敗並點擊「返回 (LobbyBtn)」清理
+                var loseSetup = CreateTestSetup(length: 500);
+                loseSetup.Stage.Id = "st_1_01";
+                loseSetup.Stage.AllyBaseHp = 10;
+                loseSetup.EnemyTemplates["en_killer"] = new UnitTemplate { Id = "en_killer", Hp = 500, Atk = 50, RangeMilli = 600 * 1000, AttackIntervalTicks = 1 };
+                loseSetup.Stage.Waves.Add(new WaveDef { Enemy = "en_killer", AtSec = 0, Count = 1 });
+                var loseSim = new BattleSimulator(loseSetup);
+                runner.InitializeForTesting(loseSim, loseSetup);
+                while (loseSim.Outcome == BattleOutcome.Ongoing) runner.StepSim();
+                runner.Submit();
+                pageView.Refresh();
+
+                Assert.IsTrue(pageView.IsResultPanelOpen);
+                StringAssert.Contains("☆☆☆ (0)", pageView.GetResultText());
+                CollectionAssert.Contains(audioDriver.Keys, "se:se/battle_lose");
+
+                Button lobbyBtn = runnerGo.transform.Find("BattlePageCanvas/Result/LobbyBtn").GetComponent<Button>();
+                lobbyBtn.onClick.Invoke();
+                Assert.IsNull(runner.Sim);
+                Assert.IsFalse(pageView.IsResultPanelOpen);
+                Assert.Greater(audioDriver.VoiceStops, 0);
+            }
+            finally
+            {
+                GameServices.Clear();
+            }
+        }
+
+        [Test]
+        public void BattlePage_CombatEvents_SpawnFloatingTextsVfxAndHitCannonUpgradeAudio_AndCleanUpOnRetreat()
+        {
+            var audioDriver = new RecordingBattleAudioDriver();
+            var audio = new AudioService(audioDriver);
+            var rating = new RatingPolicy(Rating.G, Rating.G);
+            GameServices.Install(null, null, new AssetService(rating), rating, new NullPlatformService(), null, audio: audio);
+
+            try
+            {
+                var setup = CreateTestSetup(length: 600);
+                setup.Team.Add(new UnitTemplate
+                {
+                    Id = "char01_claire",
+                    Cost = 0,
+                    CooldownTicks = 1,
+                    Hp = 800,
+                    Atk = 120,
+                    RangeMilli = 300 * 1000,
+                    AttackIntervalTicks = 2,
+                    SpeedMilliPerTick = 50 * 1000
+                });
+                setup.EnemyTemplates["en_slime"] = new UnitTemplate
+                {
+                    Id = "en_slime",
+                    Hp = 300,
+                    Atk = 20,
+                    RangeMilli = 100 * 1000,
+                    AttackIntervalTicks = 5,
+                    SpeedMilliPerTick = 40 * 1000,
+                    Knockbacks = 2
+                };
+                setup.Stage.Waves.Add(new WaveDef { Enemy = "en_slime", AtSec = 0, Count = 1 });
+
+                var sim = new BattleSimulator(setup);
+                GameObject runnerGo = Track(new GameObject("TestBattle_CombatVfx"));
+                BattleRunner runner = runnerGo.AddComponent<BattleRunner>();
+                BattlePageView pageView = runnerGo.AddComponent<BattlePageView>();
+                runner.InitializeForTesting(sim, setup);
+                pageView.InitializeForTesting(runner);
+
+                runner.Deploy(0);
+                runner.UpgradeEnergy();
+                for (int i = 0; i < 12; i++)
+                {
+                    runner.StepSim();
+                    pageView.Refresh();
+                }
+
+                Assert.Greater(pageView.ActiveFloatingTextCount, 0, "命中事件應產生浮動傷害數字");
+                Assert.Greater(pageView.ActiveVfxBurstCount, 0, "戰鬥命中/出擊應產生 VFX 光環");
+                CollectionAssert.Contains(audioDriver.Keys, "se:se/battle_hit");
+                CollectionAssert.Contains(audioDriver.Keys, "se:se/battle_upgrade");
+
+                pageView.Retreat();
+                Assert.AreEqual(0, pageView.ActiveFloatingTextCount, "撤退後應隱藏所有浮動文字");
+                Assert.AreEqual(0, pageView.ActiveVfxBurstCount, "撤退後應隱藏所有 VFX 光環");
+            }
+            finally
+            {
+                GameServices.Clear();
+            }
         }
     }
 }

@@ -145,9 +145,10 @@ namespace Game.Unity.Audio
 
             // 搜尋 StreamingAssets/Audio/{category}/{key}.wav
             string cleanKey = key.Replace('\\', '/').TrimStart('/');
-            if (cleanKey.StartsWith("voice/", StringComparison.OrdinalIgnoreCase))
+            string categoryPrefix = category + "/";
+            if (cleanKey.StartsWith(categoryPrefix, StringComparison.OrdinalIgnoreCase))
             {
-                cleanKey = cleanKey.Substring("voice/".Length);
+                cleanKey = cleanKey.Substring(categoryPrefix.Length);
             }
 
             string baseDir = Path.Combine(Application.streamingAssetsPath, "Audio", category);

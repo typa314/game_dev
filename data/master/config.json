@@ -1,6 +1,8 @@
 {
   "masterDataVersion": 1,
   "gachaHistoryLimit": 200,
+  "featuredCostumes": ["cos_char04_christmas", "cos_char02_christmas", "cos_char06_christmas"],
+  "characterUnlockGemRewardByRarity": { "R": 50, "SR": 100, "SSR": 200, "UR": 300 },
   "growth": {
     "expCurveByRarity": {
       "N": { "base": 20, "exponent": 1.4 },
@@ -10,6 +12,7 @@
       "UR": { "base": 40, "exponent": 1.6 }
     },
     "statCurvePerLevelPct": { "curve_standard": 8, "curve_tank": 10 },
+    "skillPowerPerLevelPct": 2,
     "levelCapByAwaken": [20, 30, 40, 50, 60, 70],
     "awakenShardCost": [10, 20, 30, 40, 50],
     "awakenStatBonusPct": [0, 5, 10, 15, 20, 30],

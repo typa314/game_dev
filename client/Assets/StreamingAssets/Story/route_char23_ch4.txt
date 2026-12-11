@@ -1,0 +1,33 @@
+[node Start]
+command bg scene_lobby_default
+command show char23_maya_dancer
+command bgm bgm/battle_01
+command expr char23_maya_dancer angry
+command se se/battle_alert
+line route_char23_ch4_l01 Maya story.route_char23_ch4.01
+line route_char23_ch4_l02 Maya story.route_char23_ch4.02
+line route_char23_ch4_l03 Maya story.route_char23_ch4.03
+command expr char23_maya_dancer surprised
+line route_char23_ch4_l04 Maya story.route_char23_ch4.04
+line route_char23_ch4_l05 Maya story.route_char23_ch4.05
+line route_char23_ch4_l06 Maya story.route_char23_ch4.06
+option story.route_char23_ch4.opt_a -> route_char23_ch4_A
+option story.route_char23_ch4.opt_b -> route_char23_ch4_B
+
+[node route_char23_ch4_A]
+set route_char23_ch4_choice = 1
+command expr char23_maya_dancer smile
+command se se/battle_win
+line route_char23_ch4_a1 Maya story.route_char23_ch4.a1
+line route_char23_ch4_a2 Maya story.route_char23_ch4.a2
+command affection char23_maya_dancer 25
+end
+
+[node route_char23_ch4_B]
+set route_char23_ch4_choice = 2
+command expr char23_maya_dancer smile
+command se se/ui_click
+line route_char23_ch4_b1 Maya story.route_char23_ch4.b1
+line route_char23_ch4_b2 Maya story.route_char23_ch4.b2
+command affection char23_maya_dancer 15
+end

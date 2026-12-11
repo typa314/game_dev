@@ -1,6 +1,7 @@
 #if UNITY_2021_1_OR_NEWER
 using System;
 using System.Collections.Generic;
+using System.IO;
 using Game.Core.Persistence;
 using Game.Core.Story;
 using Game.Core.Story.MiniScript;
@@ -54,13 +55,34 @@ namespace Game.Unity.UI
             CurrentMode = mode;
             _storyPlayerView = playerView;
             _saveService = saveService ?? GameServices.StorySaves;
+            if (_storyPlayerView != null && _saveService != null) _storyPlayerView.SetSaveService(_saveService);
             _currentScript = script;
+            GameServices.Clearing -= OnServicesClearing;
+            if (GameServices.Core != null) GameServices.Clearing += OnServicesClearing;
             LastError = string.Empty;
 
             EnsureUIHierarchy();
             RefreshSlots();
             gameObject.SetActive(true);
+            _canvas.enabled = true;
+            _canvas.sortingOrder = 100;
+            if (GameServices.Navigator != null && !ReferenceEquals(GameServices.Navigator.CurrentScreen, this))
+                GameServices.Navigator.Push(this);
         }
+
+        private void OnServicesClearing()
+        {
+            GameServices.Clearing -= OnServicesClearing;
+            _storyPlayerView = null;
+            _saveService = null;
+            _currentScript = null;
+            LastError = string.Empty;
+            foreach (var detail in _slotDetailTexts) detail.SetUiText(string.Empty);
+            _statusText?.SetUiText(string.Empty);
+            gameObject.SetActive(false);
+        }
+
+        private void OnDestroy() { GameServices.Clearing -= OnServicesClearing; }
 
         public void Close()
         {
@@ -90,8 +112,18 @@ namespace Game.Unity.UI
             {
                 canvas = gameObject.AddComponent<Canvas>();
                 canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-                gameObject.AddComponent<CanvasScaler>();
+                var scaler = gameObject.AddComponent<CanvasScaler>();
+                scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+                scaler.referenceResolution = new Vector2(1920, 1080);
+                scaler.matchWidthOrHeight = 0.5f;
                 gameObject.AddComponent<GraphicRaycaster>();
+            }
+            else
+            {
+                var scaler = GetComponent<CanvasScaler>() ?? gameObject.AddComponent<CanvasScaler>();
+                scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+                scaler.referenceResolution = new Vector2(1920, 1080);
+                scaler.matchWidthOrHeight = 0.5f;
             }
             _canvas = canvas;
 
@@ -104,11 +136,11 @@ namespace Game.Unity.UI
             RectTransform maskRt = maskGo.GetComponent<RectTransform>();
             ProceduralUiKit.StretchFull(maskRt);
             Image maskImg = maskGo.AddComponent<Image>();
-            maskImg.color = new Color(0f, 0f, 0f, 0.75f);
+            maskImg.color = new Color(0.01f, 0.02f, 0.05f, 0.78f);
             Button maskBtn = maskGo.AddComponent<Button>();
             maskBtn.onClick.AddListener(Close);
 
-            // 2. 主彈窗面板 (中央 80% 區域)
+            // 2. 主彈窗面板 (中央 76% 區域)
             GameObject modalGo = ProceduralUiKit.CreateUiObject("ModalPanel", transform);
             _modalPanel = modalGo.GetComponent<RectTransform>();
             _modalPanel.anchorMin = new Vector2(0.12f, 0.08f);
@@ -117,26 +149,30 @@ namespace Game.Unity.UI
             _modalPanel.offsetMax = Vector2.zero;
 
             Image mImg = modalGo.AddComponent<Image>();
-            mImg.color = new Color(0.06f, 0.09f, 0.16f, 0.98f);
+            UiComponents.StyleSoftPanel(mImg, UiTheme.GoldHairline, 28, 0.96f);
 
             // 標題列
-            _titleText = CreateLabel(_modalPanel, "TitleText", "RECORD MANAGEMENT (存讀檔管理)", new Vector2(0.04f, 0.91f), new Vector2(0.70f, 0.98f), 20, new Color(0.95f, 0.85f, 0.35f), TextAnchor.MiddleLeft);
+            _titleText = CreateLabel(_modalPanel, "TitleText", "loc:ui.save.title", new Vector2(0.04f, 0.905f), new Vector2(0.70f, 0.98f), 26, UiTheme.GoldBright, TextAnchor.MiddleLeft);
+            _titleText.fontStyle = FontStyle.Bold;
+            ProceduralUiKit.AddTextShadow(_titleText);
 
             // 關閉按鈕
             GameObject cGo = ProceduralUiKit.CreateUiObject("CloseBtn", _modalPanel);
             RectTransform cRt = cGo.GetComponent<RectTransform>();
-            cRt.anchorMin = new Vector2(0.88f, 0.92f);
-            cRt.anchorMax = new Vector2(0.97f, 0.97f);
+            cRt.anchorMin = new Vector2(0.86f, 0.915f);
+            cRt.anchorMax = new Vector2(0.965f, 0.975f);
             cRt.offsetMin = Vector2.zero;
             cRt.offsetMax = Vector2.zero;
-            Image cImg = cGo.AddComponent<Image>();
-            cImg.color = new Color(0.7f, 0.2f, 0.2f, 0.95f);
+            cGo.AddComponent<Image>();
             _closeButton = cGo.AddComponent<Button>();
+            UiComponents.StyleBlade(_closeButton, UiTheme.BladeStyle.CrimsonDanger, 10);
             _closeButton.onClick.AddListener(Close);
-            CreateLabel(cRt, "Lbl", "關閉", Vector2.zero, Vector2.one, 14, Color.white, TextAnchor.MiddleCenter);
+            Text cLbl = CreateLabel(cRt, "Lbl", "loc:ui.common.close", Vector2.zero, Vector2.one, 17, UiTheme.IvoryText, TextAnchor.MiddleCenter);
+            cLbl.fontStyle = FontStyle.Bold;
+            ProceduralUiKit.AddTextShadow(cLbl);
 
             // 狀態列
-            _statusText = CreateLabel(_modalPanel, "StatusText", "", new Vector2(0.04f, 0.02f), new Vector2(0.96f, 0.06f), 13, new Color(0.8f, 0.8f, 0.8f), TextAnchor.MiddleLeft);
+            _statusText = CreateLabel(_modalPanel, "StatusText", "", new Vector2(0.04f, 0.02f), new Vector2(0.96f, 0.065f), 16, UiTheme.SlateSubtext, TextAnchor.MiddleLeft);
 
             // 槽位列表容器
             GameObject scrollGo = ProceduralUiKit.CreateUiObject("SlotsContainer", _modalPanel);
@@ -163,28 +199,37 @@ namespace Game.Unity.UI
                 slotRt.offsetMax = Vector2.zero;
 
                 Image slotBg = slotGo.AddComponent<Image>();
-                slotBg.color = new Color(0.12f, 0.16f, 0.24f, 0.9f);
+                UiComponents.StylePill(slotBg,
+                    new Color(0.10f, 0.15f, 0.26f, 0.86f),
+                    new Color(0.05f, 0.08f, 0.16f, 0.92f),
+                    new Color(0.45f, 0.84f, 1f, 0.42f), 68, 600, 1.6f);
 
                 // Slot ID 標籤
-                Text lbl = CreateLabel(slotRt, "SlotIdText", slotId.ToUpper(), new Vector2(0.02f, 0.1f), new Vector2(0.20f, 0.9f), 15, new Color(0.3f, 0.8f, 1f), TextAnchor.MiddleLeft);
+                Text lbl = CreateLabel(slotRt, "SlotIdText", slotId.ToUpper(), new Vector2(0.042f, 0.1f), new Vector2(0.20f, 0.9f), 18, UiTheme.ChampagneGold, TextAnchor.MiddleLeft);
+                lbl.fontStyle = FontStyle.Bold;
+                ProceduralUiKit.AddTextShadow(lbl);
+                lbl.SetLocalized("ui.save.slot", i + 1);
 
                 // Slot 詳細資訊
-                Text detail = CreateLabel(slotRt, "DetailText", "[ 空白槽位 EMPTY ]", new Vector2(0.22f, 0.1f), new Vector2(0.78f, 0.9f), 13, Color.white, TextAnchor.MiddleLeft);
+                Text detail = CreateLabel(slotRt, "DetailText", "loc:ui.save.empty", new Vector2(0.22f, 0.1f), new Vector2(0.78f, 0.9f), 16, UiTheme.IvoryText, TextAnchor.MiddleLeft);
+                ProceduralUiKit.AddTextShadow(detail);
 
                 // 操作按鈕
                 GameObject actGo = ProceduralUiKit.CreateUiObject("ActionBtn", slotRt);
                 RectTransform actRt = actGo.GetComponent<RectTransform>();
-                actRt.anchorMin = new Vector2(0.80f, 0.15f);
-                actRt.anchorMax = new Vector2(0.98f, 0.85f);
+                actRt.anchorMin = new Vector2(0.80f, 0.16f);
+                actRt.anchorMax = new Vector2(0.975f, 0.84f);
                 actRt.offsetMin = Vector2.zero;
                 actRt.offsetMax = Vector2.zero;
 
-                Image actImg = actGo.AddComponent<Image>();
-                actImg.color = new Color(0.2f, 0.5f, 0.8f, 0.95f);
+                actGo.AddComponent<Image>();
                 Button actBtn = actGo.AddComponent<Button>();
+                UiComponents.StyleBlade(actBtn, UiTheme.BladeStyle.TacticalCyan, 10);
                 actBtn.onClick.AddListener(() => OnClickSlotAction(slotId));
 
-                Text actTxt = CreateLabel(actRt, "Txt", "執行", Vector2.zero, Vector2.one, 14, Color.white, TextAnchor.MiddleCenter);
+                Text actTxt = CreateLabel(actRt, "Txt", "loc:ui.action.execute", Vector2.zero, Vector2.one, 17, Color.white, TextAnchor.MiddleCenter);
+                actTxt.fontStyle = FontStyle.Bold;
+                ProceduralUiKit.AddTextShadow(actTxt);
 
                 _slotItemObjects.Add(slotGo);
                 _slotLabelTexts.Add(lbl);
@@ -200,9 +245,7 @@ namespace Game.Unity.UI
 
             if (_titleText != null)
             {
-                _titleText.text = CurrentMode == ModalMode.Save
-                    ? "RECORD MANAGEMENT - SAVE (儲存進度)"
-                    : "RECORD MANAGEMENT - LOAD (讀取進度)";
+                _titleText.SetLocalized(CurrentMode == ModalMode.Save ? "ui.save.save_title" : "ui.save.load_title");
             }
 
             for (int i = 0; i < DefaultSlots.Length; i++)
@@ -212,20 +255,22 @@ namespace Game.Unity.UI
 
                 if (_slotActionButtonTexts[i] != null)
                 {
-                    _slotActionButtonTexts[i].text = CurrentMode == ModalMode.Save ? "儲存 (SAVE)" : "讀取 (LOAD)";
+                    _slotActionButtonTexts[i].SetLocalized(CurrentMode == ModalMode.Save ? "ui.save.save" : "ui.save.load");
                 }
 
                 if (_slotDetailTexts[i] != null)
                 {
                     if (slotData != null)
                     {
-                        string memoStr = !string.IsNullOrEmpty(slotData.Memo) ? $" [{slotData.Memo}]" : string.Empty;
-                        _slotDetailTexts[i].text = $"節點: {slotData.Node}{memoStr} | 存檔時間: {slotData.SavedAtUtc}";
+                        object memoStr = string.IsNullOrEmpty(slotData.Memo) ? (object)string.Empty
+                            : Game.Core.Localization.LocalizedTextBinding.Key("ui.save.memo_wrapper", slotData.Memo.StartsWith("loc:", StringComparison.Ordinal)
+                                ? Game.Core.Localization.LocalizedTextBinding.Key(slotData.Memo) : (object)slotData.Memo);
+                        _slotDetailTexts[i].SetLocalized("text.ui.save.detail", slotData.Node, memoStr, slotData.SavedAtUtc);
                         _slotDetailTexts[i].color = Color.white;
                     }
                     else
                     {
-                        _slotDetailTexts[i].text = "[ 空白槽位 EMPTY ]";
+                        _slotDetailTexts[i].SetUiText("loc:ui.save.empty");
                         _slotDetailTexts[i].color = new Color(0.6f, 0.6f, 0.6f);
                     }
                 }
@@ -236,7 +281,7 @@ namespace Game.Unity.UI
         {
             if (CurrentMode == ModalMode.Save)
             {
-                SaveToSlot(slotId, "手動存檔");
+                SaveToSlot(slotId, "loc:ui.save.memo_manual");
             }
             else
             {
@@ -263,11 +308,11 @@ namespace Game.Unity.UI
                 return false;
             }
 
-            var slot = _saveService.Save(slotId, runner, null, null, memo);
+            var slot = _saveService.Save(slotId, runner, staging: _storyPlayerView.CaptureStaging(), memo: memo, scriptId: _storyPlayerView.CurrentScriptId);
             if (slot != null)
             {
                 LastError = string.Empty;
-                if (_statusText != null) _statusText.text = $"成功儲存至槽位 {slotId}！";
+                if (_statusText != null) _statusText.SetLocalized("ui.save.saved", slotId);
                 RefreshSlots();
                 return true;
             }
@@ -292,8 +337,51 @@ namespace Game.Unity.UI
             if (slot == null)
             {
                 LastError = "slot_not_found";
-                if (_statusText != null) _statusText.text = $"槽位 {slotId} 為空白，無法讀取！";
+                if (_statusText != null) _statusText.SetLocalized("text.ui.save.slot_empty", slotId);
                 return false;
+            }
+
+            if (_storyPlayerView == null || (!string.IsNullOrEmpty(slot.ScriptId) && slot.ScriptId != _storyPlayerView.CurrentScriptId))
+            {
+                if (GameServices.Core == null)
+                {
+                    LastError = "game_not_ready";
+                    if (_statusText != null) _statusText.SetUiText("loc:ui.save.not_ready");
+                    return false;
+                }
+                if (string.IsNullOrEmpty(slot.ScriptId) || Path.GetFileName(slot.ScriptId) != slot.ScriptId)
+                {
+                    LastError = "saved_script_missing";
+                    if (_statusText != null) _statusText.SetUiText("loc:text.ui.save.no_script");
+                    return false;
+                }
+                try
+                {
+                    string fileName = slot.ScriptId.EndsWith(".txt", StringComparison.OrdinalIgnoreCase) ? slot.ScriptId : slot.ScriptId + ".txt";
+                    string scriptPath = Path.Combine(Application.streamingAssetsPath, "Story", fileName);
+                    var script = MiniScript.Parse(File.ReadAllText(scriptPath));
+                    var player = FindAnyObjectByType<StoryPlayerView>(FindObjectsInactive.Include);
+                    if (player == null) player = new GameObject("StoryPlayerUI").AddComponent<StoryPlayerView>();
+                    player.SetSaveService(_saveService);
+                    if (!player.LoadAndPlay(slot.ScriptId, script, GameServices.Core, false, resumeSlot: slot, navigate: false))
+                    {
+                        LastError = "load_apply_failed";
+                        if (_statusText != null) _statusText.SetUiText("loc:text.ui.save.invalid_position");
+                        return false;
+                    }
+                    Close();
+                    if (GameServices.Navigator != null && !ReferenceEquals(GameServices.Navigator.CurrentScreen, player))
+                        GameServices.Navigator.Push(player);
+                    else player.gameObject.SetActive(true);
+                    LastError = string.Empty;
+                    return true;
+                }
+                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is FormatException)
+                {
+                    LastError = "saved_script_unavailable";
+                    if (_statusText != null) _statusText.SetLocalized("text.ui.save.script_error", ex.Message);
+                    return false;
+                }
             }
 
             if (_storyPlayerView != null)
@@ -302,10 +390,9 @@ namespace Game.Unity.UI
                 IStoryRunner runner = _storyPlayerView.Presenter?.Runner;
                 if (runner != null && script != null)
                 {
-                    bool ok = _saveService.ApplyToRunner(slot, runner, script);
+                    bool ok = _storyPlayerView.RestoreSlot(slot, script, _saveService);
                     if (ok)
                     {
-                        _storyPlayerView.Presenter.Initialize();
                         LastError = string.Empty;
                         Close();
                         return true;
@@ -336,7 +423,7 @@ namespace Game.Unity.UI
             txt.fontSize = fontSize;
             txt.alignment = align;
             txt.color = color;
-            txt.text = text;
+            txt.SetUiText(text);
             return txt;
         }
     }

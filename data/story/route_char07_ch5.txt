@@ -1,0 +1,54 @@
+[node Start]
+command bg scene_lobby_default
+command show char07_kagura
+command bgm bgm/story_calm
+command expr char07_kagura shy
+command voice char07_kagura/tap_2
+line route_char07_ch5_l01 Kagura story.route_char07_ch5.01
+line route_char07_ch5_l02 Kagura story.route_char07_ch5.02
+line route_char07_ch5_l03 Kagura story.route_char07_ch5.03
+line route_char07_ch5_l04 Kagura story.route_char07_ch5.04
+line route_char07_ch5_l05 Kagura story.route_char07_ch5.05
+line route_char07_ch5_l06 Kagura story.route_char07_ch5.06
+command expr char07_kagura seduce
+option story.route_char07_ch5.opt_a -> route_char07_ch5_A
+option story.route_char07_ch5.opt_b -> route_char07_ch5_B
+
+[node route_char07_ch5_A]
+set route_char07_ch5_choice = 1
+command expr char07_kagura smile
+command se se/battle_win
+command cg cg_char07_kagura_r
+line route_char07_ch5_a1 Kagura story.route_char07_ch5.a1
+line route_char07_ch5_a2 Kagura story.route_char07_ch5.a2
+command affection char07_kagura 25
+command ending route_char07_good
+jump route_char07_ch5_R18
+
+[node route_char07_ch5_B]
+set route_char07_ch5_choice = 2
+command expr char07_kagura smile
+command se se/ui_click
+line route_char07_ch5_b1 Kagura story.route_char07_ch5.b1
+line route_char07_ch5_b2 Kagura story.route_char07_ch5.b2
+command affection char07_kagura 15
+command ending route_char07_normal
+end
+
+[node route_char07_ch5_R18 rating:R18 fallback:route_char07_ch5_Mild]
+command expr char07_kagura seduce
+command cg cg_char07_t3_01
+command voice char07_kagura/tap_1
+line route_char07_ch5_r18_1 Kagura story.route_char07_ch5.r18_01
+command expr char07_kagura shy
+line route_char07_ch5_r18_2 Kagura story.route_char07_ch5.r18_02
+end
+
+[node route_char07_ch5_Mild]
+command expr char07_kagura shy
+command cg cg_char07_kagura_r
+command voice char07_kagura/battle_win
+line route_char07_ch5_mild_1 Kagura story.route_char07_ch5.mild_01
+command expr char07_kagura smile
+line route_char07_ch5_mild_2 Kagura story.route_char07_ch5.mild_02
+end

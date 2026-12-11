@@ -63,6 +63,7 @@ namespace Game.Domain.Battle
     public sealed class BattleUnit
     {
         public int Uid;
+        public int Slot = -1;          // 所屬我方編隊格位（敵方或未指定為 -1）
         public Side Side;
         public UnitTemplate T;
         public long X;                 // milli-unit；我方據點在 0，敵方據點在 Length*1000
@@ -92,12 +93,15 @@ namespace Game.Domain.Battle
         public BattleCommand(int tick, CommandType type, int slot) { Tick = tick; Type = type; Slot = slot; }
     }
 
+    public enum BattleEffect { None, Heal, AttackUp, Slow, Poison, Burn, Stun }
+
     public enum BattleEventType { Deploy, Spawn, Hit, BaseHit, Knockback, Death, Cannon, EnergyUp, SkillCast, Heal, StatusApply, BaseShockwave, BaseImmune }
 
     /// <summary>給表現層（BattleView）播放動畫、特效用的事件；模擬本身不依賴它。</summary>
     public struct BattleEvent
     {
         public BattleEventType Type;
+        public BattleEffect Effect;
         public int Uid;
         public Side Side;
         public long X;
@@ -108,6 +112,7 @@ namespace Game.Domain.Battle
     {
         public StageDef Stage;
         public BattleRules Rules;
+        public bool DeployTeamAtStart;
         /// <summary>編隊（最多 10 格，可以有 null）。</summary>
         public List<UnitTemplate> Team = new List<UnitTemplate>();
         public Dictionary<string, UnitTemplate> EnemyTemplates = new Dictionary<string, UnitTemplate>();

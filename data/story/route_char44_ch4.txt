@@ -1,0 +1,33 @@
+[node Start]
+command bg scene_lobby_default
+command show char44_fiona_blacksmith
+command bgm bgm/battle_01
+command expr char44_fiona_blacksmith angry
+command se se/battle_alert
+line route_char44_ch4_l01 Fiona story.route_char44_ch4.01
+line route_char44_ch4_l02 Fiona story.route_char44_ch4.02
+line route_char44_ch4_l03 Fiona story.route_char44_ch4.03
+command expr char44_fiona_blacksmith surprised
+line route_char44_ch4_l04 Fiona story.route_char44_ch4.04
+line route_char44_ch4_l05 Fiona story.route_char44_ch4.05
+line route_char44_ch4_l06 Fiona story.route_char44_ch4.06
+option story.route_char44_ch4.opt_a -> route_char44_ch4_A
+option story.route_char44_ch4.opt_b -> route_char44_ch4_B
+
+[node route_char44_ch4_A]
+set route_char44_ch4_choice = 1
+command expr char44_fiona_blacksmith smile
+command se se/battle_win
+line route_char44_ch4_a1 Fiona story.route_char44_ch4.a1
+line route_char44_ch4_a2 Fiona story.route_char44_ch4.a2
+command affection char44_fiona_blacksmith 25
+end
+
+[node route_char44_ch4_B]
+set route_char44_ch4_choice = 2
+command expr char44_fiona_blacksmith smile
+command se se/ui_click
+line route_char44_ch4_b1 Fiona story.route_char44_ch4.b1
+line route_char44_ch4_b2 Fiona story.route_char44_ch4.b2
+command affection char44_fiona_blacksmith 15
+end

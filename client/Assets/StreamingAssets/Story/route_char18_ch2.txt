@@ -1,0 +1,33 @@
+[node Start]
+command bg scene_lobby_default
+command show char18_sakura_miko
+command bgm bgm/cafe
+command expr char18_sakura_miko smile
+command voice char18_sakura_miko/idle
+line route_char18_ch2_l01 Sakura story.route_char18_ch2.01
+line route_char18_ch2_l02 Sakura story.route_char18_ch2.02
+line route_char18_ch2_l03 Sakura story.route_char18_ch2.03
+line route_char18_ch2_l04 Sakura story.route_char18_ch2.04
+line route_char18_ch2_l05 Sakura story.route_char18_ch2.05
+line route_char18_ch2_l06 Sakura story.route_char18_ch2.06
+command expr char18_sakura_miko surprised
+option story.route_char18_ch2.opt_a -> route_char18_ch2_A
+option story.route_char18_ch2.opt_b -> route_char18_ch2_B
+
+[node route_char18_ch2_A]
+set route_char18_ch2_choice = 1
+command expr char18_sakura_miko shy
+command se se/ui_click
+line route_char18_ch2_a1 Sakura story.route_char18_ch2.a1
+line route_char18_ch2_a2 Sakura story.route_char18_ch2.a2
+command affection char18_sakura_miko 25
+end
+
+[node route_char18_ch2_B]
+set route_char18_ch2_choice = 2
+command expr char18_sakura_miko smile
+command se se/ui_click
+line route_char18_ch2_b1 Sakura story.route_char18_ch2.b1
+line route_char18_ch2_b2 Sakura story.route_char18_ch2.b2
+command affection char18_sakura_miko 15
+end

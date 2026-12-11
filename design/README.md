@@ -30,6 +30,8 @@ Steam PC 平台的「類貓咪大戰爭」推線塔防，加上角色收集（�
 | 18 | [角色生圖 Seed 追蹤與執行紀錄](18_image_generation_seed_tracking.md) | 角色基準 seed 與生圖參數追溯規範 |
 | 19 | [架構優化與 M1 垂直切片實作藍圖](19_optimization_and_m1_implementation_plan.md) | 架構診斷 (`ARCH-01`～`07`) 與 Gemini 3.8 八階段實作計畫 (`OPT-1`～`OPT-8`) |
 
+| 24 | [UI 設計修改工作計畫](24_ui_design_revision_plan.md) | 封裝基準、首戰流程、角色與劇情操作、19 張實作及驗收工單 |
+
 ## 需要使用者決定的事項
 | # | 決策 | 建議 | 影響 |
 |---|---|---|---|

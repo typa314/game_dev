@@ -12,6 +12,7 @@ namespace Game.Core.Assets
         public Rating Rating { get; set; } = Rating.G;
         public string Status { get; set; } = "placeholder"; // placeholder, draft, final
         public string Note { get; set; }
+        public bool IsPlaceholder => string.Equals(Status, "placeholder", StringComparison.OrdinalIgnoreCase);
     }
 
     public sealed class AssetResolution
@@ -29,6 +30,16 @@ namespace Game.Core.Assets
             new Dictionary<string, AssetManifestEntry>(StringComparer.Ordinal);
 
         public IReadOnlyDictionary<string, AssetManifestEntry> Entries => _entries;
+
+        public bool TryGet(string key, out AssetManifestEntry entry)
+        {
+            if (string.IsNullOrEmpty(key))
+            {
+                entry = null;
+                return false;
+            }
+            return _entries.TryGetValue(key, out entry);
+        }
 
         public void LoadFromFile(string filePath)
         {

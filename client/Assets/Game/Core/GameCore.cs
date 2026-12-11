@@ -20,6 +20,7 @@ namespace Game.Core
     {
         public GachaDraw Draw;
         public bool IsNew;
+        public int UnlockGemReward;
         public List<ItemStack> Converted = new List<ItemStack>();   // 重複角色轉換成的道具
     }
 
@@ -127,6 +128,7 @@ namespace Game.Core
                 Player.Gallery.Add(baseCg);
             }
             _achievements.Reevaluate();
+            RefreshCostumeUnlocks();
         }
 
         public ConditionContext Context { get { return _ctx; } }
@@ -161,6 +163,16 @@ namespace Game.Core
                 {
                     entry.IsNew = true;
                     ObtainCharacter(d.Char, "gacha", d.Rarity);
+                    entry.UnlockGemReward = GetCharacterUnlockGemReward(d.Char);
+                    if (entry.UnlockGemReward > 0)
+                    {
+                        Player.AddItem("gem", entry.UnlockGemReward);
+                        Bus.Publish(new DomainEvent(Ev.ItemGiven)
+                            .With("item", "gem")
+                            .With("n", entry.UnlockGemReward)
+                            .With("reason", "character_unlock")
+                            .With("char", d.Char));
+                    }
                 }
                 else
                 {
@@ -188,6 +200,16 @@ namespace Game.Core
             if (Player.Gacha.History.Count > limit) Player.Gacha.History.RemoveRange(0, Player.Gacha.History.Count - limit);
             Bus.Publish(new DomainEvent(Ev.GachaPulled).With("banner", b.Id).With("count", count));
             return Result<List<GachaResultEntry>>.Success(results);
+        }
+
+        public int GetCharacterUnlockGemReward(string charId)
+        {
+            CharacterDef def = Master?.Characters?.GetOrNull(charId);
+            Dictionary<string, int> rewards = Master?.Config?.CharacterUnlockGemRewardByRarity;
+            int amount;
+            return def != null && !string.IsNullOrEmpty(def.Rarity) && rewards != null && rewards.TryGetValue(def.Rarity, out amount)
+                ? Math.Max(0, amount)
+                : 0;
         }
 
         private ItemStack ConvertDuplicate(string charId, CharacterState s)
@@ -341,7 +363,7 @@ namespace Game.Core
             if (s.Tier < 5)
             {
                 s.Tier++;
-                s.Awaken = Math.Min(s.Tier, Growth.MaxAwaken);
+                s.Awaken = Math.Max(s.Awaken, Math.Min(s.Tier, Growth.MaxAwaken));
                 Bus.Publish(new DomainEvent(Ev.CharacterTierAdvanced)
                     .With("char", charId)
                     .With("rarity", s.CurrentRarity)
@@ -400,6 +422,26 @@ namespace Game.Core
             s.PortraitStage = stageId;
             Dirty = true;
             return Result.Success();
+        }
+
+        public void SetRatingOptIn(Rating rating, string ageConfirmedAtUtc = null)
+        {
+            if (Player?.Profile != null)
+            {
+                Player.Profile.RatingOptIn = rating;
+                if (!string.IsNullOrEmpty(ageConfirmedAtUtc))
+                {
+                    Player.Profile.AgeConfirmedAtUtc = ageConfirmedAtUtc;
+                }
+            }
+            if (Rating != null)
+            {
+                Rating.PlayerMax = rating;
+            }
+            Dirty = true;
+            Bus.Publish(new DomainEvent(Ev.RatingChanged)
+                .With("playerMax", rating)
+                .With("effective", Rating != null ? Rating.Effective : rating));
         }
 
         public Result AddAffection(string charId, int delta)
@@ -486,6 +528,7 @@ namespace Game.Core
                 CostumeDef c = Master.Costumes.GetOrNull(costumeId);
                 if (c == null || c.Character != charId) return Result.Fail("costume_not_found");
                 if (!Player.Costumes.Contains(costumeId)) return Result.Fail("costume_locked");
+                if (c.CollectionOnly) return Result.Fail("costume_art_unavailable");
                 if (!Rating.Allows(c.Rating)) return Result.Fail("rating_not_allowed");
                 if (c.RequiresPortraitStage != null && !s.UnlockedPortraitStages.Contains(c.RequiresPortraitStage))
                     return Result.Fail("portrait_stage_required");
@@ -510,21 +553,34 @@ namespace Game.Core
             return Result.Success();
         }
 
+        public CostumeDef GetAvailableCostumeBackground(string costumeId)
+        {
+            if (string.IsNullOrEmpty(costumeId) || !Player.Costumes.Contains(costumeId)) return null;
+            var costume = Master.Costumes.GetOrNull(costumeId);
+            if (costume == null || costume.CollectionOnly || !Rating.Allows(costume.Rating)
+                || string.IsNullOrEmpty(costume.Art?.Stand)) return null;
+            var character = Player.Char(costume.Character);
+            if (character == null || (costume.RequiresPortraitStage != null
+                && !character.UnlockedPortraitStages.Contains(costume.RequiresPortraitStage))) return null;
+            return costume;
+        }
+
+        public Result SetLobbyCostumeBackground(string costumeId)
+        {
+            if (costumeId != null && GetAvailableCostumeBackground(costumeId) == null)
+                return Result.Fail("costume_background_unavailable");
+            if (Player.Lobby?.BackgroundCostume == costumeId) return Result.Success();
+            Player.Lobby ??= new LobbyState();
+            Player.Lobby.BackgroundCostume = costumeId;
+            Dirty = true;
+            Bus.Publish(new DomainEvent(Ev.LobbyBackgroundChanged).With("costume", costumeId));
+            return Result.Success();
+        }
+
         /// <summary>依解鎖條件檢查服裝與場景（例如通關、成就之後）。回傳新取得的 ID。</summary>
         public List<string> RefreshUnlocks()
         {
-            var newly = new List<string>();
-            foreach (CostumeDef c in Master.Costumes.Values.OrderBy(x => x.Id, StringComparer.Ordinal))
-            {
-                if (c.Unlock == null || Player.Costumes.Contains(c.Id) || Player.Char(c.Character) == null) continue;
-                _ctx.SelfChar = c.Character;
-                bool ok = ConditionEvaluator.Evaluate(c.Unlock, _ctx);
-                _ctx.SelfChar = null;
-                if (!ok) continue;
-                Player.Costumes.Add(c.Id);
-                newly.Add(c.Id);
-                Bus.Publish(new DomainEvent(Ev.CostumeUnlocked).With("costume", c.Id).With("char", c.Character));
-            }
+            var newly = RefreshCostumeUnlocks();
             foreach (SceneDef s in Master.Scenes.Values.OrderBy(x => x.Id, StringComparer.Ordinal))
             {
                 if (s.Unlock == null || Player.Scenes.Contains(s.Id) || !ConditionEvaluator.Evaluate(s.Unlock, _ctx)) continue;
@@ -538,6 +594,28 @@ namespace Game.Core
                 newly.Add(sp.Id);
             }
             if (newly.Count > 0) Dirty = true;
+            return newly;
+        }
+
+        public List<string> RefreshCostumeUnlocks(string charId = null)
+        {
+            var newly = new List<string>();
+            foreach (CostumeDef c in Master.Costumes.Values.OrderBy(x => x.Id, StringComparer.Ordinal))
+            {
+                if (charId != null && c.Character != charId) continue;
+                if (c.Unlock == null || Player.Costumes.Contains(c.Id) || Player.Char(c.Character) == null) continue;
+                string previous = _ctx.SelfChar;
+                try
+                {
+                    _ctx.SelfChar = c.Character;
+                    if (!ConditionEvaluator.Evaluate(c.Unlock, _ctx)) continue;
+                }
+                finally { _ctx.SelfChar = previous; }
+                if (!Player.Costumes.Add(c.Id)) continue;
+                newly.Add(c.Id);
+                Dirty = true;
+                Bus.Publish(new DomainEvent(Ev.CostumeUnlocked).With("costume", c.Id).With("char", c.Character));
+            }
             return newly;
         }
 
@@ -562,6 +640,7 @@ namespace Game.Core
             {
                 Stage = st,
                 Rules = rules,
+                DeployTeamAtStart = true,
                 Seed = seed,
                 AllyBaseLevel = baseLv,
                 AllyBaseHpOverride = baseHp,
@@ -569,10 +648,11 @@ namespace Game.Core
             foreach (string c in team)
             {
                 CharacterDef def = c != null ? Master.Characters.GetOrNull(c) : null;
-                CharacterState s = Player.Char(c);
-                if (def == null || s == null) { setup.Team.Add(null); continue; }
-                ComputedStats cs = Growth.ComputeStats(def, s, Master.PortraitStages.GetOrNull(s.PortraitStage));
-                setup.Team.Add(UnitTemplate.From(c, "normal", def.Battle, cs.Hp, cs.Atk, rules.TicksPerSecond));
+                ComputedStats cs = GetCharacterCombatStats(c);
+                if (cs == null) { setup.Team.Add(null); continue; }
+                UnitTemplate template = UnitTemplate.From(c, "normal", def.Battle, cs.Hp, cs.Atk, rules.TicksPerSecond);
+                template.Skill = cs.Skill;
+                setup.Team.Add(template);
             }
             foreach (WaveDef w in st.Waves)
             {
@@ -590,6 +670,25 @@ namespace Game.Core
                     e.ScaleCategory ?? "normal");
             }
             return setup;
+        }
+
+        public ComputedStats GetCharacterCombatStats(string charId)
+        {
+            CharacterDef def = Master.Characters.GetOrNull(charId);
+            CharacterState state = Player.Char(charId);
+            if (def?.Battle == null || state == null) return null;
+
+            var bonus = new StatBonus();
+            foreach (string id in Player.Costumes)
+            {
+                if (id == def.DefaultCostume) continue;
+                CostumeDef costume = Master.Costumes.GetOrNull(id);
+                if (costume?.Character != charId || costume.PermanentBonus == null) continue;
+                bonus.HpPct += costume.PermanentBonus.HpPct;
+                bonus.AtkPct += costume.PermanentBonus.AtkPct;
+                bonus.SkillPct += costume.PermanentBonus.SkillPct;
+            }
+            return Growth.ComputeStats(def, state, Master.PortraitStages.GetOrNull(state.PortraitStage), bonus);
         }
 
         /// <summary>
@@ -768,7 +867,7 @@ namespace Game.Core
 
         public void UnlockCg(string cgId)
         {
-            if (string.IsNullOrWhiteSpace(cgId)) return;
+            if (string.IsNullOrWhiteSpace(cgId) || Gallery.GalleryService.IsPurchaseOnly(cgId)) return;
             if (Player.Gallery.Add(cgId))
             {
                 Dirty = true;

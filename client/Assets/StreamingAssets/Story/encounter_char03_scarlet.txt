@@ -1,0 +1,31 @@
+[node Start]
+command bg scene_cafe
+command bgm bgm/cafe
+command show char03_scarlet
+command expr char03_scarlet smile
+command voice char03_scarlet/greeting
+line enc_char03_l01 Scarlet story.enc_char03.01
+jump EncChoice_char03
+
+[node EncChoice_char03]
+command expr char03_scarlet seduce
+line enc_char03_l02 Scarlet story.enc_char03.02
+option story.enc_char03.opt_a -> EncOptA_char03
+option story.enc_char03.opt_b -> EncOptB_char03
+
+[node EncOptA_char03]
+command expr char03_scarlet shy
+command se se/ui_confirm
+command voice char03_scarlet/tap_1
+command cg cg_char03_scarlet_sr
+line enc_char03_a1 Scarlet story.enc_char03.a1
+command affection char03_scarlet 35
+end
+
+[node EncOptB_char03]
+command expr char03_scarlet smile
+command se se/ui_confirm
+command voice char03_scarlet/tap_2
+line enc_char03_b1 Scarlet story.enc_char03.b1
+command give exp_m 2
+end

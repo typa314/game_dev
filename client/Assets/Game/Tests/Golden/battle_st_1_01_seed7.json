@@ -7,253 +7,168 @@
   ],
   "Commands": [
     {
-      "Tick": 38,
-      "Type": 0,
-      "Slot": 1
-    },
-    {
-      "Tick": 83,
-      "Type": 0,
-      "Slot": 1
-    },
-    {
-      "Tick": 125,
-      "Type": 0,
+      "Tick": 420,
+      "Type": 3,
       "Slot": 0
     },
     {
-      "Tick": 163,
-      "Type": 0,
+      "Tick": 450,
+      "Type": 3,
       "Slot": 1
     },
     {
-      "Tick": 208,
-      "Type": 0,
-      "Slot": 1
-    },
-    {
-      "Tick": 250,
-      "Type": 0,
+      "Tick": 840,
+      "Type": 3,
       "Slot": 0
     },
     {
-      "Tick": 288,
-      "Type": 0,
+      "Tick": 900,
+      "Type": 3,
       "Slot": 1
     },
     {
-      "Tick": 333,
-      "Type": 0,
-      "Slot": 1
-    },
-    {
-      "Tick": 375,
-      "Type": 0,
+      "Tick": 1260,
+      "Type": 3,
       "Slot": 0
     },
     {
-      "Tick": 413,
-      "Type": 0,
+      "Tick": 1350,
+      "Type": 3,
       "Slot": 1
     },
     {
-      "Tick": 458,
-      "Type": 0,
-      "Slot": 1
-    },
-    {
-      "Tick": 500,
-      "Type": 0,
+      "Tick": 1680,
+      "Type": 3,
       "Slot": 0
     },
     {
-      "Tick": 538,
-      "Type": 0,
+      "Tick": 1800,
+      "Type": 3,
       "Slot": 1
     },
     {
-      "Tick": 583,
-      "Type": 0,
-      "Slot": 1
-    },
-    {
-      "Tick": 625,
-      "Type": 0,
+      "Tick": 2100,
+      "Type": 3,
       "Slot": 0
     },
     {
-      "Tick": 663,
-      "Type": 0,
+      "Tick": 2250,
+      "Type": 3,
       "Slot": 1
     },
     {
-      "Tick": 708,
-      "Type": 0,
-      "Slot": 1
-    },
-    {
-      "Tick": 750,
-      "Type": 0,
+      "Tick": 2520,
+      "Type": 3,
       "Slot": 0
     },
     {
-      "Tick": 788,
-      "Type": 0,
+      "Tick": 2700,
+      "Type": 3,
       "Slot": 1
     },
     {
-      "Tick": 833,
-      "Type": 0,
-      "Slot": 1
-    },
-    {
-      "Tick": 875,
-      "Type": 0,
+      "Tick": 2940,
+      "Type": 3,
       "Slot": 0
     },
     {
-      "Tick": 913,
-      "Type": 0,
+      "Tick": 3150,
+      "Type": 3,
       "Slot": 1
     },
     {
-      "Tick": 958,
-      "Type": 0,
-      "Slot": 1
-    },
-    {
-      "Tick": 1000,
-      "Type": 0,
+      "Tick": 3360,
+      "Type": 3,
       "Slot": 0
     },
     {
-      "Tick": 1038,
-      "Type": 0,
+      "Tick": 3600,
+      "Type": 3,
       "Slot": 1
     },
     {
-      "Tick": 1083,
-      "Type": 0,
-      "Slot": 1
-    },
-    {
-      "Tick": 1125,
-      "Type": 0,
+      "Tick": 3780,
+      "Type": 3,
       "Slot": 0
     },
     {
-      "Tick": 1163,
-      "Type": 0,
+      "Tick": 4050,
+      "Type": 3,
       "Slot": 1
     },
     {
-      "Tick": 1208,
-      "Type": 0,
-      "Slot": 1
-    },
-    {
-      "Tick": 1250,
-      "Type": 0,
+      "Tick": 4200,
+      "Type": 3,
       "Slot": 0
     },
     {
-      "Tick": 1288,
-      "Type": 0,
+      "Tick": 4500,
+      "Type": 3,
       "Slot": 1
     },
     {
-      "Tick": 1333,
-      "Type": 0,
-      "Slot": 1
-    },
-    {
-      "Tick": 1375,
-      "Type": 0,
+      "Tick": 4620,
+      "Type": 3,
       "Slot": 0
     },
     {
-      "Tick": 1413,
-      "Type": 0,
+      "Tick": 4950,
+      "Type": 3,
       "Slot": 1
     },
     {
-      "Tick": 1458,
-      "Type": 0,
-      "Slot": 1
-    },
-    {
-      "Tick": 1500,
-      "Type": 0,
+      "Tick": 5040,
+      "Type": 3,
       "Slot": 0
     },
     {
-      "Tick": 1538,
-      "Type": 0,
+      "Tick": 5400,
+      "Type": 3,
       "Slot": 1
     },
     {
-      "Tick": 1583,
-      "Type": 0,
-      "Slot": 1
-    },
-    {
-      "Tick": 1625,
-      "Type": 0,
+      "Tick": 5460,
+      "Type": 3,
       "Slot": 0
     },
     {
-      "Tick": 1663,
-      "Type": 0,
+      "Tick": 5850,
+      "Type": 3,
       "Slot": 1
     },
     {
-      "Tick": 1708,
-      "Type": 0,
-      "Slot": 1
-    },
-    {
-      "Tick": 1750,
-      "Type": 0,
+      "Tick": 5880,
+      "Type": 3,
       "Slot": 0
     },
     {
-      "Tick": 1788,
-      "Type": 0,
-      "Slot": 1
-    },
-    {
-      "Tick": 1833,
-      "Type": 0,
-      "Slot": 1
-    },
-    {
-      "Tick": 1875,
-      "Type": 0,
+      "Tick": 6300,
+      "Type": 3,
       "Slot": 0
     },
     {
-      "Tick": 1913,
-      "Type": 0,
+      "Tick": 6300,
+      "Type": 3,
       "Slot": 1
     },
     {
-      "Tick": 1958,
-      "Type": 0,
-      "Slot": 1
-    },
-    {
-      "Tick": 2000,
-      "Type": 0,
+      "Tick": 6720,
+      "Type": 3,
       "Slot": 0
     },
     {
-      "Tick": 2038,
-      "Type": 0,
+      "Tick": 6750,
+      "Type": 3,
       "Slot": 1
     },
     {
-      "Tick": 2083,
-      "Type": 0,
+      "Tick": 7140,
+      "Type": 3,
+      "Slot": 0
+    },
+    {
+      "Tick": 7200,
+      "Type": 3,
       "Slot": 1
     }
   ],

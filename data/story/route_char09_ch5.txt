@@ -1,0 +1,54 @@
+[node Start]
+command bg scene_lobby_default
+command show char09_chloe
+command bgm bgm/story_calm
+command expr char09_chloe seduce
+command voice char09_chloe/tap_2
+line route_char09_ch5_l01 Chloe story.route_char09_ch5.01
+line route_char09_ch5_l02 Chloe story.route_char09_ch5.02
+line route_char09_ch5_l03 Chloe story.route_char09_ch5.03
+line route_char09_ch5_l04 Chloe story.route_char09_ch5.04
+line route_char09_ch5_l05 Chloe story.route_char09_ch5.05
+line route_char09_ch5_l06 Chloe story.route_char09_ch5.06
+command expr char09_chloe shy
+option story.route_char09_ch5.opt_a -> route_char09_ch5_A
+option story.route_char09_ch5.opt_b -> route_char09_ch5_B
+
+[node route_char09_ch5_A]
+set route_char09_ch5_choice = 1
+command expr char09_chloe smile
+command se se/battle_win
+command cg cg_char09_chloe_r
+line route_char09_ch5_a1 Chloe story.route_char09_ch5.a1
+line route_char09_ch5_a2 Chloe story.route_char09_ch5.a2
+command affection char09_chloe 25
+command ending route_char09_good
+jump route_char09_ch5_R18
+
+[node route_char09_ch5_B]
+set route_char09_ch5_choice = 2
+command expr char09_chloe smile
+command se se/ui_click
+line route_char09_ch5_b1 Chloe story.route_char09_ch5.b1
+line route_char09_ch5_b2 Chloe story.route_char09_ch5.b2
+command affection char09_chloe 15
+command ending route_char09_normal
+end
+
+[node route_char09_ch5_R18 rating:R18 fallback:route_char09_ch5_Mild]
+command expr char09_chloe seduce
+command cg cg_char09_chloe_r
+command voice char09_chloe/tap_1
+line route_char09_ch5_r18_1 Chloe story.route_char09_ch5.r18_01
+command expr char09_chloe shy
+line route_char09_ch5_r18_2 Chloe story.route_char09_ch5.r18_02
+end
+
+[node route_char09_ch5_Mild]
+command expr char09_chloe shy
+command cg cg_char09_chloe_r
+command voice char09_chloe/battle_win
+line route_char09_ch5_mild_1 Chloe story.route_char09_ch5.mild_01
+command expr char09_chloe smile
+line route_char09_ch5_mild_2 Chloe story.route_char09_ch5.mild_02
+end

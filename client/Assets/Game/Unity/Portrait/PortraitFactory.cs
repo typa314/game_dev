@@ -55,7 +55,29 @@ namespace Game.Unity
                     }
                 }
 
+                if (modelPrefab == null && !string.IsNullOrEmpty(key))
+                {
+                    modelPrefab = Resources.Load<GameObject>("Content/" + key)
+                                  ?? Resources.Load<GameObject>("Live2D/" + key)
+                                  ?? Resources.Load<GameObject>($"Live2D/{key}/{key}");
+                }
+
 #if UNITY_EDITOR
+                if (modelPrefab == null && !string.IsNullOrEmpty(key))
+                {
+                    string[] formalPaths = new[]
+                    {
+                        $"Assets/Live2D/Models/{key}/{key}.prefab",
+                        $"Assets/Live2D/Models/{key}.prefab",
+                        $"Assets/Resources/Content/{key}.prefab"
+                    };
+                    for (int i = 0; i < formalPaths.Length; i++)
+                    {
+                        modelPrefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(formalPaths[i]);
+                        if (modelPrefab != null) break;
+                    }
+                }
+
                 if (modelPrefab == null && !string.IsNullOrEmpty(key))
                 {
                     string[] candidatePaths = new[]

@@ -1,23 +1,32 @@
 [node Start]
 command bg scene_lobby_default
 command show char01_claire
+command bgm bgm/story_calm
+command voice char01_claire/tap_1
 command expr char01_claire smile
 line l_r01_301 Claire commander_claire_ch3_start
 jump EveningEncounter
 
 [node EveningEncounter]
+command expr char01_claire seduce
 line l_r01_302 Claire commander_claire_ch3_confession
 option opt_embrace -> AdultIntimacyNode
 option opt_handhold -> FallbackGentleNode
 
 [node AdultIntimacyNode rating:R18 fallback:FallbackGentleNode]
 set route_char01_ch3_intimate = 1
+command expr char01_claire smile
+command se se/ui_confirm
+command cg cg_char01_t3_01
 line l_r01_303 Claire commander_claire_ch3_r18_dialogue
 command affection char01_claire 50
 end
 
 [node FallbackGentleNode]
 set route_char01_ch3_gentle = 1
+command expr char01_claire smile
+command se se/ui_click
+command cg cg_char01_claire_ssr
 line l_r01_304 Claire commander_claire_ch3_g_dialogue
 command affection char01_claire 35
 end

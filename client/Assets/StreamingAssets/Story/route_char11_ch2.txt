@@ -1,0 +1,32 @@
+[node Start]
+command bg scene_cafe
+command show char11_freya
+command bgm bgm/cafe
+command expr char11_freya smile
+line route_char11_ch2_l01 Freya story.route_char11_ch2.01
+line route_char11_ch2_l02 Freya story.route_char11_ch2.02
+line route_char11_ch2_l03 Freya story.route_char11_ch2.03
+command expr char11_freya shy
+line route_char11_ch2_l04 Freya story.route_char11_ch2.04
+line route_char11_ch2_l05 Freya story.route_char11_ch2.05
+line route_char11_ch2_l06 Freya story.route_char11_ch2.06
+option story.route_char11_ch2.opt_a -> route_char11_ch2_A
+option story.route_char11_ch2.opt_b -> route_char11_ch2_B
+
+[node route_char11_ch2_A]
+set route_char11_ch2_choice = 1
+command expr char11_freya smile
+command se se/ui_confirm
+line route_char11_ch2_a1 Freya story.route_char11_ch2.a1
+line route_char11_ch2_a2 Freya story.route_char11_ch2.a2
+command affection char11_freya 25
+end
+
+[node route_char11_ch2_B]
+set route_char11_ch2_choice = 2
+command expr char11_freya smile
+command se se/ui_click
+line route_char11_ch2_b1 Freya story.route_char11_ch2.b1
+line route_char11_ch2_b2 Freya story.route_char11_ch2.b2
+command affection char11_freya 15
+end

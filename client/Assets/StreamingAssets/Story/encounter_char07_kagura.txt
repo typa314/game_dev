@@ -1,0 +1,31 @@
+[node Start]
+command bg scene_lobby_default
+command bgm bgm/story_calm
+command show char07_kagura
+command expr char07_kagura neutral
+command voice char07_kagura/greeting
+line enc_char07_l01 Kagura story.enc_char07.01
+jump EncChoice_char07
+
+[node EncChoice_char07]
+command expr char07_kagura shy
+line enc_char07_l02 Kagura story.enc_char07.02
+option story.enc_char07.opt_a -> EncOptA_char07
+option story.enc_char07.opt_b -> EncOptB_char07
+
+[node EncOptA_char07]
+command expr char07_kagura smile
+command se se/ui_confirm
+command voice char07_kagura/tap_1
+command cg cg_char07_kagura_r
+line enc_char07_a1 Kagura story.enc_char07.a1
+command affection char07_kagura 35
+end
+
+[node EncOptB_char07]
+command expr char07_kagura smile
+command se se/ui_confirm
+command voice char07_kagura/tap_2
+line enc_char07_b1 Kagura story.enc_char07.b1
+command give exp_m 2
+end

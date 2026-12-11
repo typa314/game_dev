@@ -96,9 +96,9 @@ namespace Game.Tests
                 StartEnergy = 50000
             };
 
-            // 隊伍包含低冷卻、多角色陣容以快速補滿 50 單位
+            // 壓力測試使用 50 個不同角色 ID，維持原本 50 對 50 的負載。
             var team = new List<UnitTemplate>();
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; i < rules.MaxUnitsPerSide; i++)
             {
                 team.Add(new UnitTemplate
                 {

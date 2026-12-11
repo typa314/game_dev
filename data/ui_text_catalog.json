@@ -1,0 +1,1766 @@
+[
+  {
+    "index": 1,
+    "text": "◀ 返回大廳",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/AchievementView.cs",
+        "line": 111
+      },
+      {
+        "file": "client/Assets/Game/Unity/UI/CharacterRosterView.cs",
+        "line": 332
+      },
+      {
+        "file": "client/Assets/Game/Unity/UI/EncounterView.cs",
+        "line": 137
+      },
+      {
+        "file": "client/Assets/Game/Unity/UI/StageSelectView.cs",
+        "line": 795
+      },
+      {
+        "file": "client/Assets/Game/Unity/UI/StoryHubView.cs",
+        "line": 158
+      },
+      {
+        "file": "client/Assets/Game/Unity/UI/WardrobeView.cs",
+        "line": 270
+      }
+    ],
+    "key": "ui.action.back",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 2,
+    "text": "ACHIEVEMENTS // 戰役榮譽與成就",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/AchievementView.cs",
+        "line": 114
+      }
+    ],
+    "key": "ui.achievements.title",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 3,
+    "text": "★ 全部領取 (CLAIM ALL)",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/AchievementView.cs",
+        "line": 127
+      }
+    ],
+    "key": "ui.achievements.claim_all",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 4,
+    "text": "目前尚無成就資料",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/AchievementView.cs",
+        "line": 153
+      }
+    ],
+    "key": "ui.achievements.empty",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 5,
+    "text": "已領取",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/AchievementView.cs",
+        "line": 209
+      }
+    ],
+    "key": "ui.achievements.claimed",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 6,
+    "text": "★ 領取",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/AchievementView.cs",
+        "line": 216
+      }
+    ],
+    "key": "ui.achievements.claim",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 7,
+    "text": "進行中",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/AchievementView.cs",
+        "line": 222
+      }
+    ],
+    "key": "ui.achievements.progress",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 8,
+    "text": "NORMAL ATTACK",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/CharacterRosterView.cs",
+        "line": 235
+      }
+    ],
+    "key": "ui.roster.normal_attack",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 9,
+    "text": "Standard combat strike.",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/CharacterRosterView.cs",
+        "line": 236
+      }
+    ],
+    "key": "ui.roster.normal_desc",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 10,
+    "text": "AWAKEN: 尚未覺醒",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/CharacterRosterView.cs",
+        "line": 255
+      }
+    ],
+    "key": "ui.roster.not_awakened",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 11,
+    "text": "AFFECTION: 0 pts",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/CharacterRosterView.cs",
+        "line": 256
+      },
+      {
+        "file": "client/Assets/Game/Unity/UI/CharacterRosterView.cs",
+        "line": 384
+      }
+    ],
+    "key": "ui.roster.no_affection",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 12,
+    "text": "◆ 部隊名冊與角色養成 // CHARACTER ROSTER",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/CharacterRosterView.cs",
+        "line": 333
+      }
+    ],
+    "key": "ui.roster.title",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 13,
+    "text": "ROSTER LIST",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/CharacterRosterView.cs",
+        "line": 337
+      }
+    ],
+    "key": "ui.roster.list",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 14,
+    "text": "CLAIRE",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/CharacterRosterView.cs",
+        "line": 376
+      },
+      {
+        "file": "client/Assets/Game/Unity/UI/WardrobeView.cs",
+        "line": 312
+      }
+    ],
+    "key": null,
+    "removed_initial_sample": true
+  },
+  {
+    "index": 15,
+    "text": "★ SSR // CLASS",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/CharacterRosterView.cs",
+        "line": 377
+      }
+    ],
+    "key": null,
+    "removed_initial_sample": true
+  },
+  {
+    "index": 16,
+    "text": "AWAKEN: ★☆☆☆☆",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/CharacterRosterView.cs",
+        "line": 383
+      }
+    ],
+    "key": null,
+    "removed_initial_sample": true
+  },
+  {
+    "index": 17,
+    "text": "RANGE  150",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/CharacterRosterView.cs",
+        "line": 390
+      }
+    ],
+    "key": null,
+    "removed_initial_sample": true
+  },
+  {
+    "index": 18,
+    "text": "COST  200",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/CharacterRosterView.cs",
+        "line": 391
+      }
+    ],
+    "key": null,
+    "removed_initial_sample": true
+  },
+  {
+    "index": 19,
+    "text": "ROLE  ASSAULT",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/CharacterRosterView.cs",
+        "line": 392
+      }
+    ],
+    "key": null,
+    "removed_initial_sample": true
+  },
+  {
+    "index": 20,
+    "text": "★ SKILL",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/CharacterRosterView.cs",
+        "line": 396
+      }
+    ],
+    "key": null,
+    "removed_initial_sample": true
+  },
+  {
+    "index": 21,
+    "text": "Skill description text",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/CharacterRosterView.cs",
+        "line": 397
+      }
+    ],
+    "key": null,
+    "removed_initial_sample": true
+  },
+  {
+    "index": 22,
+    "text": "⬆️ 升級 (Level Up)",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/CharacterRosterView.cs",
+        "line": 400
+      }
+    ],
+    "key": "ui.roster.level_up",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 23,
+    "text": "⭐ 覺醒突破 (Awaken)",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/CharacterRosterView.cs",
+        "line": 401
+      }
+    ],
+    "key": "ui.roster.awaken",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 24,
+    "text": "👑 同卡進階 (Advance)",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/CharacterRosterView.cs",
+        "line": 402
+      }
+    ],
+    "key": "ui.roster.advance",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 25,
+    "text": "ENCOUNTER // 巧遇約會地圖",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/EncounterView.cs",
+        "line": 140
+      }
+    ],
+    "key": "ui.encounter.title",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 26,
+    "text": "⚡ 體力: 10 / 10",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/EncounterView.cs",
+        "line": 143
+      }
+    ],
+    "key": "ui.encounter.initial_stamina",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 27,
+    "text": "保底計數: 0",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/EncounterView.cs",
+        "line": 144
+      }
+    ],
+    "key": null,
+    "removed_initial_sample": true
+  },
+  {
+    "index": 28,
+    "text": "巧遇事件",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/EncounterView.cs",
+        "line": 164
+      }
+    ],
+    "key": "ui.encounter.event",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 29,
+    "text": "少女向你走來...",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/EncounterView.cs",
+        "line": 165
+      }
+    ],
+    "key": null,
+    "removed_initial_sample": true
+  },
+  {
+    "index": 30,
+    "text": "📖 觀看巧遇劇情 (ADV STORY)",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/EncounterView.cs",
+        "line": 178
+      }
+    ],
+    "key": "ui.encounter.play",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 31,
+    "text": "約會結算",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/EncounterView.cs",
+        "line": 207
+      }
+    ],
+    "key": "ui.encounter.result",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 32,
+    "text": "確定",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/EncounterView.cs",
+        "line": 220
+      }
+    ],
+    "key": "ui.action.confirm",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 33,
+    "text": "✦ 契約招募 // TACTICAL RECRUIT ✦",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/GachaView.cs",
+        "line": 308
+      },
+      {
+        "file": "client/Assets/Game/Unity/UI/GachaView.cs",
+        "line": 960
+      }
+    ],
+    "key": "ui.gacha.title",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 34,
+    "text": "※ 每次十連招募必定獲得 SR 或以上契約角色！若抽中最高階角色保底計數重置。",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/GachaView.cs",
+        "line": 336
+      },
+      {
+        "file": "client/Assets/Game/Unity/UI/GachaView.cs",
+        "line": 1157
+      }
+    ],
+    "key": "text.ui.gacha.guarantee_notice",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 35,
+    "text": "★★★ SSR PICKUP ★★★",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/GachaView.cs",
+        "line": 346
+      }
+    ],
+    "key": "ui.gacha.ssr_pickup",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 36,
+    "text": "「神代櫻花巫女・破魔祈願」 // 範圍輔助",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/GachaView.cs",
+        "line": 349
+      }
+    ],
+    "key": "ui.gacha.sakura_title",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 37,
+    "text": "★ 專屬大招【千本櫻神樂】：召喚櫻花結界淨化戰場並造成範圍傷害！",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/GachaView.cs",
+        "line": 350
+      }
+    ],
+    "key": "text.ui.gacha.sakura_skill",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 38,
+    "text": "★★★ UR ★★★",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/GachaView.cs",
+        "line": 364
+      }
+    ],
+    "key": "ui.gacha.ur",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 39,
+    "text": "克萊兒 // CLAIRE (UR)",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/GachaView.cs",
+        "line": 366
+      }
+    ],
+    "key": "ui.gacha.claire_ur",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 40,
+    "text": "「終焉女武神・全領域破滅降臨」",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/GachaView.cs",
+        "line": 367
+      }
+    ],
+    "key": "ui.gacha.claire_ur_title",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 41,
+    "text": "★ 全域特異解放：全屬性大幅躍進，支援全角色全階進階契約！",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/GachaView.cs",
+        "line": 368
+      }
+    ],
+    "key": "text.ui.gacha.ur_skill",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 42,
+    "text": "★★★ SSR ★★★",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/GachaView.cs",
+        "line": 372
+      },
+      {
+        "file": "client/Assets/Game/Unity/UI/GachaView.cs",
+        "line": 1063
+      },
+      {
+        "file": "client/Assets/Game/Unity/UI/GachaView.cs",
+        "line": 1363
+      }
+    ],
+    "key": "ui.gacha.ssr",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 43,
+    "text": "克萊兒 // CLAIRE (SSR)",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/GachaView.cs",
+        "line": 374
+      }
+    ],
+    "key": "ui.gacha.claire_ssr",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 44,
+    "text": "「神聖女武神・審判之刃」 // 遠程穿甲",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/GachaView.cs",
+        "line": 375
+      },
+      {
+        "file": "client/Assets/Game/Unity/UI/GachaView.cs",
+        "line": 1091
+      }
+    ],
+    "key": "ui.gacha.claire_title",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 45,
+    "text": "★ 專屬大招【女武神戰歌】：全體友軍攻擊力 +50%，持續 8 秒！",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/GachaView.cs",
+        "line": 376
+      },
+      {
+        "file": "client/Assets/Game/Unity/UI/GachaView.cs",
+        "line": 1104
+      }
+    ],
+    "key": "text.ui.gacha.claire_skill",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 46,
+    "text": "✦ NEW 契約成立 ✦",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/GachaView.cs",
+        "line": 683
+      }
+    ],
+    "key": "ui.gacha.new_contract",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 47,
+    "text": "NEW!",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/GachaView.cs",
+        "line": 703
+      },
+      {
+        "file": "client/Assets/Game/Unity/UI/GachaView.cs",
+        "line": 1424
+      }
+    ],
+    "key": "ui.gacha.new",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 48,
+    "text": "◆ 進階卡片 +1",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/GachaView.cs",
+        "line": 708
+      },
+      {
+        "file": "client/Assets/Game/Unity/UI/GachaView.cs",
+        "line": 1443
+      }
+    ],
+    "key": "ui.gacha.duplicate",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 49,
+    "text": "「暫無招募歷史紀錄，立即進行特異契約招募吧！」",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/GachaView.cs",
+        "line": 757
+      }
+    ],
+    "key": "ui.gacha.history_empty",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 50,
+    "text": "ACTIVE PROTOCOL: 常駐特異召喚 (STANDARD PROTOCOL)",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/GachaView.cs",
+        "line": 971
+      }
+    ],
+    "key": "text.ui.gacha.standard",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 51,
+    "text": "克萊兒 // CLAIRE",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/GachaView.cs",
+        "line": 1077
+      }
+    ],
+    "key": "ui.gacha.claire_name",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 52,
+    "text": "保底進度：0 / 100 抽  (距必得最高階角色還需 100 抽)",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/GachaView.cs",
+        "line": 1143
+      }
+    ],
+    "key": null,
+    "removed_initial_sample": true
+  },
+  {
+    "index": 53,
+    "text": "快速揭曉 (跳過動畫)",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/GachaView.cs",
+        "line": 1206
+      }
+    ],
+    "key": "ui.gacha.skip_animation",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 54,
+    "text": "單次契約招募",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/GachaView.cs",
+        "line": 1233
+      }
+    ],
+    "key": "ui.gacha.single",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 55,
+    "text": "✦ 150 寶石",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/GachaView.cs",
+        "line": 1246
+      }
+    ],
+    "key": null,
+    "removed_initial_sample": true
+  },
+  {
+    "index": 56,
+    "text": "十連特異契約",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/GachaView.cs",
+        "line": 1273
+      }
+    ],
+    "key": "ui.gacha.ten",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 57,
+    "text": "✦ 1,500 寶石 (必中 SR+)",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/GachaView.cs",
+        "line": 1286
+      }
+    ],
+    "key": null,
+    "removed_initial_sample": true
+  },
+  {
+    "index": 58,
+    "text": "⚡ 矩陣共鳴充能中... 準備開啟特異契約門扉！",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/GachaView.cs",
+        "line": 1322
+      }
+    ],
+    "key": "text.ui.gacha.charging",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 59,
+    "text": "克萊兒 // CHAR01_CLAIRE",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/GachaView.cs",
+        "line": 1376
+      }
+    ],
+    "key": null,
+    "removed_initial_sample": true
+  },
+  {
+    "index": 60,
+    "text": "ROLE: 遠程穿甲 // VALKYRIE LEADER",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/GachaView.cs",
+        "line": 1388
+      }
+    ],
+    "key": "ui.gacha.claire_role",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 61,
+    "text": "「我是克萊兒，從今刻起，將我的榮耀與利劍交付給您，指揮官。」",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/GachaView.cs",
+        "line": 1406
+      }
+    ],
+    "key": "text.ui.gacha.claire_quote",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 62,
+    "text": "[ 點擊畫面任意處繼續 // TAP ANYWHERE TO CONTINUE ]",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/GachaView.cs",
+        "line": 1456
+      }
+    ],
+    "key": "text.ui.gacha.continue",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 63,
+    "text": "✦ 特異招募結算報告 // RECRUIT REPORT ✦",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/GachaView.cs",
+        "line": 1478
+      }
+    ],
+    "key": "ui.gacha.report",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 64,
+    "text": "提示訊息",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/GachaView.cs",
+        "line": 1546
+      },
+      {
+        "file": "client/Assets/Game/Unity/UI/StageSelectView.cs",
+        "line": 1101
+      }
+    ],
+    "key": "ui.common.notice",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 65,
+    "text": "指揮官 (Commander) Lv.1",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/LobbyView.cs",
+        "line": 345
+      }
+    ],
+    "key": null,
+    "removed_initial_sample": true
+  },
+  {
+    "index": 66,
+    "text": "指揮官 (Commander)",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/LobbyView.cs",
+        "line": 359
+      },
+      {
+        "file": "client/Assets/Game/Unity/UI/LobbyView.cs",
+        "line": 1043
+      }
+    ],
+    "key": "ui.lobby.commander",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 67,
+    "text": "◈ 作戰指揮部 · 學院核心 (早晨)",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/LobbyView.cs",
+        "line": 852
+      }
+    ],
+    "key": "ui.lobby.initial_scene",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 68,
+    "text": "【看板娘立繪展示區】\n點擊互動聆聽語音",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/LobbyView.cs",
+        "line": 905
+      }
+    ],
+    "key": "ui.lobby.portrait_hint",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 69,
+    "text": "★ SSR 櫻 (Sakura) · 巫女",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/LobbyView.cs",
+        "line": 927
+      }
+    ],
+    "key": "ui.lobby.sakura_badge",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 70,
+    "text": "指揮官，歡迎回到作戰指揮部！\n各小隊整備完畢，隨時準備出擊！",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/LobbyView.cs",
+        "line": 956
+      }
+    ],
+    "key": "text.ui.lobby.welcome",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 71,
+    "text": "SAKURA // 櫻粉巫女",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/LobbyView.cs",
+        "line": 981
+      }
+    ],
+    "key": "ui.lobby.sakura_tag",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 72,
+    "text": "「指揮官，歡迎回到作戰指揮部！\n作戰前要先去神社祈福求個大吉嗎？櫻會一直守護您的！」",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/LobbyView.cs",
+        "line": 983
+      }
+    ],
+    "key": "text.ui.lobby.sakura_greeting",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 73,
+    "text": "LV.25 // UID: 10008892",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/LobbyView.cs",
+        "line": 1060
+      }
+    ],
+    "key": null,
+    "removed_initial_sample": true
+  },
+  {
+    "index": 74,
+    "text": "▶ 出擊 (BATTLE)",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/LobbyView.cs",
+        "line": 1134
+      }
+    ],
+    "key": "ui.lobby.sortie",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 75,
+    "text": "SORTIE // 01 學院正門",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/LobbyView.cs",
+        "line": 1149
+      }
+    ],
+    "key": "ui.lobby.first_stage",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 76,
+    "text": "歡迎回到作戰指揮部！",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/LobbyView.cs",
+        "line": 1173
+      }
+    ],
+    "key": "ui.lobby.welcome_toast",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 77,
+    "text": "UP! 特選",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/LobbyView.cs",
+        "line": 1386
+      }
+    ],
+    "key": "ui.gacha.pickup",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 78,
+    "text": "RECORD MANAGEMENT (存讀檔管理)",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/SaveLoadModalView.cs",
+        "line": 128
+      }
+    ],
+    "key": "ui.save.title",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 79,
+    "text": "關閉",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/SaveLoadModalView.cs",
+        "line": 141
+      },
+      {
+        "file": "client/Assets/Game/Unity/UI/SettingsModalView.cs",
+        "line": 158
+      },
+      {
+        "file": "client/Assets/Game/Unity/UI/StoryHubView.cs",
+        "line": 232
+      },
+      {
+        "file": "client/Assets/Game/Unity/UI/StoryHubView.cs",
+        "line": 264
+      },
+      {
+        "file": "client/Assets/Game/Unity/UI/StoryPlayerView.cs",
+        "line": 363
+      },
+      {
+        "file": "client/Assets/Game/Unity/UI/StoryPlayerView.cs",
+        "line": 395
+      }
+    ],
+    "key": "ui.common.close",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 80,
+    "text": "[ 空白槽位 EMPTY ]",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/SaveLoadModalView.cs",
+        "line": 177
+      },
+      {
+        "file": "client/Assets/Game/Unity/UI/SaveLoadModalView.cs",
+        "line": 233
+      }
+    ],
+    "key": "ui.save.empty",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 81,
+    "text": "執行",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/SaveLoadModalView.cs",
+        "line": 192
+      }
+    ],
+    "key": "ui.action.execute",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 82,
+    "text": "遊戲尚未完成啟動，無法讀檔。",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/SaveLoadModalView.cs",
+        "line": 309
+      }
+    ],
+    "key": "ui.save.not_ready",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 83,
+    "text": "此存檔未記錄劇本來源，請從原劇情內讀取。",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/SaveLoadModalView.cs",
+        "line": 315
+      }
+    ],
+    "key": "text.ui.save.no_script",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 84,
+    "text": "無法還原存檔位置，請選擇其他存檔。",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/SaveLoadModalView.cs",
+        "line": 329
+      }
+    ],
+    "key": "text.ui.save.invalid_position",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 85,
+    "text": "SYSTEM SETTINGS // 系統設定",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/SettingsModalView.cs",
+        "line": 145
+      }
+    ],
+    "key": "ui.settings.heading",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 86,
+    "text": "LANGUAGE // 語言設定",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/SettingsModalView.cs",
+        "line": 208
+      }
+    ],
+    "key": "ui.settings.language",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 87,
+    "text": "⚠️ 年齡確認 (Age Verification)",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/SettingsModalView.cs",
+        "line": 254
+      }
+    ],
+    "key": "ui.settings.age_title",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 88,
+    "text": "本遊戲切換至 R18 分級包含成人向演出內容。\n您是否已年滿 18 歲（或當地法定成年年齡）？",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/SettingsModalView.cs",
+        "line": 255
+      }
+    ],
+    "key": "text.ui.settings.age_notice",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 89,
+    "text": "我已滿 18 歲",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/SettingsModalView.cs",
+        "line": 268
+      }
+    ],
+    "key": "ui.settings.age_yes",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 90,
+    "text": "未滿 18 歲 (返回)",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/SettingsModalView.cs",
+        "line": 281
+      }
+    ],
+    "key": "ui.settings.age_no",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 91,
+    "text": "🔒 尚未解鎖 (需通關前置戰役)",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/StageSelectView.cs",
+        "line": 421
+      }
+    ],
+    "key": "ui.stage.locked",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 92,
+    "text": "⚡ 戰術警報：敵方主堡每損血 20% 觸發全屏震波擊退！建議控制出擊節奏！",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/StageSelectView.cs",
+        "line": 460
+      }
+    ],
+    "key": "text.ui.stage.shockwave",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 93,
+    "text": "🛡️ 戰術警報：敵方主堡免疫遠程攻擊（射程>150無效）！請務必編組近戰角色！",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/StageSelectView.cs",
+        "line": 466
+      }
+    ],
+    "key": "text.ui.stage.immune_ranged",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 94,
+    "text": "🛡️ 戰術警報：敵方主堡免疫範圍攻擊！請派遣單體輸出角色攻堅！",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/StageSelectView.cs",
+        "line": 472
+      }
+    ],
+    "key": "text.ui.stage.immune_area",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 95,
+    "text": "◈ 戰情分析：敵方主堡無特殊外骨骼裝甲防衛機制，正常戰術推進即可。",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/StageSelectView.cs",
+        "line": 478
+      }
+    ],
+    "key": "text.ui.stage.no_traits",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 96,
+    "text": "◈ 作戰星圖 // THEATER SORTIE ◈",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/StageSelectView.cs",
+        "line": 816
+      }
+    ],
+    "key": "ui.stage.heading",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 97,
+    "text": "OPERATION THEATER: 學院守護戰役第 1 章 (CHAPTER 01)",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/StageSelectView.cs",
+        "line": 827
+      }
+    ],
+    "key": null,
+    "removed_initial_sample": true
+  },
+  {
+    "index": 98,
+    "text": "【作戰區域：ST_1_01 // 學院正門突破】",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/StageSelectView.cs",
+        "line": 890
+      }
+    ],
+    "key": null,
+    "removed_initial_sample": true
+  },
+  {
+    "index": 99,
+    "text": "◈ 敵方主堡構造強度：5,000 HP (戰場長度：3000 m)",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/StageSelectView.cs",
+        "line": 904
+      }
+    ],
+    "key": null,
+    "removed_initial_sample": true
+  },
+  {
+    "index": 100,
+    "text": "⚡ 戰術警報：敵方主堡每損血 20% 觸發全屏震波擊退！",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/StageSelectView.cs",
+        "line": 926
+      }
+    ],
+    "key": "text.ui.stage.shockwave_short",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 101,
+    "text": "【作戰達成星級目標】\n  ★ 1. 擊破敵方要塞取得完全勝利\n  ★ 2. 我方主堡血量高於 50%\n  ★ 3. 180 秒內速戰速決",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/StageSelectView.cs",
+        "line": 940
+      }
+    ],
+    "key": null,
+    "removed_initial_sample": true
+  },
+  {
+    "index": 102,
+    "text": "【首通戰役榮譽獎勵】：\n  • ✦ 寶石 x300\n  • 榮譽指揮官晉升勳章",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/StageSelectView.cs",
+        "line": 954
+      }
+    ],
+    "key": null,
+    "removed_initial_sample": true
+  },
+  {
+    "index": 103,
+    "text": "出戰小隊編組：3 / 10 人 (點擊角色卡切換上陣)",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/StageSelectView.cs",
+        "line": 981
+      }
+    ],
+    "key": null,
+    "removed_initial_sample": true
+  },
+  {
+    "index": 104,
+    "text": "🏰 我方主堡 LV.1 / 20",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/StageSelectView.cs",
+        "line": 1022
+      }
+    ],
+    "key": null,
+    "removed_initial_sample": true
+  },
+  {
+    "index": 105,
+    "text": "耐久：20,000 → 22,500 (+2,500)",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/StageSelectView.cs",
+        "line": 1035
+      }
+    ],
+    "key": null,
+    "removed_initial_sample": true
+  },
+  {
+    "index": 106,
+    "text": "🔨 強化主堡 (500 G)",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/StageSelectView.cs",
+        "line": 1057
+      }
+    ],
+    "key": null,
+    "removed_initial_sample": true
+  },
+  {
+    "index": 107,
+    "text": "▶ 開始作戰\n(SORTIE)",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/StageSelectView.cs",
+        "line": 1081
+      }
+    ],
+    "key": "ui.stage.launch",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 108,
+    "text": "ARCHIVES & MEMORIES // 劇情圖鑑與回憶紀錄",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/StoryHubView.cs",
+        "line": 161
+      }
+    ],
+    "key": "ui.story.archives",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 109,
+    "text": "CG PREVIEW",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/StoryHubView.cs",
+        "line": 219
+      }
+    ],
+    "key": "ui.story.cg_preview",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 110,
+    "text": "BRANCH FLOWCHART (劇本分支拓樸)",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/StoryHubView.cs",
+        "line": 249
+      },
+      {
+        "file": "client/Assets/Game/Unity/UI/StoryPlayerView.cs",
+        "line": 380
+      }
+    ],
+    "key": "ui.story.flowchart",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 111,
+    "text": "PROLOGUE // 星塔啟航：命運的召喚",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/StoryHubView.cs",
+        "line": 398
+      }
+    ],
+    "key": "ui.story.prologue_title",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 112,
+    "text": "少女與少年於末日之際相遇，星辰運轉的齒輪在此刻悄然啟動...",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/StoryHubView.cs",
+        "line": 399
+      }
+    ],
+    "key": "text.ui.story.prologue_desc",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 113,
+    "text": "📊 分支圖",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/StoryHubView.cs",
+        "line": 412
+      }
+    ],
+    "key": "ui.story.open_flow",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 114,
+    "text": "▶ 開始播放",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/StoryHubView.cs",
+        "line": 425
+      }
+    ],
+    "key": "ui.story.play",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 115,
+    "text": "尚未持有任何角色，無法解鎖角色專屬路線",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/StoryHubView.cs",
+        "line": 467
+      }
+    ],
+    "key": "text.ui.story.no_characters",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 116,
+    "text": "目前分級下尚無解鎖之 CG 圖鑑",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/StoryHubView.cs",
+        "line": 636
+      }
+    ],
+    "key": "ui.story.no_cg",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 117,
+    "text": "尚未達成任何劇情結局",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/StoryHubView.cs",
+        "line": 691
+      }
+    ],
+    "key": "ui.story.no_endings",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 118,
+    "text": "旁白",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/StoryPlayerView.cs",
+        "line": 259
+      }
+    ],
+    "key": "ui.story.narrator",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 119,
+    "text": "HISTORICAL LOG (歷史對話回顧)",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/StoryPlayerView.cs",
+        "line": 348
+      }
+    ],
+    "key": "ui.story.backlog",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 120,
+    "text": "女武神作戰指揮所\nVALKYRIE TACTICS",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/TitleScreenView.cs",
+        "line": 84
+      }
+    ],
+    "key": "ui.title.name",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 121,
+    "text": "▶ 開始作戰 (START)",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/TitleScreenView.cs",
+        "line": 108
+      }
+    ],
+    "key": "ui.title.start",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 122,
+    "text": "📂 讀取紀錄 (LOAD)",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/TitleScreenView.cs",
+        "line": 109
+      }
+    ],
+    "key": "ui.story.load_save",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 123,
+    "text": "⚙ 系統設定 (SETTINGS)",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/TitleScreenView.cs",
+        "line": 110
+      }
+    ],
+    "key": "ui.title.settings",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 124,
+    "text": "✖ 結束遊戲 (EXIT)",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/TitleScreenView.cs",
+        "line": 111
+      }
+    ],
+    "key": "ui.title.exit",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 125,
+    "text": "◆ 戰術更衣室與秘書官設定 // WARDROBE & SUITE",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/WardrobeView.cs",
+        "line": 271
+      }
+    ],
+    "key": "ui.wardrobe.title",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 126,
+    "text": "SELECT HERO",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/WardrobeView.cs",
+        "line": 275
+      }
+    ],
+    "key": "ui.wardrobe.select",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 127,
+    "text": "◆ 立繪階段切換 (PORTRAIT STAGES)",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/WardrobeView.cs",
+        "line": 317
+      }
+    ],
+    "key": "ui.wardrobe.stages",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 128,
+    "text": "◆ 大廳場景選擇 (LOBBY SCENE)",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/WardrobeView.cs",
+        "line": 333
+      }
+    ],
+    "key": "ui.wardrobe.scenes",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 129,
+    "text": "🌌 天文台大廳 (Observatory)",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/WardrobeView.cs",
+        "line": 334
+      }
+    ],
+    "key": "ui.wardrobe.observatory",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 130,
+    "text": "☕ 午後咖啡館 (Afternoon Cafe)",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/WardrobeView.cs",
+        "line": 335
+      }
+    ],
+    "key": "ui.wardrobe.cafe",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 131,
+    "text": "SCENE: 天文台大廳",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/WardrobeView.cs",
+        "line": 336
+      }
+    ],
+    "key": "ui.wardrobe.initial_scene",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 132,
+    "text": "晨",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/WardrobeView.cs",
+        "line": 353
+      }
+    ],
+    "key": "ui.time.morning",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 133,
+    "text": "晝",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/WardrobeView.cs",
+        "line": 354
+      }
+    ],
+    "key": "ui.time.noon",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 134,
+    "text": "夕",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/WardrobeView.cs",
+        "line": 355
+      }
+    ],
+    "key": "ui.time.evening",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 135,
+    "text": "夜",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/WardrobeView.cs",
+        "line": 356
+      }
+    ],
+    "key": "ui.time.night",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 136,
+    "text": "📌 設為大廳秘書官 (APPLY SECRETARY)",
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/WardrobeView.cs",
+        "line": 359
+      }
+    ],
+    "key": "ui.wardrobe.apply",
+    "removed_initial_sample": false
+  },
+  {
+    "index": 137,
+    "text": "LV. 1 / 30",
+    "key": null,
+    "removed_initial_sample": true,
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/CharacterRosterView.cs",
+        "line": 382
+      }
+    ]
+  },
+  {
+    "index": 138,
+    "text": "HP  1000",
+    "key": null,
+    "removed_initial_sample": true,
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/CharacterRosterView.cs",
+        "line": 388
+      }
+    ]
+  },
+  {
+    "index": 139,
+    "text": "ATK  150",
+    "key": null,
+    "removed_initial_sample": true,
+    "locations": [
+      {
+        "file": "client/Assets/Game/Unity/UI/CharacterRosterView.cs",
+        "line": 389
+      }
+    ]
+  }
+]

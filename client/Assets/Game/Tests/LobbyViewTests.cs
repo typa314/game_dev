@@ -97,6 +97,85 @@ namespace Game.Tests
         }
 
         [Test]
+        public void FeaturedOffers_OpenFromLobbyAndLeaveInventoryUnchanged()
+        {
+            _lobbyView.EnsureUIHierarchy();
+            var originalCostumes = new HashSet<string>(_core.Player.Costumes);
+            long originalGems = _core.Player.ItemCount("gem");
+            var button = _uiHolder.transform.Find("BtnFeaturedOffers")?.GetComponent<Button>();
+            Assert.IsNotNull(button);
+            button.onClick.Invoke();
+            var panel = _uiHolder.transform.Find("FeaturedOffers");
+            Assert.IsTrue(panel.gameObject.activeSelf);
+            Assert.IsNotNull(panel.Find("Panel/Offer_char04_elysia"));
+            Assert.IsTrue(_lobbyView.OnBackRequested());
+            Assert.IsFalse(panel.gameObject.activeSelf);
+            CollectionAssert.AreEquivalent(originalCostumes, _core.Player.Costumes);
+            Assert.AreEqual(originalGems, _core.Player.ItemCount("gem"));
+        }
+
+        [Test]
+        public void CostumeBackground_ChoosesAnOwnedOutfitWithoutEquippingAndCanRestoreScene()
+        {
+            const string charId = "char04_elysia";
+            const string costumeId = "cos_char04_christmas";
+            Assert.IsFalse(_core.SetLobbyCostumeBackground(costumeId).Ok, "A locked costume must be rejected.");
+            var character = _core.Player.Char(charId);
+            character.Affection = 600;
+            _core.RefreshCostumeUnlocks(charId);
+            string originalCostume = character.Costume;
+            string secretary = _core.Player.Lobby.Character;
+            string originalScene = _core.Player.Lobby.Scene;
+            var wardrobeGo = new GameObject("TestBackgroundWardrobe");
+            try
+            {
+                _lobbyView.EnsureUIHierarchy();
+                _lobbyView.OnPush(null);
+                var wardrobe = wardrobeGo.AddComponent<WardrobeView>();
+                wardrobe.InitializeForTesting(_core);
+                wardrobe.SelectCharacter(charId);
+
+                var panel = wardrobeGo.transform.Find("WardrobeCanvas/RightPanel");
+                var picker = panel.Find("CostumeBackgroundPicker")?.GetComponent<Button>();
+                Assert.IsNotNull(picker, "The wardrobe must offer an independent background selection.");
+                picker.onClick.Invoke();
+                var card = wardrobe.CostumeButtons[costumeId];
+                Assert.IsTrue(card.interactable);
+                card.onClick.Invoke();
+
+                Assert.AreEqual(originalCostume, character.Costume);
+                Assert.AreEqual(secretary, _core.Player.Lobby.Character);
+                Assert.AreEqual(originalScene, _core.Player.Lobby.Scene);
+                Assert.AreEqual(costumeId, _core.Player.Lobby.BackgroundCostume);
+                _core.Player.Costumes.Add("cos_test_collection");
+                _core.Master.Costumes.Add("cos_test_collection", new CostumeDef
+                {
+                    Id = "cos_test_collection", Character = charId, CollectionOnly = true
+                });
+                Assert.IsFalse(_core.SetLobbyCostumeBackground("cos_test_collection").Ok);
+                Assert.AreEqual(costumeId, _core.Player.Lobby.BackgroundCostume);
+                var saved = SaveCodec.Decode(SaveCodec.Encode(_core.Player, "test", DateTime.UtcNow));
+                Assert.AreEqual(costumeId, saved.Lobby.BackgroundCostume);
+
+                var image = _uiHolder.transform.Find("BackgroundPanel/CostumeArtwork").GetComponent<Image>();
+                var expected = GameServices.Assets.LoadSprite(_core.Master.Costumes[costumeId].Art.Stand);
+                Assert.AreNotSame(GameServices.Assets.Placeholder, expected);
+                Assert.AreSame(expected, image.sprite);
+                Assert.IsTrue(image.enabled);
+                Assert.IsTrue(image.preserveAspect);
+
+                panel.Find("RestoreSceneBackground").GetComponent<Button>().onClick.Invoke();
+                Assert.IsFalse(image.enabled);
+                Assert.IsNull(image.sprite);
+                Assert.IsTrue(_uiHolder.transform.Find("CharacterStandArea").gameObject.activeSelf);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(wardrobeGo);
+            }
+        }
+
+        [Test]
         public void M1_Lobby_2_SetBackground_AppliesTimeOfDayLightingTints()
         {
             _lobbyView.EnsureUIHierarchy();
@@ -174,7 +253,8 @@ namespace Game.Tests
             _lobbyView.OnCharacterTapped();
 
             Assert.IsTrue(bubble.activeSelf, "點擊看板娘應觸發問候對話氣泡顯示");
-            Assert.IsTrue(bubbleText.text.Contains("Greeting from"), "氣泡文字應包含問候內容");
+            Assert.IsFalse(string.IsNullOrWhiteSpace(bubbleText.text), "氣泡文字應包含在地化問候內容");
+            StringAssert.DoesNotContain("loc:", bubbleText.text);
         }
 
         [Test]
@@ -201,11 +281,11 @@ namespace Game.Tests
                 _lobbyView.ApplyLocalizedTexts();
                 stageView.ApplyLocalizedTexts();
                 StringAssert.Contains("出擊作戰", _lobbyView.BattleButtonText);
-                StringAssert.Contains("作戰選關", stageView.TitleText);
+                StringAssert.Contains("作戰星圖", stageView.TitleText);
 
                 loc.SetLocale("en");
-                StringAssert.Contains("Sortie Battle", _lobbyView.BattleButtonText);
-                StringAssert.Contains("Stage Select", stageView.TitleText);
+                StringAssert.Contains("Sortie", _lobbyView.BattleButtonText);
+                StringAssert.Contains("Stage select", stageView.TitleText);
 
                 loc.SetLocale("zh-TW");
                 StringAssert.Contains("出擊作戰", _lobbyView.BattleButtonText);
@@ -219,7 +299,8 @@ namespace Game.Tests
         private sealed class RecordingDriver : IAudioDriver
         {
             public readonly List<string> Voices = new List<string>();
-            public void PlayBgm(string k, float v, bool l) { }
+            public readonly List<string> Bgms = new List<string>();
+            public void PlayBgm(string k, float v, bool l) { Bgms.Add(k); }
             public void StopBgm() { }
             public void SetBgmVolume(float v) { }
             public void PlaySe(string k, float v) { }
@@ -288,6 +369,43 @@ namespace Game.Tests
         }
 
         [Test]
+        public void LobbyToBattleAndBack_UsesMasterBgm_WithoutRestartingSameTrack()
+        {
+            var rec = new RecordingDriver();
+            var audio = new AudioService(rec);
+            GameServices.Install(_core, null, null, null, audio: audio);
+            string sceneId = _core.Player.Lobby.Scene;
+            string lobbyBgm = _core.Master.Scenes[sceneId].Bgm;
+            string battleBgm = _core.Master.Stages["st_1_01"].Bgm;
+            Assert.IsFalse(string.IsNullOrEmpty(lobbyBgm), "Positive control: the actual lobby defines BGM.");
+            Assert.IsFalse(string.IsNullOrEmpty(battleBgm), "Positive control: the actual stage defines BGM.");
+            Assert.AreNotEqual(lobbyBgm, battleBgm);
+            _lobbyView.Initialize(_core);
+            CollectionAssert.AreEqual(new[] { lobbyBgm }, rec.Bgms);
+            _lobbyView.SetBackground(sceneId, TimeOfDay.Night);
+            Assert.AreEqual(1, rec.Bgms.Count, "Redrawing the same scene must not restart BGM.");
+
+            var runnerObject = new GameObject("IsolatedBattleAudio");
+            try
+            {
+                _uiHolder.SetActive(false);
+                var runner = runnerObject.AddComponent<BattleRunner>();
+                Assert.IsTrue(runner.StartBattle("st_1_01"), "Positive control: battle preparation actually succeeds.");
+                CollectionAssert.AreEqual(new[] { lobbyBgm, battleBgm }, rec.Bgms);
+                _lobbyView.SetBackground(sceneId, TimeOfDay.Morning);
+                Assert.AreEqual(2, rec.Bgms.Count, "A hidden lobby must not replace battle BGM.");
+                _uiHolder.SetActive(true);
+                typeof(LobbyView).GetMethod("OnEnable", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(_lobbyView, null);
+                CollectionAssert.AreEqual(new[] { lobbyBgm, battleBgm, lobbyBgm }, rec.Bgms);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(runnerObject);
+                GameServices.Clear();
+            }
+        }
+
+        [Test]
         public void M1_Lobby_6_CharacterTapped_AlternatesTapVoices_WithoutRealAudio()
         {
             var rec = new RecordingDriver();
@@ -297,12 +415,13 @@ namespace Game.Tests
 
             _lobbyView.EnsureUIHierarchy();
             _lobbyView.Initialize(_core);
+            string activeChar = _core.Player.Lobby.Character;
             _lobbyView.OnCharacterTapped();
             _lobbyView.OnCharacterTapped();
             _lobbyView.OnCharacterTapped();
 
             CollectionAssert.AreEqual(
-                new[] { "char18_sakura_miko/tap_1", "char18_sakura_miko/tap_2", "char18_sakura_miko/tap_1" },
+                new[] { $"{activeChar}/tap_1", $"{activeChar}/tap_2", $"{activeChar}/tap_1" },
                 rec.Voices);
         }
     }

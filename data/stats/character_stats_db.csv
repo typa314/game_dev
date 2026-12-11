@@ -11,6 +11,44 @@ ally,char09_chloe,R,area,ground,克蘿伊,Chloe,300,900,90,45.0,200,2.0,9,3,area
 ally,char10_mirai,R,ranged,ground,未來,Mirai,300,900,90,45.0,200,2.0,9,3,single,true,heal:溫暖應援,2381,237,8215,820,client/Assets/StreamingAssets/Battle/Units/char10_mirai.png
 ally,char18_sakura_miko,SSR,ranged,ground,櫻,Sakura,280,950,105,58.33,300,1.8,9,3,single,false,burn:紅蓮滅世祓除,2513,277,8671,957,client/Assets/StreamingAssets/Battle/Units/char18_sakura_miko.png
 ally,char26_ayame_ninja,R,melee,ground,綾女,Ayame,90,550,75,93.75,90,0.8,16,1,single,false,poison:夜影劇毒暗湧,1455,198,5020,684,client/Assets/StreamingAssets/Battle/Units/char26_ayame_ninja.png
+ally,char11_freya,SSR,tank,ground,芙蕾雅,Freya,220,2600,45,34.62,115,1.3,8,2,single,false,buff_atk:聖盾誓約,7917,136,28756,497,client/Assets/StreamingAssets/Battle/Units/char11_freya.png
+ally,char12_noel,SR,area,ground,諾艾兒,Noel,340,920,120,54.55,240,2.2,8,3,area,false,slow:星屑緩滯,2433,317,8397,1094,client/Assets/StreamingAssets/Battle/Units/char12_noel.png
+ally,char13_anya,R,ranged,ground,安雅,Anya,260,780,98,57.65,270,1.7,9,3,single,false,cannon:超載砲擊,2063,258,7119,893,client/Assets/StreamingAssets/Battle/Units/char13_anya.png
+ally,char14_vesper,SSR,area,ground,薇絲珀,Vesper,490,1180,185,88.1,280,2.1,8,4,area,false,burn:血月灼華,3121,489,10770,1688,client/Assets/StreamingAssets/Battle/Units/char14_vesper.png
+ally,char15_hina,SR,melee,ground,陽菜,Hina,135,820,95,105.56,115,0.9,14,2,single,false,stun:崩山連擊,2169,250,7484,866,client/Assets/StreamingAssets/Battle/Units/char15_hina.png
+ally,char16_nanami,R,ranged,ground,七海,Nanami,260,780,98,57.65,270,1.7,9,3,single,true,heal:清風應援,2063,258,7119,893,client/Assets/StreamingAssets/Battle/Units/char16_nanami.png
+ally,char17_shiori,SR,ranged,ground,詩織,Shiori,320,860,135,84.38,300,1.6,9,3,single,true,heal:月光祈願,2275,357,7849,1232,client/Assets/StreamingAssets/Battle/Units/char17_shiori.png
+ally,char19_reiko_gyaru,R,melee,ground,麗子,Reiko,95,620,78,90.0,100,0.85,15,1,single,false,stun:閃耀星芒,1640,205,5658,711,client/Assets/StreamingAssets/Battle/Units/char19_reiko_gyaru.png
+ally,char20_karin_tsundere_drill,SR,ranged,ground,花梨,Karin,320,860,135,84.38,300,1.6,9,3,single,false,cannon:貴族突貫,2275,357,7849,1232,client/Assets/StreamingAssets/Battle/Units/char20_karin_tsundere_drill.png
+ally,char21_shizuka_yamato,SR,tank,ground,靜香,Shizuka,165,2100,30,25.0,110,1.2,8,2,single,true,heal:撫子護佑,6394,91,23226,331,client/Assets/StreamingAssets/Battle/Units/char21_shizuka_yamato.png
+ally,char22_elena_nun,SR,ranged,ground,艾蕾娜,Elena,320,860,135,84.38,300,1.6,9,3,single,true,heal:慈愛聖域,2275,357,7849,1232,client/Assets/StreamingAssets/Battle/Units/char22_elena_nun.png
+ally,char23_maya_dancer,R,area,ground,瑪雅,Maya,290,860,92,46.0,210,2.0,9,3,area,false,slow:幻沙之舞,2275,242,7849,838,client/Assets/StreamingAssets/Battle/Units/char23_maya_dancer.png
+ally,char24_selena_assassin,SR,melee,ground,賽琳娜,Selena,135,820,95,105.56,115,0.9,14,2,single,false,poison:影刃劇毒,2169,250,7484,866,client/Assets/StreamingAssets/Battle/Units/char24_selena_assassin.png
+ally,char25_chiyo_maid,R,melee,ground,千代,Chiyo,95,620,78,90.0,100,0.85,15,1,single,true,heal:元氣茶點,1640,205,5658,711,client/Assets/StreamingAssets/Battle/Units/char25_chiyo_maid.png
+ally,char27_iris_alchemist,SR,area,ground,艾莉絲,Iris,340,920,120,54.55,240,2.2,8,3,area,false,burn:紅蓮燒瓶,2433,317,8397,1094,client/Assets/StreamingAssets/Battle/Units/char27_iris_alchemist.png
+ally,char28_beatrice_queen,SSR,area,ground,貝阿朵莉絲,Beatrice,490,1180,185,88.1,280,2.1,8,4,area,false,buff_atk:帝王勅令,3121,489,10770,1688,client/Assets/StreamingAssets/Battle/Units/char28_beatrice_queen.png
+ally,char29_koharu_otaku,R,ranged,ground,小春,Koharu,260,780,98,57.65,270,1.7,9,3,single,false,cannon:極限連段,2063,258,7119,893,client/Assets/StreamingAssets/Battle/Units/char29_koharu_otaku.png
+ally,char30_valeria_valkyrie,SSR,tank,ground,瓦蕾莉亞,Valeria,220,2600,45,34.62,115,1.3,8,2,single,false,stun:英靈天槍,7917,136,28756,497,client/Assets/StreamingAssets/Battle/Units/char30_valeria_valkyrie.png
+ally,char31_miyu_idol,SR,ranged,ground,美優,Miyu,320,860,135,84.38,300,1.6,9,3,single,false,buff_atk:閃耀安可,2275,357,7849,1232,client/Assets/StreamingAssets/Battle/Units/char31_miyu_idol.png
+ally,char32_tamamo_fox,SSR,area,ground,玉藻,Tamamo,490,1180,185,88.1,280,2.1,8,4,area,false,burn:九尾狐火,3121,489,10770,1688,client/Assets/StreamingAssets/Battle/Units/char32_tamamo_fox.png
+ally,char33_lapis_dragon,SR,tank,ground,拉碧絲,Lapis,165,2100,30,25.0,110,1.2,8,2,single,false,cannon:蒼龍吐息,6394,91,23226,331,client/Assets/StreamingAssets/Battle/Units/char33_lapis_dragon.png
+ally,char34_shion_teacher,R,ranged,ground,紫苑,Shion,260,780,98,57.65,270,1.7,9,3,single,false,slow:戰術解析,2063,258,7119,893,client/Assets/StreamingAssets/Battle/Units/char34_shion_teacher.png
+ally,char35_nana_gal_gamer,R,ranged,ground,奈奈,Nana,260,780,98,57.65,270,1.7,9,3,single,false,buff_atk:超頻爆發,2063,258,7119,893,client/Assets/StreamingAssets/Battle/Units/char35_nana_gal_gamer.png
+ally,char36_clara_healer,SR,ranged,ground,克拉拉,Clara,320,860,135,84.38,300,1.6,9,3,single,true,heal:聖花綻放,2275,357,7849,1232,client/Assets/StreamingAssets/Battle/Units/char36_clara_healer.png
+ally,char37_tomo_tomboy,R,melee,ground,友美,Tomo,95,620,78,90.0,100,0.85,15,1,single,false,stun:全力突襲,1640,205,5658,711,client/Assets/StreamingAssets/Battle/Units/char37_tomo_tomboy.png
+ally,char38_kaguya_princess,SSR,area,ground,輝夜,Kaguya,490,1180,185,88.1,280,2.1,8,4,area,false,slow:月輪降臨,3121,489,10770,1688,client/Assets/StreamingAssets/Battle/Units/char38_kaguya_princess.png
+ally,char39_mercy_doctor,SR,ranged,ground,梅爾茜,Mercy,320,860,135,84.38,300,1.6,9,3,single,true,heal:緊急急救,2275,357,7849,1232,client/Assets/StreamingAssets/Battle/Units/char39_mercy_doctor.png
+ally,char40_sylvia_sniper,SR,ranged,ground,希爾維亞,Sylvia,320,860,135,84.38,300,1.6,9,3,single,false,cannon:零度貫穿彈,2275,357,7849,1232,client/Assets/StreamingAssets/Battle/Units/char40_sylvia_sniper.png
+ally,char41_minami_lifeguard,R,tank,ground,南美,Minami,110,1450,22,18.33,105,1.2,9,1,single,true,heal:海風援護,4415,66,16037,242,client/Assets/StreamingAssets/Battle/Units/char41_minami_lifeguard.png
+ally,char42_roxanne_pirate,SR,melee,ground,蘿克珊,Roxanne,135,820,95,105.56,115,0.9,14,2,single,false,cannon:黑帆齊射,2169,250,7484,866,client/Assets/StreamingAssets/Battle/Units/char42_roxanne_pirate.png
+ally,char43_tsubaki_geisha,SR,area,ground,椿,Tsubaki,340,920,120,54.55,240,2.2,8,3,area,false,slow:落椿魅影,2433,317,8397,1094,client/Assets/StreamingAssets/Battle/Units/char43_tsubaki_geisha.png
+ally,char44_fiona_blacksmith,R,tank,ground,菲歐娜,Fiona,110,1450,22,18.33,105,1.2,9,1,single,false,buff_atk:熾炎鍛鑄,4415,66,16037,242,client/Assets/StreamingAssets/Battle/Units/char44_fiona_blacksmith.png
+ally,char45_lumi_snow,SR,area,ground,露米,Lumi,340,920,120,54.55,240,2.2,8,3,area,false,slow:白銀吹雪,2433,317,8397,1094,client/Assets/StreamingAssets/Battle/Units/char45_lumi_snow.png
+ally,char46_amber_adventurer,R,melee,ground,安珀,Amber,95,620,78,90.0,100,0.85,15,1,single,false,buff_atk:勇氣火花,1640,205,5658,711,client/Assets/StreamingAssets/Battle/Units/char46_amber_adventurer.png
+ally,char47_penelope_puppeteer,SR,area,ground,佩內洛普,Penelope,340,920,120,54.55,240,2.2,8,3,area,false,poison:絲線束縛,2433,317,8397,1094,client/Assets/StreamingAssets/Battle/Units/char47_penelope_puppeteer.png
+ally,char48_rinne_reaper,SR,melee,ground,輪迴,Rinne,135,820,95,105.56,115,0.9,14,2,single,false,poison:冥界收割,2169,250,7484,866,client/Assets/StreamingAssets/Battle/Units/char48_rinne_reaper.png
+ally,char49_cynthia_astrologer,SR,ranged,ground,辛西亞,Cynthia,320,860,135,84.38,300,1.6,9,3,single,false,stun:星辰墜落,2275,357,7849,1232,client/Assets/StreamingAssets/Battle/Units/char49_cynthia_astrologer.png
+ally,char50_aurora_goddess,SSR,area,ground,奧蘿拉,Aurora,490,1180,185,88.1,280,2.1,8,4,area,true,heal:極光創世曲,3121,489,10770,1688,client/Assets/StreamingAssets/Battle/Units/char50_aurora_goddess.png
 enemy,en_slime,monster,normal,ground,深淵紫焰史萊姆,Abyssal Void Slime,10,300,20,13.33,100,1.5,8,1,single,false,st_1_01(100%);st_1_02(120%),300,20,360,24,client/Assets/StreamingAssets/Battle/Units/en_slime.png
 enemy,en_goblin_raider,goblin,normal,ground,哥布林掠奪兵,Goblin Raider,18,340,28,23.33,95,1.2,11,1,single,false,st_1_02(120%);st_1_03(150%);st_2_01(115%),391,32,510,42,client/Assets/StreamingAssets/Battle/Units/en_goblin_raider.png
 enemy,en_bat,monster,flying,flying,猩紅暗翼魔蝠,Crimson Bat,15,200,30,25.0,120,1.2,14,1,single,false,st_1_02(120%);st_2_02(125%),240,36,250,37,client/Assets/StreamingAssets/Battle/Units/en_bat.png

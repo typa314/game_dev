@@ -1,0 +1,33 @@
+[node Start]
+command bg scene_lobby_default
+command show char29_koharu_otaku
+command bgm bgm/battle_01
+command expr char29_koharu_otaku angry
+command se se/battle_alert
+line route_char29_ch4_l01 Koharu story.route_char29_ch4.01
+line route_char29_ch4_l02 Koharu story.route_char29_ch4.02
+line route_char29_ch4_l03 Koharu story.route_char29_ch4.03
+command expr char29_koharu_otaku surprised
+line route_char29_ch4_l04 Koharu story.route_char29_ch4.04
+line route_char29_ch4_l05 Koharu story.route_char29_ch4.05
+line route_char29_ch4_l06 Koharu story.route_char29_ch4.06
+option story.route_char29_ch4.opt_a -> route_char29_ch4_A
+option story.route_char29_ch4.opt_b -> route_char29_ch4_B
+
+[node route_char29_ch4_A]
+set route_char29_ch4_choice = 1
+command expr char29_koharu_otaku smile
+command se se/battle_win
+line route_char29_ch4_a1 Koharu story.route_char29_ch4.a1
+line route_char29_ch4_a2 Koharu story.route_char29_ch4.a2
+command affection char29_koharu_otaku 25
+end
+
+[node route_char29_ch4_B]
+set route_char29_ch4_choice = 2
+command expr char29_koharu_otaku smile
+command se se/ui_click
+line route_char29_ch4_b1 Koharu story.route_char29_ch4.b1
+line route_char29_ch4_b2 Koharu story.route_char29_ch4.b2
+command affection char29_koharu_otaku 15
+end

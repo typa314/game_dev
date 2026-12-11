@@ -226,5 +226,24 @@ end
             Assert.AreEqual("l1", runnerD.CurrentLine.LineId);
             Assert.AreEqual("r18_dialogue", runnerD.CurrentLine.TextKey, "R18 授權生效時正常進入成人節點");
         }
+        [Test]
+        public void F7_6_PositiveControl_SchemeCCgR18FolderInBaseCatalog_BuildFails()
+        {
+            // 陽性對照：方案 C 的 cg_r18/ 資產即使被誤標為 Rating.G 並放入 content_g，也必須攔截建置
+            var catalog = new AddressablesCatalog { CatalogId = "catalog_base" };
+            catalog.AddEntry(new AddressablesEntry(
+                "cg_claire_t3_leak",
+                "assets/characters/char01_claire/cg_r18/char01_claire_cg_t3_sitting_spread_s26120823.png",
+                AddressablesCatalogAuditor.GroupContentG,
+                Rating.G,
+                "cg"));
+
+            var report = AddressablesCatalogAuditor.AuditBaseCatalog(catalog);
+            Assert.IsFalse(report.IsValid);
+            Assert.IsTrue(report.Errors.Exists(e => e.Contains("ERR_R18_FOLDER_IN_BASE_CATALOG")));
+            var ex = Assert.Throws<InvalidOperationException>(() => AddressablesCatalogAuditor.AssertBaseCatalogClean(catalog));
+            StringAssert.Contains("BUILD REJECTED", ex.Message);
+        }
+
     }
 }
